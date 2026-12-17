@@ -14,20 +14,19 @@ internal sealed partial class ToolsPage
 {
     private SignInWindow? _signIn;
 
-    private async Task SignInAsync(CommandClient client, string tag, OpenConnectAuthChallenge challenge)
+    private async Task<VPNBrowserResult?> SignInAsync(VPNEndpointStatus endpoint)
     {
         if (_signIn != null)
         {
             if (!_signIn.IsDismissed) _signIn.Activate();
-            return;
+            return null;
         }
-        var window = new SignInWindow(tag, challenge, ActualTheme);
+        var window = new SignInWindow(endpoint, ActualTheme);
         _signIn = window;
         try
         {
             var result = await window.RunAsync();
-            if (result is not { } response || client != _client || _signIn != window) return;
-            await Task.Run(() => client.SubmitOpenConnectBrowserAuthResponse(tag, challenge.ID, response));
+            return _signIn == window ? result : null;
         }
         finally
         {
@@ -45,43 +44,34 @@ internal sealed partial class ToolsPage
 
 internal sealed partial class SignInWindow : Window
 {
-    private const int MaximumWindowCount = 9;
     private static readonly SizeInt32 DefaultSize = new(980, 760);
     private static readonly string IconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico");
 
-    private sealed class Page
-    {
-        public readonly HashSet<string> Documents = new(StringComparer.Ordinal);
-        public bool AtFinalURL;
-    }
-
-    private readonly OpenConnectBrowserRequest _request;
-    private readonly string _storageID;
+    private readonly VPNBrowserRequest _request;
+    private readonly (string Directory, string Name) _profile;
     private readonly ElementTheme _theme;
     private readonly WebView2 _browser = new();
-    private readonly TaskCompletionSource<OpenConnectBrowserResult?> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<VPNBrowserResult?> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly List<Window> _popups = [];
-    private readonly List<Page> _pages = [];
-    private readonly Dictionary<string, OpenConnectBrowserHeader> _headers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<Window> _finalPages = [];
+    private readonly Dictionary<string, VPNBrowserHeader> _headers = new(StringComparer.OrdinalIgnoreCase);
     private CoreWebView2Environment? _environment;
     private CoreWebView2CookieManager? _cookies;
     private DispatcherQueueTimer? _cookieTimer;
     private bool _checkingCookies;
     private bool _closed;
 
-    public string Endpoint { get; }
-    public string ChallengeID { get; }
+    public VPNAuthTarget Target { get; }
     public bool IsDismissed => _closed;
     private bool Finished => _closed || _result.Task.IsCompleted;
 
-    public SignInWindow(string tag, OpenConnectAuthChallenge challenge, ElementTheme theme)
+    public SignInWindow(VPNEndpointStatus endpoint, ElementTheme theme)
     {
-        Endpoint = tag;
-        ChallengeID = challenge.ID;
-        _request = challenge.Browser;
-        _storageID = _request.CacheID.Length > 0 ? $"{_request.CacheID}:{tag}" : tag;
+        Target = endpoint.AuthChallenge.Target;
+        _request = endpoint.AuthChallenge.Browser;
+        _profile = BrowserProfile(Target.EndpointType, _request.StorageID);
         _theme = theme;
-        Title = $"OpenConnect · {tag}";
+        Title = Target.EndpointTag.Length == 0 ? endpoint.ProtocolName : $"{endpoint.ProtocolName} · {Target.EndpointTag}";
         AppWindow.SetIcon(IconPath);
         AppWindow.Resize(DefaultSize);
         Content = new Grid { RequestedTheme = theme, Children = { _browser } };
@@ -96,7 +86,7 @@ internal sealed partial class SignInWindow : Window
         };
     }
 
-    public async Task<OpenConnectBrowserResult?> RunAsync()
+    public async Task<VPNBrowserResult?> RunAsync()
     {
         Activate();
         try { return await _result.Task; }
@@ -114,17 +104,17 @@ internal sealed partial class SignInWindow : Window
         try
         {
             var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "SagerNet", "SFW", "OpenConnect");
+                "SagerNet", "SFW", _profile.Directory);
             _environment = await CoreWebView2Environment.CreateWithOptionsAsync(null, directory, null);
             if (_closed) return;
             await _browser.EnsureCoreWebView2Async(_environment, ControllerOptions());
             if (_closed) return;
             var core = _browser.CoreWebView2;
             Attach(core, this);
-            if (_request.CookieNames.Length > 0)
+            if (_request.HasCookies)
             {
                 var cookies = core.CookieManager;
-                var requested = _request.CookieNames.Concat(_request.EarlyCookieNames).ToHashSet(StringComparer.Ordinal);
+                var requested = _request.Cookies.Names.Concat(_request.Cookies.EarlyNames).ToHashSet(StringComparer.Ordinal);
                 foreach (var cookie in await cookies.GetCookiesAsync(""))
                 {
                     if (requested.Contains(cookie.Name)) cookies.DeleteCookie(cookie);
@@ -141,42 +131,51 @@ internal sealed partial class SignInWindow : Window
         catch (Exception error) { _result.TrySetException(error); }
     }
 
+    private static (string Directory, string Name) BrowserProfile(string endpointType, string storageID)
+    {
+        var (directory, prefix, key) = endpointType == "openconnect"
+            ? ("OpenConnect", "openconnect-", storageID)
+            : ("VPN", "vpn-", $"{endpointType}:{storageID}");
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..32];
+        return (directory, prefix + hash);
+    }
+
     private CoreWebView2ControllerOptions ControllerOptions()
     {
         var options = _environment!.CreateCoreWebView2ControllerOptions();
-        options.ProfileName = "openconnect-" +
-            Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(_storageID)))[..32];
+        options.ProfileName = _profile.Name;
         return options;
     }
 
-    private Page Attach(CoreWebView2 core, Window host)
+    private void Attach(CoreWebView2 core, Window host)
     {
         core.Settings.IsGeneralAutofillEnabled = false;
         core.Settings.IsPasswordAutosaveEnabled = false;
         core.Settings.IsWebMessageEnabled = false;
         core.Settings.AreHostObjectsAllowed = false;
-        var page = new Page();
-        _pages.Add(page);
+        if (_request.HasHeaders)
+        {
+            var documents = new HashSet<string>(StringComparer.Ordinal);
+            core.NavigationStarting += (_, e) =>
+            {
+                if (!e.IsRedirected) documents.Clear();
+                documents.Add(e.Uri);
+            };
+            core.WebResourceResponseReceived += (_, e) =>
+            {
+                if (!Finished && documents.Contains(e.Request.Uri)) CollectHeaders(e.Response.Headers);
+            };
+        }
         core.NavigationStarting += (_, e) =>
         {
-            if (!e.IsRedirected) page.Documents.Clear();
-            page.Documents.Add(e.Uri);
-            page.AtFinalURL = false;
-            if (MatchesCallback(e.Uri))
-            {
+            _finalPages.Remove(host);
+            if (AcceptCallback(e.Uri))
                 e.Cancel = true;
-                _result.TrySetResult(new OpenConnectBrowserResult(e.Uri, [], []));
-            }
             else if (!AllowedNavigation(e.Uri))
             {
                 e.Cancel = true;
                 Fail($"The sign-in page was blocked from opening {e.Uri}.");
             }
-        };
-        core.WebResourceResponseReceived += (_, e) =>
-        {
-            if (Finished || _request.HeaderNames.Length == 0 || !page.Documents.Contains(e.Request.Uri)) return;
-            CollectHeaders(e.Response.Headers);
         };
         core.NavigationCompleted += (sender, e) =>
         {
@@ -191,36 +190,29 @@ internal sealed partial class SignInWindow : Window
                     Fail($"The sign-in page failed to load: {e.WebErrorStatus}.");
                 return;
             }
-            page.AtFinalURL = core.Source == _request.FinalURL;
-            _ = CheckCookiesAsync();
+            if (_request.HasCookies && core.Source == _request.Cookies.FinalURL)
+            {
+                _finalPages.Add(host);
+                _ = CheckCookiesAsync();
+            }
         };
         core.NewWindowRequested += NewWindowRequested;
         core.WindowCloseRequested += (_, _) => host.Close();
         core.DownloadStarting += (_, e) => e.Cancel = true;
         core.ProcessFailed += (_, _) => Fail("The sign-in browser stopped responding.");
-        return page;
     }
 
     private async void NewWindowRequested(CoreWebView2 sender, CoreWebView2NewWindowRequestedEventArgs args)
     {
         args.Handled = true;
         var uri = args.Uri;
-        if (MatchesCallback(uri))
-        {
-            _result.TrySetResult(new OpenConnectBrowserResult(uri, [], []));
-            return;
-        }
+        if (AcceptCallback(uri)) return;
         if (!AllowedNavigation(uri))
         {
             if (Scheme(uri) is "mailto" or "tel")
                 _ = Launcher.LaunchUriAsync(new Uri(uri));
             else
                 Fail($"The sign-in page was blocked from opening {uri}.");
-            return;
-        }
-        if (_popups.Count + 1 >= MaximumWindowCount)
-        {
-            Fail("The sign-in page opened too many windows.");
             return;
         }
         var deferral = args.GetDeferral();
@@ -246,12 +238,11 @@ internal sealed partial class SignInWindow : Window
             ? new SizeInt32((int)(features.Width * scale), (int)(features.Height * scale))
             : DefaultSize);
         var loaded = new TaskCompletionSource();
-        Page? page = null;
         _popups.Add(popup);
         popup.Closed += (_, _) =>
         {
             _popups.Remove(popup);
-            if (page != null) _pages.Remove(page);
+            _finalPages.Remove(popup);
             loaded.TrySetResult();
             browser.Close();
         };
@@ -262,13 +253,18 @@ internal sealed partial class SignInWindow : Window
         await browser.EnsureCoreWebView2Async(_environment, ControllerOptions());
         if (Finished || !_popups.Contains(popup)) return null;
         var core = browser.CoreWebView2;
-        page = Attach(core, popup);
+        Attach(core, popup);
         core.DocumentTitleChanged += (_, _) => popup.Title = core.DocumentTitle;
         return core;
     }
 
-    private bool MatchesCallback(string uri) =>
-        _request.CallbackURLPrefixes.Any(prefix => prefix.Length > 0 && uri.StartsWith(prefix, StringComparison.Ordinal));
+    private bool AcceptCallback(string uri)
+    {
+        if (!_request.HasCallback || !_request.Callback.Prefixes.Any(prefix => uri.StartsWith(prefix, StringComparison.Ordinal)))
+            return false;
+        _result.TrySetResult(new VPNBrowserResult(uri, [], []));
+        return true;
+    }
 
     private static string Scheme(string uri)
     {
@@ -286,25 +282,26 @@ internal sealed partial class SignInWindow : Window
         _checkingCookies = true;
         try
         {
+            var request = _request.Cookies;
             var cookies = await store.GetCookiesAsync("");
             if (Finished) return;
-            var early = cookies.FirstOrDefault(c => _request.EarlyCookieNames.Contains(c.Name) && c.Value.Length > 0);
+            var early = cookies.FirstOrDefault(c => request.EarlyNames.Contains(c.Name) && c.Value.Length > 0);
             if (early != null)
             {
-                _result.TrySetResult(new OpenConnectBrowserResult("", [new OpenConnectBrowserCookie(early.Name, early.Value)], []));
+                _result.TrySetResult(new VPNBrowserResult("", [new VPNBrowserCookie(early.Name, early.Value)], []));
                 return;
             }
-            if (!_pages.Any(p => p.AtFinalURL)) return;
-            var preferred = await store.GetCookiesAsync(_request.FinalURL);
-            if (Finished || !_pages.Any(p => p.AtFinalURL)) return;
-            var accepted = _request.CookieNames
+            if (_finalPages.Count == 0) return;
+            var preferred = await store.GetCookiesAsync(request.FinalURL);
+            if (Finished || _finalPages.Count == 0) return;
+            var accepted = request.Names
                 .Select(name => preferred.FirstOrDefault(c => c.Name == name && c.Value.Length > 0)
                     ?? cookies.FirstOrDefault(c => c.Name == name && c.Value.Length > 0))
                 .OfType<CoreWebView2Cookie>()
-                .Select(c => new OpenConnectBrowserCookie(c.Name, c.Value))
+                .Select(c => new VPNBrowserCookie(c.Name, c.Value))
                 .ToArray();
             if (accepted.Length > 0)
-                _result.TrySetResult(new OpenConnectBrowserResult(_request.FinalURL, accepted, []));
+                _result.TrySetResult(new VPNBrowserResult(request.FinalURL, accepted, []));
         }
         catch (Exception error) { _result.TrySetException(error); }
         finally { _checkingCookies = false; }
@@ -312,32 +309,18 @@ internal sealed partial class SignInWindow : Window
 
     private void CollectHeaders(CoreWebView2HttpResponseHeaders headers)
     {
-        foreach (var requested in _request.HeaderNames)
+        var request = _request.Headers;
+        var names = request.Required.Concat(request.Alternatives);
+        foreach (var requested in names)
         {
             if (!headers.Contains(requested)) continue;
             var value = headers.GetHeader(requested);
             if (value.Trim().Length > 0)
-                _headers[requested] = new OpenConnectBrowserHeader(requested, [value]);
+                _headers[requested] = new VPNBrowserHeader(requested, [value]);
         }
-        if (!HeadersReady()) return;
-        var ordered = _request.HeaderNames
-            .Where(name => _headers.ContainsKey(name))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(name => _headers[name])
-            .ToArray();
-        _result.TrySetResult(new OpenConnectBrowserResult("", [], ordered));
-    }
-
-    private bool HeadersReady()
-    {
-        var requested = new HashSet<string>(_request.HeaderNames, StringComparer.OrdinalIgnoreCase);
-        if (requested.Contains("saml-username") &&
-            requested.Contains("prelogin-cookie") &&
-            requested.Contains("portal-userauthcookie"))
-        {
-            return _headers.ContainsKey("saml-username") &&
-                (_headers.ContainsKey("prelogin-cookie") || _headers.ContainsKey("portal-userauthcookie"));
-        }
-        return requested.All(name => _headers.ContainsKey(name));
+        if (!request.Required.All(_headers.ContainsKey)) return;
+        if (request.Alternatives.Length > 0 && !request.Alternatives.Any(_headers.ContainsKey)) return;
+        var ordered = names.Where(_headers.ContainsKey).Select(name => _headers[name]).ToArray();
+        _result.TrySetResult(new VPNBrowserResult("", [], ordered));
     }
 }

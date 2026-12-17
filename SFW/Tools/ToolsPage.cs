@@ -45,15 +45,11 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
     private int _taildropUnread;
 
     private TailscaleEndpointStatus[] _tailscaleEndpoints = [];
-    private OpenConnectEndpointStatus[] _openConnectEndpoints = [];
-    private OpenVPNEndpointStatus[] _openVpnEndpoints = [];
-    private IKEv2EndpointStatus[] _ikeV2Endpoints = [];
+    private VPNEndpointStatus[] _vpnEndpoints = [];
     private USBIPServerStatus[] _usbServers = [];
 
     private event Action? TailscaleUpdated;
-    private event Action? OpenConnectUpdated;
-    private event Action? OpenVpnUpdated;
-    private event Action? IkeV2Updated;
+    private event Action? VpnUpdated;
     private event Action? UsbUpdated;
     private event Action? LocalUsbChanged;
     private event Action? ClientUpdated;
@@ -256,9 +252,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         _client = client;
         _server = _runtime.Remote;
         _tailscaleEndpoints = [];
-        _openConnectEndpoints = [];
-        _openVpnEndpoints = [];
-        _ikeV2Endpoints = [];
+        _vpnEndpoints = [];
         _usbServers = [];
         SshEndpoints = [];
         TaildropSendsUpdated?.Invoke();
@@ -402,31 +396,13 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
             (e, flyout) => BuildTailscaleContextMenu(e, flyout));
 
         Sync(
-            "OpenConnect",
+            "VPN",
             AppIcons.ShieldLock,
-            _openConnectEndpoints,
+            _vpnEndpoints,
             e => e.EndpointTag,
-            e => _openConnectEndpoints.Length == 1 || e.EndpointTag.Length == 0 ? "OpenConnect" : $"OpenConnect: {e.EndpointTag}",
+            VpnTitle,
             _ => null,
-            e => Push(new OpenConnectEndpointPage(this, e.EndpointTag)));
-
-        Sync(
-            "OpenVPN",
-            AppIcons.ShieldLock,
-            _openVpnEndpoints,
-            e => e.EndpointTag,
-            e => _openVpnEndpoints.Length == 1 || e.EndpointTag.Length == 0 ? "OpenVPN" : $"OpenVPN: {e.EndpointTag}",
-            _ => null,
-            e => Push(new OpenVpnEndpointPage(this, e.EndpointTag)));
-
-        Sync(
-            "IKEv2",
-            AppIcons.ShieldLock,
-            _ikeV2Endpoints,
-            e => e.EndpointTag,
-            e => _ikeV2Endpoints.Length == 1 || e.EndpointTag.Length == 0 ? "IKEv2" : $"IKEv2: {e.EndpointTag}",
-            _ => null,
-            e => Push(new IkeV2EndpointPage(this, e.EndpointTag)));
+            e => Push(new VpnEndpointPage(this, e)));
 
         foreach (var key in _endpointRows.Keys.Where(k => !active.Contains(k)).ToArray())
         {
@@ -554,8 +530,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         public void SetContextMenu(Action<MenuFlyout>? populate) => _populateContextMenu = populate;
     }
 
-    private sealed partial class StatusSession : ToolSession, ITailscaleStatusHandler, IOpenConnectStatusHandler,
-        IOpenVPNStatusHandler, IIKEv2StatusHandler, IUSBIPServerStatusHandler
+    private sealed partial class StatusSession : ToolSession, ITailscaleStatusHandler, IVPNStatusHandler, IUSBIPServerStatusHandler
     {
         private readonly ToolsPage _page;
         private int _apiVersion;
@@ -576,29 +551,20 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
             try { _apiVersion = await Task.Run(client.GetAPIVersion); }
             catch (Exception error)
             {
-                VersionCheckFailed = !error.Message.Contains("Unimplemented", StringComparison.OrdinalIgnoreCase);
+                VersionCheckFailed = true;
+                OnError(error.Message);
             }
             if (IsClosed) return;
             if (!retry)
                 _ = StartAsync(() => client.SubscribeTailscaleStatus(this)!, s => s.Close());
             else if (SupportsTaildrop)
                 UpdateTailscale(_page._tailscaleEndpoints);
-            if (_apiVersion < 2) return;
+            if (VersionCheckFailed) return;
+            _ = StartAsync(() => client.SubscribeVPNStatus(this)!, s => s.Close());
             _ = StartAsync(() => client.SubscribeUSBIPServerStatus(this)!, s => s.Close());
-            if (_apiVersion < 3) return;
-            _ = StartAsync(() => client.SubscribeOpenConnectStatus(this)!, s => s.Close());
-            _ = StartAsync(() => client.SubscribeOpenVPNStatus(this)!, s => s.Close());
-            if (_apiVersion < 5) return;
-            _ = StartAsync(() => client.SubscribeIKEv2Status(this)!, s => s.Close());
         }
 
         public override void OnError(string message) => Post(() => _page.ShowError(message));
-
-        void IIKEv2StatusHandler.OnError(string message)
-        {
-            if (message.Contains("Unimplemented", StringComparison.OrdinalIgnoreCase)) return;
-            OnError(message);
-        }
 
         public void OnStatusUpdate(TailscaleStatusUpdate status) => Post(() => UpdateTailscale(status.Endpoints));
 
@@ -614,28 +580,13 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
             _page.RefreshBadge();
         }
 
-        public void OnStatusUpdate(OpenConnectStatusUpdate status) => Post(() =>
+        public void OnStatusUpdate(VPNStatusUpdate status) => Post(() =>
         {
-            if (_page._signIn is { } login && !status.Endpoints.Any(s =>
-                s.EndpointTag == login.Endpoint && s.HasAuthChallenge && s.AuthChallenge.ID == login.ChallengeID))
+            if (_page._signIn is { } login && !status.Endpoints.Any(e => e.HasAuthChallenge && e.AuthChallenge.Target == login.Target))
                 _page.CloseSignIn();
-            _page._openConnectEndpoints = status.Endpoints;
+            _page._vpnEndpoints = status.Endpoints;
             _page.SyncRootEndpoints();
-            _page.OpenConnectUpdated?.Invoke();
-        });
-
-        public void OnStatusUpdate(OpenVPNStatusUpdate status) => Post(() =>
-        {
-            _page._openVpnEndpoints = status.Endpoints;
-            _page.SyncRootEndpoints();
-            _page.OpenVpnUpdated?.Invoke();
-        });
-
-        public void OnStatusUpdate(IKEv2StatusUpdate status) => Post(() =>
-        {
-            _page._ikeV2Endpoints = status.Endpoints;
-            _page.SyncRootEndpoints();
-            _page.IkeV2Updated?.Invoke();
+            _page.VpnUpdated?.Invoke();
         });
 
         public void OnStatusUpdate(USBIPServerStatusUpdate status) => Post(() =>
