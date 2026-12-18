@@ -43,6 +43,7 @@ internal sealed class RuntimeController : IDisposable
     private bool _applying;
     private bool _pendingReload;
     private string? _selectedId;
+    private readonly Dictionary<string, (string Outbound, Task<bool> Request)> _pendingSelections = [];
     public RuntimeController Local => _local ?? this;
     public RemoteServer? Remote { get; private set; }
     public CommandClient? Client => _stream?.ConnectedClient;
@@ -434,6 +435,7 @@ internal sealed class RuntimeController : IDisposable
         Status = default;
         SystemProxy = null;
         Groups = [];
+        _pendingSelections.Clear();
         Mode = "";
         Modes = [];
         GroupsUpdated?.Invoke();
@@ -459,6 +461,23 @@ internal sealed class RuntimeController : IDisposable
         {
             if (client == Client) Error?.Invoke(error.Message);
             return false;
+        }
+    }
+
+    public string SelectedOutbound(OutboundGroup group) =>
+        _pendingSelections.TryGetValue(group.Tag, out var pending) ? pending.Outbound : group.Selected;
+
+    public async Task SelectOutboundAsync(OutboundGroup group, string outbound)
+    {
+        if (SelectedOutbound(group) == outbound) return;
+        var tag = group.Tag;
+        var request = RunAsync(c => c.SelectOutbound(tag, outbound));
+        _pendingSelections[tag] = (outbound, request);
+        GroupsUpdated?.Invoke();
+        if (!await request && _pendingSelections.TryGetValue(tag, out var pending) && pending.Request == request)
+        {
+            _pendingSelections.Remove(tag);
+            GroupsUpdated?.Invoke();
         }
     }
 
@@ -722,6 +741,12 @@ internal sealed class RuntimeController : IDisposable
 
         public void WriteGroups(OutboundGroup[] groups) => Post(() =>
         {
+            foreach (var group in groups)
+            {
+                if (owner._pendingSelections.TryGetValue(group.Tag, out var pending) &&
+                    (group.Selected == pending.Outbound || pending.Request.IsCompleted))
+                    owner._pendingSelections.Remove(group.Tag);
+            }
             owner.Groups = groups;
             owner.GroupsUpdated?.Invoke();
         });

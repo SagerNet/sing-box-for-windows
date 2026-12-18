@@ -10,7 +10,6 @@ internal sealed class OutboundRows
 {
     internal readonly List<OutboundRow> Items;
     internal OutboundGroup Group { get; private set; }
-    internal string Selected { get; private set; } = "";
     internal bool Dark { get; private set; }
 
     internal OutboundRows(int count)
@@ -19,15 +18,13 @@ internal sealed class OutboundRows
         for (var i = 0; i < count; i++) Items.Add(new OutboundRow(this, i));
     }
 
-    internal void Update(OutboundGroup group, string? pendingSelection, bool dark)
+    internal void Update(OutboundGroup group, bool dark)
     {
         var previous = Group;
-        var previousSelection = Selected;
         var previousDark = Dark;
         Group = group;
-        Selected = pendingSelection ?? group.Selected;
         Dark = dark;
-        foreach (var row in Items) row.Update(previous, previousSelection, previousDark);
+        foreach (var row in Items) row.Update(previous, previousDark);
     }
 }
 
@@ -65,7 +62,7 @@ public sealed class OutboundRow : INotifyPropertyChanged
     private ref readonly OutboundGroupItem Item => ref _rows.Group.Items[_index];
     public string Tag => Item.Tag;
     public string Type => DisplayType(Item.Type);
-    public bool Selected => Tag == _rows.Selected;
+    public bool Selected => Tag == _rows.Group.Selected;
     public Visibility Check => Selected ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Unselected => Selected ? Visibility.Collapsed : Visibility.Visible;
     public Visibility SelectableVisibility => _rows.Group.Selectable && !Selected ? Visibility.Visible : Visibility.Collapsed;
@@ -87,7 +84,7 @@ public sealed class OutboundRow : INotifyPropertyChanged
         _ => dark ? BadDark : BadLight,
     };
 
-    internal void Update(in OutboundGroup previous, string previousSelection, bool previousDark)
+    internal void Update(in OutboundGroup previous, bool previousDark)
     {
         if (PropertyChanged is not { } changed) return;
         ref readonly var old = ref previous.Items[_index];
@@ -96,7 +93,7 @@ public sealed class OutboundRow : INotifyPropertyChanged
             changed(this, AllChanged);
             return;
         }
-        var selectedChanged = (old.Tag == previousSelection) != Selected;
+        var selectedChanged = (old.Tag == previous.Selected) != Selected;
         if (selectedChanged)
         {
             changed(this, CheckChanged);

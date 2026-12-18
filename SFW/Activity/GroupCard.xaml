@@ -74,7 +74,7 @@
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="local:OutboundRow">
-                        <Grid ContextRequested="ItemMenu" ToolTipService.ToolTip="{x:Bind Tag, Mode=OneWay}">
+                        <Grid Tag="{x:Bind}" ContextRequested="ItemMenu" ToolTipService.ToolTip="{x:Bind Tag, Mode=OneWay}">
                             <Border CornerRadius="12" BorderThickness="1" Visibility="{x:Bind Unselected, Mode=OneWay}"
                                     Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}"
                                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"/>
@@ -86,7 +86,7 @@
                                     BorderThickness="1" CornerRadius="12" Background="Transparent" BorderBrush="Transparent"
                                     Visibility="{x:Bind SelectableVisibility, Mode=OneWay}"
                                     AutomationProperties.Name="{x:Bind Tag, Mode=OneWay}"
-                                    Click="SelectItem"/>
+                                    Tag="{x:Bind}" Click="SelectItem"/>
                             <Grid Padding="12,10" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
                                   ColumnSpacing="8" RowSpacing="4" IsHitTestVisible="False">
                                 <TextBlock Grid.ColumnSpan="2" Text="{x:Bind Tag, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"

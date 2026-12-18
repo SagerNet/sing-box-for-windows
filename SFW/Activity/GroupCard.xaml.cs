@@ -23,7 +23,6 @@ public sealed partial class GroupCard : UserControl
     private double _choicesHeight;
     private bool _expanded;
     private bool? _pendingExpand;
-    private string? _pendingSelection;
 
     internal bool IsExpanded => _expanded || _clock.IsRunning;
     internal string GroupTag => _group.Tag;
@@ -33,7 +32,7 @@ public sealed partial class GroupCard : UserControl
     {
         _runtime = runtime;
         InitializeComponent();
-        ActualThemeChanged += (_, _) => _rows?.Update(_group, _pendingSelection, ActualTheme == ElementTheme.Dark);
+        ActualThemeChanged += (_, _) => _rows?.Update(_group, ActualTheme == ElementTheme.Dark);
         BodyRoot.SizeChanged += (_, _) =>
         {
             if (_clock.IsRunning || _headerOffset > 0) UpdateClip();
@@ -69,14 +68,13 @@ public sealed partial class GroupCard : UserControl
         var first = _rows == null;
         if (first) Title.Text = group.Tag;
         if (first || group.Type != _group.Type) TypeLabel.Text = OutboundRow.DisplayType(group.Type);
-        _group = group;
+        _group = group with { Selected = _runtime.SelectedOutbound(group) };
         if (_pendingExpand == group.IsExpand) _pendingExpand = null;
-        if (_pendingSelection == group.Selected) _pendingSelection = null;
 
         var count = group.Items?.Length ?? 0;
         var resized = _rows == null || _rows.Items.Count != count;
         if (resized) _rows = new OutboundRows(count);
-        _rows!.Update(group, _pendingSelection, ActualTheme == ElementTheme.Dark);
+        _rows!.Update(_group, ActualTheme == ElementTheme.Dark);
         if (resized)
         {
             Count.Text = count.ToString();
@@ -178,17 +176,8 @@ public sealed partial class GroupCard : UserControl
 
     private async void SelectItem(object sender, RoutedEventArgs e)
     {
-        if (!_group.Selectable || sender is not FrameworkElement { DataContext: OutboundRow item } || item.Selected) return;
-        var previous = _pendingSelection;
-        var outbound = item.Tag;
-        _pendingSelection = outbound;
-        _rows!.Update(_group, outbound, ActualTheme == ElementTheme.Dark);
-        var tag = _group.Tag;
-        if (!await _runtime.RunAsync(c => c.SelectOutbound(tag, outbound)) && _pendingSelection == outbound)
-        {
-            _pendingSelection = previous;
-            _rows.Update(_group, previous, ActualTheme == ElementTheme.Dark);
-        }
+        if (!_group.Selectable || sender is not FrameworkElement { Tag: OutboundRow item }) return;
+        await _runtime.SelectOutboundAsync(_group, item.Tag);
     }
 
     private async void TestGroup(object sender, RoutedEventArgs e)
@@ -207,7 +196,7 @@ public sealed partial class GroupCard : UserControl
 
     private void ItemMenu(UIElement sender, ContextRequestedEventArgs e)
     {
-        if (sender is not FrameworkElement { DataContext: OutboundRow item } element) return;
+        if (sender is not FrameworkElement { Tag: OutboundRow item } element) return;
         var tag = item.Tag;
         var test = new MenuFlyoutItem { Text = "URL test", Icon = AppIcons.Create(AppIcons.TopSpeed) };
         test.Click += async (_, _) => await _runtime.RunAsync(c => c.URLTest(tag));

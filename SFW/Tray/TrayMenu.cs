@@ -203,19 +203,6 @@ internal sealed partial class TrayMenu
     private void GroupMenu(Level level, string tag)
     {
         OutboundGroup group = default;
-        string? pending = null;
-        async void Select(string outbound)
-        {
-            if ((pending ?? group.Selected) == outbound) return;
-            var previous = pending;
-            pending = outbound;
-            if (!await _runtime.RunAsync(c => c.SelectOutbound(tag, outbound)) && pending == outbound)
-            {
-                pending = previous;
-                Refresh();
-            }
-        }
-
         level.Items.Add(Item("URLTest", AppIcons.TopSpeed, () => _ = _runtime.RunAsync(c => c.URLTest(tag))));
         level.Items.Add(new MenuFlyoutSeparator());
         level.Update = () =>
@@ -223,19 +210,20 @@ internal sealed partial class TrayMenu
             group = _runtime.Groups.FirstOrDefault(g => g.Tag == tag);
             level.Presenter.IsEnabled = _runtime.Client != null && group.Selectable;
             if (!level.Presenter.IsEnabled) return;
-            if (pending == group.Selected) pending = null;
             var items = group.Items ?? [];
             if (items.Length != level.Items.Count - 2)
             {
                 level.ResetRows(2);
-                foreach (var item in items) level.Items.Add(Radio(item.Tag, "tray-group:" + tag, Select));
+                foreach (var item in items)
+                    level.Items.Add(Radio(item.Tag, "tray-group:" + tag, outbound => _ = _runtime.SelectOutboundAsync(group, outbound)));
             }
+            var selected = _runtime.SelectedOutbound(group);
             for (var i = 0; i < items.Length; i++)
             {
                 var item = items[i];
                 var radio = (RadioMenuFlyoutItem)level.Items[i + 2];
                 radio.Text = item.Tag;
-                radio.IsChecked = item.Tag == (pending ?? group.Selected);
+                radio.IsChecked = item.Tag == selected;
                 // WinUI only checks for accelerator text when it binds the items source.
                 radio.KeyboardAcceleratorTextOverride = item.URLTestDelay > 0 ? $"{item.URLTestDelay}ms" : "\u200B";
             }
