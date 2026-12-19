@@ -62,8 +62,8 @@ public sealed partial class LogsPage : UserControl
         _searchToggle.Unchecked += (_, _) =>
         {
             Search.Visibility = Visibility.Collapsed;
-            if (Search.Text.Length > 0) Search.Text = "";
-            else Refresh(forceScroll: true);
+            Search.Text = "";
+            Refresh(forceScroll: true);
         };
 
         _pauseButton = new Button

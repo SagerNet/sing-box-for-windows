@@ -118,6 +118,7 @@ public sealed partial class ConnectionsPage : UserControl
         {
             Search.Visibility = Visibility.Collapsed;
             Search.Text = "";
+            Refresh();
         };
 
         var more = new Button
