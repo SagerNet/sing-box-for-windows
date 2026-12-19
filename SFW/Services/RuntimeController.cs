@@ -449,17 +449,22 @@ internal sealed class RuntimeController : IDisposable
         return Libbox.NewRemoteCommandClient(handler, options, server.ConnectionOptions)!;
     }
 
-    public async Task<bool> RunAsync(Action<CommandClient> operation)
+    public Task<bool> RunAsync(Action<CommandClient> operation) => RunAsync(Client, operation);
+
+    public Task<bool> ClearLogsAsync() => RunAsync(_observer?.Client, c => c.ClearLogs());
+
+    private async Task<bool> RunAsync(CommandClient? client, Action<CommandClient> operation)
     {
-        if (Client is not { } client) return false;
+        if (client == null) return false;
+        bool IsCurrent() => client == Client || client == _observer?.Client;
         try
         {
             await Task.Run(() => operation(client));
-            return client == Client;
+            return IsCurrent();
         }
         catch (Exception error)
         {
-            if (client == Client) Error?.Invoke(error.Message);
+            if (IsCurrent()) Error?.Invoke(error.Message);
             return false;
         }
     }

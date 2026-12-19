@@ -125,7 +125,7 @@ public sealed partial class LogsPage : UserControl
         SyncLevelChecks();
         if (_query != Search.Text.Trim()) Refresh(forceScroll: true);
         CopyItem.IsEnabled = SaveItem.IsEnabled = ShareItem.IsEnabled = _filtered.Count > 0;
-        ClearItem.IsEnabled = _runtime.Client != null || _runtime.Logs.Count > 0;
+        ClearItem.IsEnabled = _runtime.Phase == ServicePhase.Connected && (_runtime.Running || _runtime.Logs.Count > 0);
     }
 
     private void LevelMenuClick(object sender, RoutedEventArgs e)
@@ -198,11 +198,7 @@ public sealed partial class LogsPage : UserControl
 
     private async void ClearClick(object sender, RoutedEventArgs e)
     {
-        if (_runtime.Client != null)
-        {
-            if (!await _runtime.RunAsync(c => c.ClearLogs())) return;
-        }
-        else _runtime.Logs.Clear();
+        if (!await _runtime.ClearLogsAsync()) return;
         if (_paused) SetPaused(false);
         else Refresh(forceScroll: true);
     }
