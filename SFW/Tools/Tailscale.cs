@@ -452,15 +452,10 @@ internal sealed partial class ToolsPage
         private readonly SettingsCard _editSshCard;
 
         private readonly StackPanel _pingSection = new();
-        private readonly SettingsGroup _pingGroup = new();
+        private readonly PingResults _pingResults = new();
         private readonly Button _pingButton;
         private readonly FontIcon _pingButtonIcon = AppIcons.Create(AppIcons.Play, 14);
-        private readonly PingSparkline _sparkline = new();
-        private readonly SettingsCard _sparklineCard;
-        private readonly List<double> _latencyHistory = [];
         private PingSession? _ping;
-        private bool _pingHasResult;
-        private TailscalePingResult _lastPing;
 
         private readonly StackPanel _taildropSection = new();
         private TailscalePeer _peer;
@@ -515,14 +510,9 @@ internal sealed partial class ToolsPage
                 },
             };
             Grid.SetColumn(_pingButton, 1);
-            _sparklineCard = new SettingsCard
-            {
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                Content = _sparkline.View,
-            };
             _pingSection.Visibility = Visibility.Collapsed;
             _pingSection.Children.Add(pingHeader);
-            _pingSection.Children.Add(_pingGroup);
+            _pingSection.Children.Add(_pingResults.View);
             _root.Children.Add(_pingSection);
 
             BuildTaildropZone();
@@ -540,7 +530,6 @@ internal sealed partial class ToolsPage
             _root.Children.Add(_sshGroup);
 
             _scroll = ToolUI.PageScroll(_root);
-            RenderPing();
             _page.TailscaleUpdated += Refresh;
             SshTarget.OptionsSaved += Refresh;
             Refresh();
@@ -777,23 +766,18 @@ internal sealed partial class ToolsPage
             if (_ping != null)
             {
                 StopPing();
-                RenderPing();
                 return;
             }
             if (_page._client is not { } client || _peer.TailscaleIPs.Length == 0) return;
-            _latencyHistory.Clear();
-            _pingHasResult = false;
-            _lastPing = default;
+            _pingResults.Start();
             _pingButtonIcon.Glyph = AppIcons.Stop;
             ToolTipService.SetToolTip(_pingButton, "Stop");
-            _ping = new PingSession(client, _tag, _peer.TailscaleIPs[0], OnPingSample, error =>
+            _ping = new PingSession(client, _tag, _peer.TailscaleIPs[0], _pingResults.Update, error =>
             {
                 StopPing();
-                RenderPing();
                 _page.ShowError(error);
             });
             _page._activities.Add(_ping);
-            RenderPing();
         }
 
         private void StopPing()
@@ -802,115 +786,9 @@ internal sealed partial class ToolsPage
             _page._activities.Remove(_ping);
             _ping.Dispose();
             _ping = null;
+            _pingResults.Stop();
             _pingButtonIcon.Glyph = AppIcons.Play;
             ToolTipService.SetToolTip(_pingButton, "Ping");
-        }
-
-        private void OnPingSample(TailscalePingResult result)
-        {
-            _lastPing = result;
-            if (string.IsNullOrEmpty(result.Error))
-            {
-                _pingHasResult = true;
-                _latencyHistory.Add(result.LatencyMs);
-                if (_latencyHistory.Count > 30) _latencyHistory.RemoveAt(0);
-            }
-            RenderPing();
-        }
-
-        private void RenderPing()
-        {
-            _pingGroup.Items.Clear();
-            if (_pingHasResult)
-            {
-                var (label, tone, glyph) = _lastPing.IsDirect
-                    ? ("Direct connection", StatusTone.Good, AppIcons.Link)
-                    : _lastPing.PeerRelay.Length > 0
-                        ? ("Peer relay connection", StatusTone.Accent, AppIcons.ArrowRouting)
-                        : ("DERP-relayed connection", StatusTone.Caution, AppIcons.ArrowRouting);
-                var color = ToolUI.ToneBrush(tone);
-                var header = new Grid
-                {
-                    ColumnDefinitions =
-                    {
-                        new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
-                        new ColumnDefinition { Width = GridLength.Auto },
-                    },
-                    Children =
-                    {
-                        new StackPanel
-                        {
-                            Orientation = Orientation.Horizontal,
-                            Spacing = 8,
-                            VerticalAlignment = VerticalAlignment.Center,
-                            Children =
-                            {
-                                AppIcons.Create(glyph, 14, color),
-                                new TextBlock { Text = label, Foreground = color, FontWeight = FontWeights.SemiBold },
-                            },
-                        },
-                    },
-                };
-                var latency = new TextBlock
-                {
-                    Text = $"{(int)_lastPing.LatencyMs} ms",
-                    FontWeight = FontWeights.SemiBold,
-                    VerticalAlignment = VerticalAlignment.Center,
-                };
-                Grid.SetColumn(latency, 1);
-                header.Children.Add(latency);
-                _pingGroup.Items.Add(new SettingsCard
-                {
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                    Content = header,
-                });
-
-                var routeTitle = _lastPing.IsDirect ? "Endpoint" : _lastPing.PeerRelay.Length > 0 ? "Peer relay" : "DERP region";
-                var routeValue = _lastPing.IsDirect ? _lastPing.Endpoint : _lastPing.PeerRelay.Length > 0 ? _lastPing.PeerRelay : _lastPing.DERPRegionCode;
-                if (routeValue.Length > 0)
-                    _pingGroup.Items.Add(ToolUI.KeyValueCard(routeTitle, routeValue, mono: true));
-
-                if (_ping != null && _latencyHistory.Count > 1)
-                {
-                    _sparkline.Update(_latencyHistory, ToolUI.ToneBrush(_lastPing.IsDirect ? StatusTone.Good : StatusTone.Accent));
-                    _pingGroup.Items.Add(_sparklineCard);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(_lastPing.Error))
-            {
-                _pingGroup.Items.Add(new SettingsCard
-                {
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Content = new TextBlock
-                    {
-                        Text = _lastPing.Error,
-                        Foreground = ToolUI.ToneBrush(StatusTone.Bad),
-                        TextWrapping = TextWrapping.Wrap,
-                    },
-                });
-            }
-            else if (_ping != null && !_pingHasResult)
-            {
-                _pingGroup.Items.Add(new SettingsCard
-                {
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Content = new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 8,
-                        Children =
-                        {
-                            new ProgressRing { IsActive = true, Width = 16, Height = 16 },
-                            new TextBlock { Text = "Connecting…", Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"), VerticalAlignment = VerticalAlignment.Center },
-                        },
-                    },
-                });
-            }
-            else if (!_pingHasResult)
-            {
-                _pingGroup.Items.Add(ToolUI.EmptyCard("No data"));
-            }
         }
 
         public override void OnNavigatedFrom() => StopPing();
@@ -920,6 +798,140 @@ internal sealed partial class ToolsPage
             StopPing();
             _page.TailscaleUpdated -= Refresh;
             SshTarget.OptionsSaved -= Refresh;
+        }
+    }
+
+    private sealed class PingResults
+    {
+        private readonly FontIcon _icon = AppIcons.Create(AppIcons.Link, 14);
+        private readonly TextBlock _connection = new() { FontWeight = FontWeights.SemiBold };
+        private readonly TextBlock _latency = new() { FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBlock _routeTitle = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBlock _routeValue = new()
+        {
+            FontFamily = new FontFamily("Cascadia Mono, Consolas"),
+            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            TextAlignment = TextAlignment.Right,
+            TextWrapping = TextWrapping.Wrap,
+            IsTextSelectionEnabled = true,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        private readonly TextBlock _message = new()
+        {
+            Text = "No data",
+            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            TextWrapping = TextWrapping.Wrap,
+        };
+        private readonly SettingsCard _summaryCard;
+        private readonly SettingsCard _routeCard;
+        private readonly SettingsCard _sparklineCard;
+        private readonly SettingsCard _messageCard;
+        private readonly PingSparkline _sparkline = new();
+        private readonly List<double> _latencyHistory = [];
+
+        public SettingsGroup View { get; }
+
+        public PingResults()
+        {
+            var connection = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children = { _icon, _connection },
+            };
+            _summaryCard = ResultCard(connection, _latency, GridLength.Auto);
+            _routeCard = ResultCard(_routeTitle, _routeValue, new GridLength(3, GridUnitType.Star));
+            _sparklineCard = new SettingsCard
+            {
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Content = _sparkline.View,
+                Visibility = Visibility.Collapsed,
+            };
+            _messageCard = new SettingsCard
+            {
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Content = _message,
+            };
+            View = new SettingsGroup { Items = { _summaryCard, _routeCard, _sparklineCard, _messageCard } };
+        }
+
+        private static SettingsCard ResultCard(UIElement label, TextBlock value, GridLength valueWidth)
+        {
+            Grid.SetColumn(value, 1);
+            return new SettingsCard
+            {
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Visibility = Visibility.Collapsed,
+                Content = new Grid
+                {
+                    ColumnSpacing = 16,
+                    ColumnDefinitions =
+                    {
+                        new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) },
+                        new ColumnDefinition { Width = valueWidth },
+                    },
+                    Children = { label, value },
+                },
+            };
+        }
+
+        public void Start()
+        {
+            _latencyHistory.Clear();
+            _summaryCard.Visibility = Visibility.Collapsed;
+            _routeCard.Visibility = Visibility.Collapsed;
+            _message.Text = "Connecting…";
+            _message.Foreground = ToolUI.Brush("TextFillColorSecondaryBrush");
+            _messageCard.IsBusy = true;
+            _messageCard.Visibility = Visibility.Visible;
+        }
+
+        public void Stop()
+        {
+            _sparklineCard.Visibility = Visibility.Collapsed;
+            if (_messageCard.IsBusy)
+            {
+                _messageCard.IsBusy = false;
+                _message.Text = "No data";
+            }
+        }
+
+        public void Update(TailscalePingResult result)
+        {
+            _messageCard.IsBusy = false;
+            if (!string.IsNullOrEmpty(result.Error))
+            {
+                _message.Text = result.Error;
+                _message.Foreground = ToolUI.ToneBrush(StatusTone.Bad);
+                _messageCard.Visibility = Visibility.Visible;
+                return;
+            }
+            _messageCard.Visibility = Visibility.Collapsed;
+
+            var (label, tone, glyph, routeTitle, routeValue) = result.IsDirect
+                ? ("Direct connection", StatusTone.Good, AppIcons.Link, "Endpoint", result.Endpoint)
+                : result.PeerRelay.Length > 0
+                    ? ("Peer relay connection", StatusTone.Accent, AppIcons.ArrowRouting, "Peer relay", result.PeerRelay)
+                    : ("DERP-relayed connection", StatusTone.Caution, AppIcons.ArrowRouting, "DERP region", result.DERPRegionCode);
+            var color = ToolUI.ToneBrush(tone);
+            _icon.Glyph = glyph;
+            _icon.Foreground = color;
+            _connection.Text = label;
+            _connection.Foreground = color;
+            _latency.Text = $"{(int)result.LatencyMs} ms";
+            _summaryCard.Visibility = Visibility.Visible;
+            _routeTitle.Text = routeTitle;
+            _routeValue.Text = routeValue;
+            _routeCard.Visibility = routeValue.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            _latencyHistory.Add(result.LatencyMs);
+            if (_latencyHistory.Count > 30) _latencyHistory.RemoveAt(0);
+            if (_latencyHistory.Count > 1)
+            {
+                _sparkline.Update(_latencyHistory, ToolUI.ToneBrush(result.IsDirect ? StatusTone.Good : StatusTone.Accent));
+                _sparklineCard.Visibility = Visibility.Visible;
+            }
         }
     }
 
