@@ -69,10 +69,7 @@ public sealed partial class ProfileEditor : Window
 
         Editor.ContextFlyout = BuildContextMenu();
         _document = new ConfigText(Editor);
-        _document.Text = content;
-        _original = _document.Text;
-        _lastText = _original;
-        IndexLines(_original);
+        LoadContent(content);
 
         Editor.TextCompositionStarted += (_, _) =>
         {
@@ -181,6 +178,15 @@ public sealed partial class ProfileEditor : Window
         Title = EditorTitle.Title;
     }
 
+    private void LoadContent(string content)
+    {
+        _document.Text = content;
+        _original = _document.Text;
+        _lastText = _original;
+        IndexLines(_original);
+        if (Editor.IsLoaded) _document.Highlight(_original, true);
+    }
+
     private async void OnStoreContentUpdated(string profileId)
     {
         if (_closed || !_profile.IsRemote || profileId != _profile.Id) return;
@@ -190,19 +196,7 @@ public sealed partial class ProfileEditor : Window
             if (current is null) return;
             var content = await _store.ReadAsync(current);
             if (_closed) return;
-            Editor.IsReadOnly = false;
-            try
-            {
-                _document.Text = content;
-                _original = _document.Text;
-                _lastText = _original;
-                IndexLines(_original);
-                if (Editor.IsLoaded) _document.Highlight(_original, true);
-            }
-            finally
-            {
-                Editor.IsReadOnly = true;
-            }
+            LoadContent(content);
             UpdateTitle();
             UpdateLines();
         }

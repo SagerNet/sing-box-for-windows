@@ -16,6 +16,23 @@ internal sealed partial class ConfigText(RichEditBox editor)
 
     private readonly record struct Edit(int Start, string Removed, string Inserted);
 
+    private readonly ref struct WriteScope
+    {
+        private readonly RichEditBox? _readOnlyEditor;
+
+        public WriteScope(RichEditBox editor)
+        {
+            if (!editor.IsReadOnly) return;
+            _readOnlyEditor = editor;
+            editor.IsReadOnly = false;
+        }
+
+        public void Dispose()
+        {
+            if (_readOnlyEditor != null) _readOnlyEditor.IsReadOnly = true;
+        }
+    }
+
     private readonly AccessibilitySettings _accessibility = new();
     private readonly List<Edit> _undo = [];
     private readonly List<Edit> _redo = [];
@@ -40,8 +57,11 @@ internal sealed partial class ConfigText(RichEditBox editor)
         }
         set
         {
-            Document.UndoLimit = 0;
-            Document.SetText(TextSetOptions.None, value.ReplaceLineEndings("\r"));
+            using (new WriteScope(editor))
+            {
+                Document.UndoLimit = 0;
+                Document.SetText(TextSetOptions.None, value.ReplaceLineEndings("\r"));
+            }
             _committed = Text;
             _undo.Clear();
             _redo.Clear();
@@ -199,6 +219,7 @@ internal sealed partial class ConfigText(RichEditBox editor)
                     Document.BatchDisplayUpdates();
                     try
                     {
+                        using var write = new WriteScope(editor);
                         while (_dirtyBegin < end && slice.ElapsedMilliseconds < PaintSliceMilliseconds)
                         {
                             if (!token.Success || token.Index >= end)
