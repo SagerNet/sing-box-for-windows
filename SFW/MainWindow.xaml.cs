@@ -134,7 +134,7 @@ public sealed partial class MainWindow : Window
             if (_profileController.HasEditors)
             {
                 e.Cancel = true;
-                DispatcherQueue.TryEnqueue(Quit);
+                DispatcherQueue.TryPost(Quit);
             }
         };
         Closed += (_, _) =>
@@ -153,7 +153,7 @@ public sealed partial class MainWindow : Window
         };
         _tools.SetClient(null, _runtime.Remote == null);
         _runtime.Reconnect();
-        DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryPost(() =>
         {
             if (!_quitting) _ = updates.StartupAsync();
         });

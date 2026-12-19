@@ -632,22 +632,22 @@ internal sealed class RuntimeController : IDisposable
         public ServiceStatusSubscription? Subscription { get; set; }
         public NotificationSubscription? Notifications { get; set; }
 
-        public void OnNotification(Notification notification) => owner._queue.TryEnqueue(() =>
+        public void OnNotification(Notification notification) => owner._queue.TryPost(() =>
         {
             if (owner._observer == this) owner.Notification?.Invoke(notification);
         });
 
-        public void OnCancel(string identifier, int typeID) => owner._queue.TryEnqueue(() =>
+        public void OnCancel(string identifier, int typeID) => owner._queue.TryPost(() =>
         {
             if (owner._observer == this) owner.NotificationCancelled?.Invoke(identifier, typeID);
         });
 
-        public void OnStatusUpdate(int status, string errorMessage) => owner._queue.TryEnqueue(() =>
+        public void OnStatusUpdate(int status, string errorMessage) => owner._queue.TryPost(() =>
         {
             if (owner._observer == this) owner.OnServiceStatus(status, errorMessage);
         });
 
-        public void OnError(string message) => owner._queue.TryEnqueue(() =>
+        public void OnError(string message) => owner._queue.TryPost(() =>
         {
             if (owner._observer == this) owner.LostConnection(message);
         });
@@ -670,7 +670,7 @@ internal sealed class RuntimeController : IDisposable
 
         public CommandClient Open() => _client = owner.NewCommandClient(this, [Libbox.CommandLog]);
 
-        private void Post(Action action) => owner._queue.TryEnqueue(() =>
+        private void Post(Action action) => owner._queue.TryPost(() =>
         {
             if (owner._logs == this) action();
         });
@@ -724,7 +724,7 @@ internal sealed class RuntimeController : IDisposable
         public CommandClient Open() => _client = owner.NewCommandClient(this,
             [Libbox.CommandStatus, Libbox.CommandGroup, Libbox.CommandClashMode]);
 
-        private void Post(Action action) => owner._queue.TryEnqueue(() =>
+        private void Post(Action action) => owner._queue.TryPost(() =>
         {
             if (owner._stream == this) action();
         });

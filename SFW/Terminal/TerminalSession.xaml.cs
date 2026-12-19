@@ -192,7 +192,7 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
         _shutdown.Dispose();
     }
 
-    public void OnReady() => _queue.TryEnqueue(() =>
+    public void OnReady() => _queue.TryPost(() =>
     {
         if (_disposed || _phase != SessionPhase.Connecting) return;
         _phase = SessionPhase.Running;
@@ -222,7 +222,7 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
     [GeneratedRegex(@"https?://[^\s<>""']+")]
     private static partial Regex LinkPattern();
 
-    public void OnAuthBanner(string message) => _queue.TryEnqueue(() =>
+    public void OnAuthBanner(string message) => _queue.TryPost(() =>
     {
         message = message.Trim();
         if (_disposed || message.Length == 0 || !_messages.Add(message)) return;
@@ -248,7 +248,7 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
     {
         if (exitCode == 0 && signal.Length == 0 && errorMessage.Length == 0)
         {
-            _queue.TryEnqueue(() => { if (!_disposed) CloseRequested?.Invoke(); });
+            _queue.TryPost(() => { if (!_disposed) CloseRequested?.Invoke(); });
             return;
         }
         string message = errorMessage.Length > 0
@@ -262,7 +262,7 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
     public void OnError(string message) =>
         Finish(string.IsNullOrWhiteSpace(message) ? "Connection failed." : $"Connection failed: {message.Trim()}");
 
-    private void Finish(string message) => _queue.TryEnqueue(() =>
+    private void Finish(string message) => _queue.TryPost(() =>
     {
         if (_disposed || _phase == SessionPhase.Finished) return;
         _phase = SessionPhase.Finished;

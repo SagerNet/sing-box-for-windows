@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Compile Include="..\SFW\BuildInfo.cs" Link="BuildInfo.cs" />
+    <Compile Include="..\SFW\CrashLog.cs" Link="CrashLog.cs" />
     <Compile Include="..\SFW\Services\WindowsService.cs" Link="WindowsService.cs" />
   </ItemGroup>
 

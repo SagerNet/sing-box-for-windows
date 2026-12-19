@@ -11,15 +11,15 @@ internal static class ApplicationReports
     private static int _recorded;
     private static string Root => Path.Combine(Preferences.DirectoryPath, "crash_reports");
 
-    public static void RecordCrash(Exception error)
+    public static void RecordCrash(Exception error, string? message = null)
     {
         if (Interlocked.Exchange(ref _recorded, 1) != 0) return;
         try
         {
             var now = DateTimeOffset.UtcNow;
             var directory = CreateReport(now);
-            File.WriteAllText(Path.Combine(directory, "managed.log"), error.ToString());
-            WriteMetadata(directory, now, error.GetType().FullName ?? error.GetType().Name, error.Message);
+            var reason = CrashLog.WriteManaged(directory, error, message);
+            WriteMetadata(directory, now, error.GetType().FullName ?? error.GetType().Name, reason);
         }
         catch { }
     }
@@ -39,7 +39,7 @@ internal static class ApplicationReports
             {
                 var crashedAt = new DateTimeOffset(dump.LastWriteTimeUtc);
                 var directory = CreateReport(crashedAt);
-                WriteMetadata(directory, crashedAt, "NativeCrash", "The application process crashed.");
+                WriteMetadata(directory, crashedAt, "NativeCrash", CrashLog.WriteNative(directory, dump));
                 dump.MoveTo(Path.Combine(directory, "native.dmp"));
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }

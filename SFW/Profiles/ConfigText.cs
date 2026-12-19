@@ -251,7 +251,7 @@ internal sealed partial class ConfigText(RichEditBox editor)
                     }
                     if (_dirtyBegin >= end) break;
                     var resumed = new TaskCompletionSource();
-                    editor.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, resumed.SetResult);
+                    editor.DispatcherQueue.TryPost(resumed.SetResult, DispatcherQueuePriority.Low);
                     await resumed.Task;
                 }
             }

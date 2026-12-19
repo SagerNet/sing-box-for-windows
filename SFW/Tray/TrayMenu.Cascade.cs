@@ -261,7 +261,7 @@ internal sealed partial class TrayMenu
     {
         if (_host is not { } host) return;
         DestroyState();
-        host.DispatcherQueue.TryEnqueue(() => host.Close());
+        host.DispatcherQueue.TryPost(() => host.Close());
     }
 
     internal void Destroy()

@@ -10,7 +10,7 @@ internal abstract class ToolSession : IDisposable
 
     protected void Post(Action update)
     {
-        _dispatcher.TryEnqueue(() =>
+        _dispatcher.TryPost(() =>
         {
             if (!IsClosed) update();
         });

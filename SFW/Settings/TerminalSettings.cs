@@ -207,7 +207,7 @@ public sealed partial class SettingsPage
         PopulateGhosttyPicker();
         if (_pickerPool.Find(row => row.IsSelected) is { } selected)
         {
-            DispatcherQueue.TryEnqueue(() =>
+            DispatcherQueue.TryPost(() =>
             {
                 if (_current == mode && GhosttyPickerSearch.Text.Length == 0)
                     GhosttyPickerList.ScrollIntoView(selected);

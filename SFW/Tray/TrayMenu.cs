@@ -35,7 +35,7 @@ internal sealed partial class TrayMenu
     {
         if (_refreshPending || _host is not { } host) return;
         _refreshPending = true;
-        host.DispatcherQueue.TryEnqueue(() =>
+        host.DispatcherQueue.TryPost(() =>
         {
             if (_host != host) return;
             _refreshPending = false;

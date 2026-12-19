@@ -177,7 +177,7 @@ public sealed partial class ProfileDialog : ContentDialog
         }
         catch (Exception error)
         {
-            DispatcherQueue.TryEnqueue(async () => await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t choose file", error));
+            DispatcherQueue.TryPost(async () => await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t choose file", error));
         }
     }
 
@@ -190,7 +190,7 @@ public sealed partial class ProfileDialog : ContentDialog
         }
         catch (Exception error)
         {
-            DispatcherQueue.TryEnqueue(async () => await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t open profile", error));
+            DispatcherQueue.TryPost(async () => await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t open profile", error));
         }
     }
 

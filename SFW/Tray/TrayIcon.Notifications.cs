@@ -35,7 +35,7 @@ internal sealed partial class TrayIcon
             toast.Tag = Tag(notification.Identifier);
             toast.Group = notification.TypeID.ToString(CultureInfo.InvariantCulture);
         }
-        toast.Activated += (_, _) => _queue.TryEnqueue(() =>
+        toast.Activated += (_, _) => _queue.TryPost(() =>
         {
             if (_self.IsAllocated) NotificationOpened?.Invoke(notification.OpenURL);
         });

@@ -55,11 +55,11 @@ public sealed partial class TerminalWindow : Window
         Activated += (_, args) =>
         {
             _active = args.WindowActivationState != WindowActivationState.Deactivated;
-            if (_active && _focusPending) DispatcherQueue.TryEnqueue(FocusSelected);
+            if (_active && _focusPending) DispatcherQueue.TryPost(FocusSelected);
         };
         NewTabMenu.Closed += (_, _) =>
         {
-            if (_focusPending) DispatcherQueue.TryEnqueue(FocusSelected);
+            if (_focusPending) DispatcherQueue.TryPost(FocusSelected);
         };
         Closed += (_, _) =>
         {
@@ -102,7 +102,7 @@ public sealed partial class TerminalWindow : Window
         {
             if (session != SelectedSession) return;
             _focusPending = true;
-            DispatcherQueue.TryEnqueue(FocusSelected);
+            DispatcherQueue.TryPost(FocusSelected);
         };
         Stage.Children.Add(session);
         Tabs.TabItems.Add(tab);
@@ -137,7 +137,7 @@ public sealed partial class TerminalWindow : Window
         foreach (TerminalSession session in Stage.Children)
             session.Visibility = session == selected ? Visibility.Visible : Visibility.Collapsed;
         _focusPending = true;
-        if (selected.IsLoaded) DispatcherQueue.TryEnqueue(FocusSelected);
+        if (selected.IsLoaded) DispatcherQueue.TryPost(FocusSelected);
     }
 
     private void FocusSelected()

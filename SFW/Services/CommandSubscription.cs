@@ -52,7 +52,7 @@ internal sealed class CommandSubscription(RuntimeController runtime, int command
         public void WriteConnectionEvents(ConnectionEvents? events)
         {
             if (events == null) return;
-            if (!owner._queue.TryEnqueue(() =>
+            if (!owner._queue.TryPost(() =>
             {
                 using (events)
                 {
@@ -61,7 +61,7 @@ internal sealed class CommandSubscription(RuntimeController runtime, int command
             })) events.Dispose();
         }
 
-        public void WriteOutbounds(OutboundGroupItem[] items) => owner._queue.TryEnqueue(() =>
+        public void WriteOutbounds(OutboundGroupItem[] items) => owner._queue.TryPost(() =>
         {
             if (owner._handler == this) owner.Outbounds?.Invoke(items);
         });

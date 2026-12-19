@@ -18,13 +18,13 @@ public partial class App : Application
 
     public App()
     {
-        UnhandledException += (_, args) => HandleFatal(args.Exception);
+        UnhandledException += (_, args) => HandleFatal(args.Exception, args.Message);
         InitializeComponent();
     }
 
-    private static void HandleFatal(Exception error)
+    internal static void HandleFatal(Exception error, string? message = null)
     {
-        ApplicationReports.RecordCrash(error);
+        ApplicationReports.RecordCrash(error, message);
         Environment.Exit(1);
     }
 
@@ -57,12 +57,12 @@ public partial class App : Application
             lock (Activations)
             {
                 if (_window == null) Activations.Enqueue(request);
-                else _window.DispatcherQueue.TryEnqueue(() => _window.HandleActivation(request));
+                else _window.DispatcherQueue.TryPost(() => _window.HandleActivation(request));
             }
         };
         Start(_ =>
         {
-            SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+            SynchronizationContext.SetSynchronizationContext(new UiDispatcher.Context(DispatcherQueue.GetForCurrentThread()));
             new App();
         });
     }

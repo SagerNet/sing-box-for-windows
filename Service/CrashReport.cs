@@ -28,7 +28,7 @@ internal static class CrashReport
             {
                 var crashedAt = new DateTimeOffset(dump.LastWriteTimeUtc);
                 var directory = CreateReport(workingPath, crashedAt);
-                WriteMetadata(directory, crashedAt, "NativeCrash", "The service process crashed.");
+                WriteMetadata(directory, crashedAt, "NativeCrash", CrashLog.WriteNative(directory, dump));
                 dump.MoveTo(Path.Combine(directory, "native.dmp"));
             }
         }
@@ -40,8 +40,8 @@ internal static class CrashReport
         if (_paths is not var (basePath, workingPath) || Interlocked.Exchange(ref _recorded, 1) != 0) return;
         var now = DateTimeOffset.UtcNow;
         var directory = CreateReport(workingPath, now);
-        File.WriteAllText(Path.Combine(directory, "managed.log"), error.ToString());
-        WriteMetadata(directory, now, error.GetType().FullName ?? error.GetType().Name, error.Message);
+        var reason = CrashLog.WriteManaged(directory, error);
+        WriteMetadata(directory, now, error.GetType().FullName ?? error.GetType().Name, reason);
         var configuration = Path.Combine(basePath, "configuration.json");
         if (File.Exists(configuration) && new FileInfo(configuration).Length > 0)
             File.Copy(configuration, Path.Combine(directory, "configuration.json"));

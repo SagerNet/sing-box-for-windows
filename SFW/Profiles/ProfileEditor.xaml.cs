@@ -82,7 +82,7 @@ public sealed partial class ProfileEditor : Window
         {
             _composing = false;
             _typedAt = -1;
-            DispatcherQueue.TryEnqueue(OnChanged);
+            DispatcherQueue.TryPost(OnChanged);
         };
         Editor.TextChanged += (_, _) => OnChanged();
         Editor.SelectionChanged += (_, _) => OnSelectionChanged();
@@ -136,7 +136,7 @@ public sealed partial class ProfileEditor : Window
         {
             if (_closed || (!Save.IsEnabled && !_saving)) return;
             args.Cancel = true;
-            DispatcherQueue.TryEnqueue(async () => await TryCloseAsync());
+            DispatcherQueue.TryPost(async () => await TryCloseAsync());
         };
         Closed += (_, _) =>
         {
@@ -334,7 +334,7 @@ public sealed partial class ProfileEditor : Window
     private void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
     {
         UpdateMinimumSize(sender.RasterizationScale);
-        DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryPost(() =>
         {
             UpdateLines();
             PositionCompletion();
@@ -456,7 +456,7 @@ public sealed partial class ProfileEditor : Window
         _validation?.Cancel();
         HideCompletion();
         IndexLines(content);
-        DispatcherQueue.TryEnqueue(UpdateLines);
+        DispatcherQueue.TryPost(UpdateLines);
         Save.IsEnabled = !_profile.IsRemote && content != _original && !_saving;
         _document.Commit(content);
         Undo.IsEnabled = _document.CanUndo;
@@ -470,7 +470,7 @@ public sealed partial class ProfileEditor : Window
         {
             if (typedAt >= 0 && typedAt < content.Length && content.Length == previous.Length - replaced + 1)
             {
-                DispatcherQueue.TryEnqueue(() =>
+                DispatcherQueue.TryPost(() =>
                 {
                     if (_closed || _composing || source.IsCancellationRequested || _document.SelectionLength != 0 ||
                         _document.SelectionStart != typedAt + 1 || _lastText != content ||

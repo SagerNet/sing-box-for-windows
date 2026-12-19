@@ -120,11 +120,11 @@ internal sealed unsafe partial class TrayIcon : IDisposable
             switch ((uint)lParam & 0xffff)
             {
                 case Select or KeySelect or ContextMenu:
-                    tray._queue.TryEnqueue(tray.ToggleMenu);
+                    tray._queue.TryPost(tray.ToggleMenu);
                     break;
                 case DoubleClick:
                     tray._doubleClickedAt = Environment.TickCount64;
-                    tray._queue.TryEnqueue(tray.OpenWindow);
+                    tray._queue.TryPost(tray.OpenWindow);
                     break;
             }
             return 0;

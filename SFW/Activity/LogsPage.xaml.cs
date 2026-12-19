@@ -330,7 +330,7 @@ public sealed partial class LogsPage : UserControl
         if (wasEmpty || _rendered == 0) UpdateEmptyState();
         if (scroll && _rendered > 0)
         {
-            DispatcherQueue.TryEnqueue(() =>
+            DispatcherQueue.TryPost(() =>
             {
                 if (!_paused && IsLoaded && _rendered > 0)
                     Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
