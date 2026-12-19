@@ -922,6 +922,7 @@ public sealed partial class ProfileEditor : Window
     {
         _validation?.Cancel();
         HideCompletion();
+        var focus = Editor.FocusState;
         _saving = true;
         Save.IsEnabled = Commands.IsEnabled = Editor.IsEnabled = false;
         try
@@ -945,6 +946,7 @@ public sealed partial class ProfileEditor : Window
         {
             _saving = false;
             Commands.IsEnabled = Editor.IsEnabled = true;
+            if (focus != FocusState.Unfocused) Editor.Focus(focus);
         }
     }
 }
