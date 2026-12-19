@@ -11,7 +11,6 @@ public sealed partial class UpdateSection : UserControl, IDisposable
     private readonly Preferences _preferences;
     private readonly RuntimeController _runtime;
     private readonly FrameworkElement _root;
-    private readonly Action _quit;
     private readonly Action<Action> _whenLoaded;
     private readonly Func<Func<Task>, Task> _present;
     private readonly CancellationTokenSource _closing = new();
@@ -21,13 +20,12 @@ public sealed partial class UpdateSection : UserControl, IDisposable
     private bool _checking;
     private bool Beta => Channel.SelectedIndex == 1;
 
-    internal UpdateSection(Preferences preferences, RuntimeController runtime, FrameworkElement root, Action quit, Action<Action> whenLoaded, Func<Func<Task>, Task> present)
+    internal UpdateSection(Preferences preferences, RuntimeController runtime, FrameworkElement root, Action<Action> whenLoaded, Func<Func<Task>, Task> present)
     {
         InitializeComponent();
         _preferences = preferences;
         _runtime = runtime;
         _root = root;
-        _quit = quit;
         _whenLoaded = whenLoaded;
         _present = present;
         _token = preferences.Read("github_token");
@@ -183,7 +181,6 @@ public sealed partial class UpdateSection : UserControl, IDisposable
         var dialog = new UpdateDialog(info, _runtime, _closing.Token) { XamlRoot = _root.XamlRoot };
         dialog.Opened += (_, _) => _preferences.Write("last_shown_update_version", info.VersionName);
         await DialogQueue.ShowAsync(dialog);
-        if (dialog.Updated) _quit();
     }
 
     public void Dispose()

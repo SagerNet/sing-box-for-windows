@@ -223,16 +223,14 @@ FunctionEnd
   DetailPrint "$(checkingRunningApplication)"
   ${Do}
     ClearErrors
-    ExecWait '"$PLUGINSDIR\InstallerSupport.exe" close "${directory}" "$ServiceUserSid"' $0
+    ExecWait '"$PLUGINSDIR\InstallerSupport.exe" close "${directory}"' $0
     IfErrors 0 +2
       StrCpy $0 1
     ${If} $0 == 0
       StrCpy $ServiceError ""
       ${Break}
     ${EndIf}
-    ${If} $0 != 2
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Could not close sing-box (error $0)." /SD IDCANCEL IDRETRY retryClose
-    ${EndIf}
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Could not close sing-box (error $0)." /SD IDCANCEL IDRETRY retryClose
     !insertmacro SFWDiscardStagedService
     ${If} $Staging != ""
       RMDir /r "$Staging"

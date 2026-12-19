@@ -4,9 +4,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security.AccessControl;
-using System.Security.Principal;
-using System.Threading;
 
 namespace Box.Installer
 {
@@ -21,7 +18,7 @@ namespace Box.Installer
                     case "prepare":
                         return DirectoryAccessControl.PrepareApplicationData(args[1], args[2], args[3]);
                     case "close":
-                        return CloseApplication(args[1], args[2]);
+                        return CloseApplication(args[1]);
                     case "shortcut":
                         return Shortcut.SetApplicationID(args[1], args[2]);
                     default:
@@ -65,75 +62,20 @@ namespace Box.Installer
             }
         }
 
-        private static int CloseApplication(string directory, string userId)
+        private static int CloseApplication(string directory)
         {
-            var processes = ApplicationProcesses(directory).ToArray();
-            if (processes.Length == 0) return 0;
-            try
+            foreach (var process in ApplicationProcesses(directory))
             {
-                foreach (var process in processes)
+                using (process)
                 {
                     if (process.HasExited) continue;
-                    if (string.Equals(process.ProcessName, "SFW", StringComparison.OrdinalIgnoreCase))
-                    {
-                        if (RequestQuit(process, userId) == 2) return 2;
-                        if (process.HasExited) continue;
-                        try { process.Kill(); }
-                        catch (InvalidOperationException) when (process.HasExited) { }
-                        if (!process.WaitForExit(5000)) return 1;
-                    }
-                    else
-                    {
-                        try { process.CloseMainWindow(); }
-                        catch (InvalidOperationException) when (process.HasExited) { }
-                    }
-                }
-                var timer = Stopwatch.StartNew();
-                foreach (var process in processes)
-                {
-                    if (process.HasExited) continue;
-                    var remaining = Math.Max(0, 3000 - (int)timer.ElapsedMilliseconds);
-                    if (process.WaitForExit(remaining)) continue;
                     try { process.Kill(); }
                     catch (InvalidOperationException) when (process.HasExited) { continue; }
                     if (!process.WaitForExit(5000)) return 1;
                 }
-                using var remainingProcess = ApplicationProcesses(directory).FirstOrDefault();
-                return remainingProcess == null ? 0 : 1;
             }
-            finally
-            {
-                foreach (var process in processes) process.Dispose();
-            }
-        }
-
-        private static int RequestQuit(Process process, string userId)
-        {
-            var prefix = process.SessionId == Process.GetCurrentProcess().SessionId
-                ? @"Local\"
-                : @"Session\" + process.SessionId + @"\";
-            if (!EventWaitHandle.TryOpenExisting(prefix + "SagerNet.SFW.Quit." + process.Id, out var request))
-                return process.HasExited ? 0 : 1;
-            using (request)
-            using (var cancelled = new EventWaitHandle(false, EventResetMode.AutoReset,
-                prefix + "SagerNet.SFW.CancelQuit." + process.Id))
-            {
-                if (!string.IsNullOrEmpty(userId))
-                {
-                    var acl = cancelled.GetAccessControl();
-                    acl.AddAccessRule(new EventWaitHandleAccessRule(new SecurityIdentifier(userId),
-                        EventWaitHandleRights.Modify | EventWaitHandleRights.Synchronize, AccessControlType.Allow));
-                    cancelled.SetAccessControl(acl);
-                }
-                request.Set();
-                var timer = Stopwatch.StartNew();
-                while (!process.WaitForExit(100))
-                {
-                    if (cancelled.WaitOne(0)) return 2;
-                    if (timer.Elapsed >= TimeSpan.FromMinutes(2)) return 1;
-                }
-                return 0;
-            }
+            using var remainingProcess = ApplicationProcesses(directory).FirstOrDefault();
+            return remainingProcess == null ? 0 : 1;
         }
     }
 }

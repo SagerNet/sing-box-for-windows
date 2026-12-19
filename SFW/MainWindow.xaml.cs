@@ -78,7 +78,7 @@ public sealed partial class MainWindow : Window
         _connections = new ConnectionsPage(_runtime, _preferences);
         _connections.NavigationChanged += () => { if (Navigation.SelectedItem as NavigationViewItem == Connections) UpdateHeader(); };
         _logs = new LogsPage(this, _runtime);
-        var updates = new UpdateSection(_preferences, _runtime, Root, Quit, RunWhenLoaded, PresentAsync);
+        var updates = new UpdateSection(_preferences, _runtime, Root, RunWhenLoaded, PresentAsync);
         _settings = new SettingsPage(_preferences, _runtime, updates);
         _settings.NavigationChanged += () => { if (Navigation.SelectedItem as NavigationViewItem == SettingsItem) UpdateHeader(); };
         _settings.ThemeChanged += ApplyTheme;
@@ -137,15 +137,10 @@ public sealed partial class MainWindow : Window
                 DispatcherQueue.TryEnqueue(Quit);
             }
         };
-        var exitRequest = new EventWaitHandle(false, EventResetMode.AutoReset, $@"Local\SagerNet.SFW.Quit.{Environment.ProcessId}");
-        var exitWait = ThreadPool.RegisterWaitForSingleObject(exitRequest, (_, _) => DispatcherQueue.TryEnqueue(Quit),
-            null, Timeout.Infinite, false);
         Closed += (_, _) =>
         {
             _quitting = true;
             _pendingUntilLoaded.Clear();
-            exitWait.Unregister(null);
-            exitRequest.Dispose();
             _placement.Dispose();
             foreach (var terminal in _terminals.ToArray()) terminal.Close();
             _tray.Dispose();
@@ -191,10 +186,6 @@ public sealed partial class MainWindow : Window
         if (!await _profileController.CloseEditorsAsync())
         {
             _quitting = false;
-            if (EventWaitHandle.TryOpenExisting($@"Local\SagerNet.SFW.CancelQuit.{Environment.ProcessId}", out var cancelled))
-            {
-                using (cancelled) cancelled.Set();
-            }
             return;
         }
         Close();

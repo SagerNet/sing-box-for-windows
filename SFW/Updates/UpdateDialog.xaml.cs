@@ -17,8 +17,6 @@ public sealed partial class UpdateDialog : ContentDialog
     private bool _busy;
     private bool _focused;
 
-    internal bool Updated { get; private set; }
-
     internal UpdateDialog(UpdateInfo info, RuntimeController runtime, CancellationToken closing)
     {
         _info = info;
@@ -121,7 +119,6 @@ public sealed partial class UpdateDialog : ContentDialog
                 }
             }
             else RunInstaller(path);
-            Updated = true;
             SetBusy(false);
             DialogQueue.Close(this);
         }
