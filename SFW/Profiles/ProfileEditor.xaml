@@ -80,9 +80,8 @@
                     IsTextPredictionEnabled="False"
                     PreviewKeyDown="OnEditorKeyDown"
                     SelectionHighlightColorWhenNotFocused="{ThemeResource TextControlSelectionHighlightColor}"
-                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
                     ScrollViewer.VerticalScrollBarVisibility="Auto"
-                    TextWrapping="NoWrap">
+                    TextWrapping="Wrap">
                     <RichEditBox.Resources>
                         <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
                         <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />

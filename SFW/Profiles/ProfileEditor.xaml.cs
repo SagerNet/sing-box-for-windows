@@ -89,7 +89,7 @@ public sealed partial class ProfileEditor : Window
         Panel.ActualThemeChanged += (_, _) =>
         {
             AppTheme.ApplyCaptionButtonColors(AppWindow.TitleBar, Panel.ActualTheme);
-            if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text, true);
+            if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text);
         };
         Editor.Paste += async (_, args) =>
         {
@@ -112,7 +112,7 @@ public sealed partial class ProfileEditor : Window
                 UpdateMinimumSize(root.RasterizationScale);
             }
             Editor.Focus(FocusState.Programmatic);
-            _document.Highlight(_original, true);
+            _document.Highlight(_original);
             Undo.IsEnabled = _document.CanUndo;
             Redo.IsEnabled = _document.CanRedo;
             _scroll = FindScrollViewer(Editor);
@@ -158,7 +158,7 @@ public sealed partial class ProfileEditor : Window
         if (_closed) return;
         Panel.RequestedTheme = theme;
         AppTheme.ApplyCaptionButtonColors(AppWindow.TitleBar, Panel.ActualTheme);
-        if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text, true);
+        if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text);
     }
 
     internal void ShowEditor()
@@ -184,7 +184,6 @@ public sealed partial class ProfileEditor : Window
         _original = _document.Text;
         _lastText = _original;
         IndexLines(_original);
-        if (Editor.IsLoaded) _document.Highlight(_original, true);
     }
 
     private async void OnStoreContentUpdated(string profileId)

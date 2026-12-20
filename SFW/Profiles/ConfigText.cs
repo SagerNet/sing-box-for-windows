@@ -1,19 +1,16 @@
-using System.Diagnostics;
+using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Foundation;
-using Windows.UI;
 using Windows.UI.ViewManagement;
 
 namespace SFW.Profiles;
 
 internal sealed partial class ConfigText(RichEditBox editor)
 {
-    private const int PaintSliceMilliseconds = 12;
-
     private readonly record struct Edit(int Start, string Removed, string Inserted);
 
     private readonly ref struct WriteScope
@@ -41,11 +38,7 @@ internal sealed partial class ConfigText(RichEditBox editor)
     private bool _typing;
     private bool _absorb;
     private bool _painting;
-    private bool _scheduled;
     private string _previous = "";
-    private int _dirtyBegin;
-    private int _dirtyEnd;
-    private int _generation;
     private ElementTheme _theme;
 
     public string Text
@@ -57,19 +50,19 @@ internal sealed partial class ConfigText(RichEditBox editor)
         }
         set
         {
+            var text = value.ReplaceLineEndings("\r");
+            _theme = editor.ActualTheme;
             using (new WriteScope(editor))
             {
                 Document.UndoLimit = 0;
-                Document.SetText(TextSetOptions.None, value.ReplaceLineEndings("\r"));
+                if (_accessibility.HighContrast) Document.SetText(TextSetOptions.None, text);
+                else Document.SetText(TextSetOptions.FormatRtf, Format(text, 0, text.Length));
             }
-            _committed = Text;
+            _committed = _previous = Text;
             _undo.Clear();
             _redo.Clear();
             _typing = false;
             _absorb = false;
-            _previous = "";
-            _dirtyBegin = _dirtyEnd = 0;
-            _generation++;
         }
     }
 
@@ -155,19 +148,15 @@ internal sealed partial class ConfigText(RichEditBox editor)
     [GeneratedRegex("""//[^\r\n]*|/\*[\s\S]*?(?:\*/|\z)|"(?:\\.|[^"\\\r\n])*"?|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b""", RegexOptions.CultureInvariant)]
     private static partial Regex Tokens();
 
-    public void Highlight(string text, bool force = false)
+    public void Highlight(string text)
     {
         var previous = _previous;
         _previous = text;
-        _generation++;
-        if (_accessibility.HighContrast)
-        {
-            _dirtyBegin = _dirtyEnd = 0;
-            return;
-        }
+        if (_accessibility.HighContrast || text.Length == 0) return;
         int begin = 0, end = text.Length;
-        if (!force && _theme == editor.ActualTheme && previous.Length != 0)
+        if (_theme == editor.ActualTheme)
         {
+            if (text == previous) return;
             begin = text.AsSpan().CommonPrefixLength(previous);
             var previousEnd = previous.Length;
             while (end > begin && previousEnd > begin && previous[previousEnd - 1] == text[end - 1])
@@ -175,96 +164,77 @@ internal sealed partial class ConfigText(RichEditBox editor)
                 end--;
                 previousEnd--;
             }
-            var pendingBegin = _dirtyBegin <= begin ? _dirtyBegin : _dirtyBegin >= previousEnd ? _dirtyBegin + end - previousEnd : begin;
-            var pendingEnd = _dirtyEnd <= begin ? _dirtyEnd : _dirtyEnd >= previousEnd ? _dirtyEnd + end - previousEnd : end;
             var around = Math.Max(begin - 1, 0);
             var commented = previous.AsSpan(begin, previousEnd - begin).ContainsAny('*', '/') ||
                 text.AsSpan(around, Math.Min(end + 1, text.Length) - around).ContainsAny('*', '/');
             begin = text.AsSpan(0, begin).LastIndexOf('\r') + 1;
             end = !commented && text.IndexOf('\r', end) is var next and >= 0 ? next + 1 : text.Length;
-            if (pendingBegin < pendingEnd)
-            {
-                begin = Math.Min(begin, pendingBegin);
-                end = Math.Max(end, pendingEnd);
-            }
         }
         _theme = editor.ActualTheme;
-        _dirtyBegin = begin;
-        _dirtyEnd = end;
-        if (!_scheduled) Paint();
-    }
-
-    private async void Paint()
-    {
-        _scheduled = true;
+        var selection = Document.Selection;
+        var selectionStart = selection.StartPosition;
+        var selectionEnd = selection.EndPosition;
+        var rtf = Format(text, begin, end);
+        _painting = true;
+        Document.BatchDisplayUpdates();
         try
         {
-            while (_dirtyBegin < _dirtyEnd)
-            {
-                var generation = _generation;
-                var text = _previous;
-                var end = _dirtyEnd;
-                var dark = _theme == ElementTheme.Dark;
-                var plain = dark ? Color.FromArgb(255, 236, 236, 236) : Color.FromArgb(255, 32, 32, 32);
-                var key = dark ? Color.FromArgb(255, 156, 220, 254) : Color.FromArgb(255, 4, 81, 165);
-                var value = dark ? Color.FromArgb(255, 238, 170, 143) : Color.FromArgb(255, 163, 21, 21);
-                var number = dark ? Color.FromArgb(255, 181, 206, 168) : Color.FromArgb(255, 9, 117, 62);
-                var keyword = dark ? Color.FromArgb(255, 201, 151, 232) : Color.FromArgb(255, 120, 42, 150);
-                var comment = dark ? Color.FromArgb(255, 126, 181, 108) : Color.FromArgb(255, 44, 115, 42);
-                var token = Tokens().Match(text);
-                while (generation == _generation)
-                {
-                    var slice = Stopwatch.StartNew();
-                    _painting = true;
-                    Document.BatchDisplayUpdates();
-                    try
-                    {
-                        using var write = new WriteScope(editor);
-                        while (_dirtyBegin < end && slice.ElapsedMilliseconds < PaintSliceMilliseconds)
-                        {
-                            if (!token.Success || token.Index >= end)
-                            {
-                                Colorize(_dirtyBegin, end, plain);
-                                _dirtyBegin = end;
-                                break;
-                            }
-                            var tokenEnd = token.Index + token.Length;
-                            if (tokenEnd > _dirtyBegin)
-                            {
-                                Colorize(_dirtyBegin, token.Index, plain);
-                                Colorize(Math.Max(token.Index, _dirtyBegin), Math.Min(tokenEnd, end), text[token.Index] switch
-                                {
-                                    '/' => comment,
-                                    '"' => text.AsSpan(tokenEnd).TrimStart().StartsWith(":") ? key : value,
-                                    '-' or >= '0' and <= '9' => number,
-                                    _ => keyword,
-                                });
-                                _dirtyBegin = Math.Min(tokenEnd, end);
-                            }
-                            token = token.NextMatch();
-                        }
-                    }
-                    finally
-                    {
-                        Document.ApplyDisplayUpdates();
-                        _painting = false;
-                    }
-                    if (_dirtyBegin >= end) break;
-                    var resumed = new TaskCompletionSource();
-                    editor.DispatcherQueue.TryPost(resumed.SetResult, DispatcherQueuePriority.Low);
-                    await resumed.Task;
-                }
-            }
+            using var write = new WriteScope(editor);
+            Document.GetRange(begin, end).SetText(TextSetOptions.FormatRtf, rtf);
+            selection.SetRange(selectionStart, selectionEnd);
         }
         finally
         {
-            _scheduled = false;
+            Document.ApplyDisplayUpdates();
+            _painting = false;
         }
     }
 
-    private void Colorize(int start, int end, Color color)
+    private enum Style { Plain = 1, Key, Value, Number, Keyword, Comment }
+
+    private string Format(string text, int begin, int end)
     {
-        if (end <= start) return;
-        Document.GetRange(start, end).CharacterFormat.ForegroundColor = color;
+        var output = new StringBuilder(@"{\rtf1\ansi\uc1{\colortbl;");
+        ReadOnlySpan<int> colors = _theme == ElementTheme.Dark
+            ? [0xECECEC, 0x9CDCFE, 0xEEAA8F, 0xB5CEA8, 0xC997E8, 0x7EB56C]
+            : [0x202020, 0x0451A5, 0xA31515, 0x09753E, 0x782A96, 0x2C732A];
+        foreach (var rgb in colors) output.Append($@"\red{rgb >> 16}\green{(rgb >> 8) & 255}\blue{rgb & 255};");
+        output.Append('}');
+
+        var position = begin;
+        foreach (var token in Tokens().EnumerateMatches(text))
+        {
+            if (token.Index >= end) break;
+            var tokenEnd = token.Index + token.Length;
+            if (tokenEnd <= begin) continue;
+            Run(token.Index, Style.Plain);
+            Run(Math.Min(tokenEnd, end), text[token.Index] switch
+            {
+                '/' => Style.Comment,
+                '"' => text.AsSpan(tokenEnd).TrimStart().StartsWith(":") ? Style.Key : Style.Value,
+                '-' or >= '0' and <= '9' => Style.Number,
+                _ => Style.Keyword,
+            });
+        }
+        Run(end, Style.Plain);
+        return output.Append('}').ToString();
+
+        void Run(int limit, Style style)
+        {
+            if (position >= limit) return;
+            output.Append(@"\cf").Append((int)style).Append(' ');
+            for (; position < limit; position++)
+            {
+                var c = text[position];
+                switch (c)
+                {
+                    case '\\' or '{' or '}': output.Append('\\').Append(c); break;
+                    case '\r': output.Append(@"\par "); break;
+                    case '\t': output.Append(@"\tab "); break;
+                    case < ' ' or > '~': output.Append(CultureInfo.InvariantCulture, $@"\u{(short)c}?"); break;
+                    default: output.Append(c); break;
+                }
+            }
+        }
     }
 }
