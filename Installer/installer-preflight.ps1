@@ -7,6 +7,8 @@ param(
     [string]$ResultOutputPath,
     [string]$ResultCodePath,
     [string]$ProcessIDPath,
+    [switch]$AllowUnsafeInstallationDirectory,
+    [switch]$RepairPathAncestors,
     [switch]$ResetWorkingDirectory,
     [switch]$DeleteDataDirectories
 )
@@ -18,7 +20,7 @@ $trustedIdentities = @(
     "S-1-5-32-544",
     "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"
 )
-$dangerousAccess = [uint32]0x500D0040
+$dangerousAccess = 0x500D0040
 
 function Write-InstallerOutput([string]$Value) {
     if ([string]::IsNullOrWhiteSpace($ResultOutputPath)) {
@@ -97,11 +99,15 @@ function Test-PathOverlap([string]$FirstPath, [string]$SecondPath) {
         $second.StartsWith($first + "\", [System.StringComparison]::OrdinalIgnoreCase)
 }
 
-function Resolve-FixedNTFSVolume([string]$TargetPath) {
+function Resolve-FixedNTFSVolume([string]$TargetPath, [switch]$Installation) {
     $existingPath = Get-ExistingPath $TargetPath
     $volume = [Box.Installer.InstallationVolume]::ResolveVolumePath($existingPath)
     $driveType = [Box.Installer.InstallationVolume]::ResolveDriveType($volume)
     if ($driveType -ne [Box.Installer.InstallationVolume]::FixedDrive) {
+        if ($Installation) {
+            Write-InstallerOutput $volume
+            Exit-Installer 14
+        }
         throw "The directory is not on a fixed local drive: $volume"
     }
     $fileSystem = [Box.Installer.InstallationVolume]::ResolveFileSystemName($volume)
@@ -110,6 +116,10 @@ function Resolve-FixedNTFSVolume([string]$TargetPath) {
             "NTFS",
             [System.StringComparison]::OrdinalIgnoreCase
         )) {
+        if ($Installation) {
+            Write-InstallerOutput $fileSystem
+            Exit-Installer 15
+        }
         throw "The directory is not on NTFS: $fileSystem"
     }
     return $volume
@@ -136,40 +146,87 @@ function Get-ServiceSid([string]$ServiceName) {
     return "S-1-5-80-$($subAuthorities -join '-')"
 }
 
-function Get-UnsafeAncestor([string[]]$Paths) {
-    foreach ($path in $Paths) {
-        $item = Get-Item -LiteralPath $path -Force
-        if (-not $item.PSIsContainer -or ($item.Attributes -band $reparsePoint)) {
-            return $path
-        }
+function Test-UnsafePermission($Entry) {
+    return $Entry.AceType -eq [System.Security.AccessControl.AceType]::AccessAllowed -and
+        ([int]$Entry.AceFlags -band [int][System.Security.AccessControl.AceFlags]::InheritOnly) -eq 0 -and
+        $Entry.SecurityIdentifier.Value -notin $trustedIdentities -and
+        ($Entry.AccessMask -band $dangerousAccess) -ne 0
+}
+
+function Repair-PathPermissions([string[]]$Paths) {
+    for ($index = $Paths.Count - 1; $index -ge 0; $index--) {
+        $path = $Paths[$index]
         $security = Get-RawDirectorySecurity $path
-        if ($null -eq $security.Owner -or $security.Owner.Value -notin $trustedIdentities -or
-            $null -eq $security.DiscretionaryAcl) {
-            return $path
-        }
-        foreach ($entry in $security.DiscretionaryAcl) {
-            if ([int]$entry.AceType -ne [int][System.Security.AccessControl.AceType]::AccessAllowed -or
-                (([int]$entry.AceFlags -band [int][System.Security.AccessControl.AceFlags]::InheritOnly) -ne 0) -or
-                $entry.SecurityIdentifier.Value -in $trustedIdentities) {
+        $acl = $security.DiscretionaryAcl
+        $changed = $false
+        for ($i = $acl.Count - 1; $i -ge 0; $i--) {
+            $entry = $acl[$i]
+            if (([int]$entry.AceFlags -band [int][System.Security.AccessControl.AceFlags]::Inherited) -ne 0 -or
+                -not (Test-UnsafePermission $entry)) {
                 continue
             }
-            $accessMask = [System.BitConverter]::ToUInt32(
-                [System.BitConverter]::GetBytes([int]$entry.AccessMask),
-                0
-            )
-            if (($accessMask -band $dangerousAccess) -ne 0) {
-                return $path
+            if (([int]$entry.AceFlags -band [int][System.Security.AccessControl.AceFlags]::InheritanceFlags) -ne 0) {
+                $children = $entry.Copy()
+                $children.AceFlags = [int]$entry.AceFlags -bor [int][System.Security.AccessControl.AceFlags]::InheritOnly
+                $acl.InsertAce($i + 1, $children)
+                $entry.AceFlags = [System.Security.AccessControl.AceFlags]::None
+            }
+            $entry.AccessMask = $entry.AccessMask -band (-bnot $dangerousAccess)
+            if ($entry.AccessMask -eq 0) {
+                $acl.RemoveAce($i)
+            }
+            $changed = $true
+        }
+        if ($changed) {
+            [Box.Installer.DirectoryAccessControl]::SetDirectoryAccess($path, $security)
+        }
+    }
+}
+
+function Assert-PathAncestors([string]$Path, [string]$Volume, [int]$PermissionCode) {
+    $paths = @(Get-AncestorPaths $Path $Volume)
+    $unsafeAncestor = $null
+    foreach ($ancestor in $paths) {
+        $item = Get-Item -LiteralPath $ancestor -Force
+        if (-not $item.PSIsContainer -or ($item.Attributes -band $reparsePoint)) {
+            if ($PermissionCode -eq 13) {
+                Write-InstallerOutput $ancestor
+                Exit-Installer 11
+            }
+            throw "Invalid path ancestor: $ancestor"
+        }
+        if ($AllowUnsafeInstallationDirectory) {
+            continue
+        }
+        $security = Get-RawDirectorySecurity $ancestor
+        if ($null -eq $security.Owner -or $security.Owner.Value -notin $trustedIdentities -or
+            $null -eq $security.DiscretionaryAcl) {
+            if ($PermissionCode -eq 13) {
+                Write-InstallerOutput $ancestor
+                Exit-Installer 12
+            }
+            throw "Untrusted path ancestor: $ancestor"
+        }
+        foreach ($entry in $security.DiscretionaryAcl) {
+            if (Test-UnsafePermission $entry) {
+                if ($null -eq $unsafeAncestor) { $unsafeAncestor = $ancestor }
+                break
             }
         }
     }
-    return $null
-}
-
-function Assert-SafeDataDirectory([string]$Path) {
-    $volume = Resolve-FixedNTFSVolume $Path
-    $unsafeAncestor = Get-UnsafeAncestor @(Get-AncestorPaths $Path $volume)
-    if ($null -ne $unsafeAncestor) {
-        throw "An unprivileged account can replace a path ancestor: $unsafeAncestor"
+    if ($null -eq $unsafeAncestor) { return }
+    if (-not $RepairPathAncestors) {
+        Write-InstallerOutput $unsafeAncestor
+        Exit-Installer $PermissionCode
+    }
+    Repair-PathPermissions $paths
+    foreach ($ancestor in $paths) {
+        foreach ($entry in (Get-RawDirectorySecurity $ancestor).DiscretionaryAcl) {
+            if (Test-UnsafePermission $entry) {
+                Write-InstallerOutput $ancestor
+                Exit-Installer 32
+            }
+        }
     }
 }
 
@@ -233,6 +290,22 @@ if ($MyInvocation.InvocationName -eq ".") {
 }
 
 try {
+    if (-not $AllowUnsafeInstallationDirectory) {
+        try {
+            $volume = Resolve-FixedNTFSVolume $InstallationDirectory -Installation
+        } catch {
+            Write-InstallerOutput $_.Exception.Message
+            Exit-Installer 16
+        }
+        if (Test-Path -LiteralPath $InstallationDirectory) {
+            $directory = Get-Item -LiteralPath $InstallationDirectory -Force
+            if (-not $directory.PSIsContainer -or ($directory.Attributes -band $reparsePoint) -or
+                [Box.Installer.DirectoryAccessControl]::ContainsReparsePoint($InstallationDirectory)) {
+                Exit-Installer 10
+            }
+        }
+        Assert-PathAncestors $InstallationDirectory $volume 13
+    }
     if ([string]::IsNullOrWhiteSpace($DaemonWorkingDirectory)) {
         $commonApplicationData = [Environment]::GetFolderPath(
             [Environment+SpecialFolder]::CommonApplicationData
@@ -245,7 +318,7 @@ try {
         Exit-Installer 23
     }
     try {
-        Assert-SafeDataDirectory $workingDirectory
+        Assert-PathAncestors $workingDirectory (Resolve-FixedNTFSVolume $workingDirectory) 17
     } catch {
         Write-InstallerOutput $_.Exception.Message
         Exit-Installer 27
@@ -259,7 +332,7 @@ try {
             Exit-Installer 24
         }
         try {
-            Assert-SafeDataDirectory $ApplicationDataDirectory
+            Assert-PathAncestors $ApplicationDataDirectory (Resolve-FixedNTFSVolume $ApplicationDataDirectory) 18
             if (Test-Path -LiteralPath $ApplicationDataDirectory) {
                 $applicationDataItem = Get-Item -LiteralPath $ApplicationDataDirectory -Force
                 if (-not $applicationDataItem.PSIsContainer -or

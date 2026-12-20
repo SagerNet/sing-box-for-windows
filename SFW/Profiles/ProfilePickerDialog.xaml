@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="using:SFW"
     xmlns:profiles="using:SFW.Profiles"
-    Title="Profiles">
+    x:Uid="ProfilesContentDialog">
     <ContentDialog.Resources>
         <x:Double x:Key="ContentDialogMaxWidth">540</x:Double>
         <Thickness x:Key="ContentDialogSeparatorThickness">0</Thickness>
@@ -19,7 +19,7 @@
         <Border Style="{StaticResource SettingsGroupBorderStyle}">
             <ListView
                 x:Name="Entries"
-                AutomationProperties.Name="Profiles"
+                x:Uid="ProfilesListView"
                 DragItemsCompleted="OnDragItemsCompleted"
                 DragItemsStarting="OnDragItemsStarting"
                 IsItemClickEnabled="True"
@@ -103,10 +103,9 @@
                                     Width="32"
                                     Height="32"
                                     Padding="0"
-                                    AutomationProperties.Name="More options"
+                                    x:Uid="MoreOptionsButton"
                                     Click="OnMoreClick"
                                     Style="{StaticResource SubtleButtonStyle}"
-                                    ToolTipService.ToolTip="More options"
                                     Visibility="{x:Bind ShowMenuButton}">
                                     <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.MoreHorizontal}" />
                                 </Button>
@@ -117,10 +116,9 @@
                                     Width="32"
                                     Height="32"
                                     Padding="0"
-                                    AutomationProperties.Name="Delete"
+                                    x:Uid="DeleteButton"
                                     Click="OnDeleteClick"
                                     Style="{StaticResource SubtleButtonStyle}"
-                                    ToolTipService.ToolTip="Delete"
                                     Visibility="{x:Bind IsEditing}">
                                     <FontIcon
                                         FontFamily="{StaticResource FilledIconFont}"
@@ -136,9 +134,9 @@
         </Border>
 
         <Grid Grid.Row="1" Style="{StaticResource DialogFooterStyle}" ColumnDefinitions="*,Auto">
-            <Button x:Name="EditButton" MinWidth="96" Click="OnEditClick" Content="Edit" />
-            <Button x:Name="CancelButton" Grid.Column="1" MinWidth="96" Click="OnCancelClick" Content="Cancel" />
-            <Button x:Name="DoneButton" Grid.Column="1" MinWidth="96" Click="OnDoneClick" Content="Done"
+            <Button x:Name="EditButton" MinWidth="96" Click="OnEditClick" x:Uid="ProfilePickerDialogEditButton" />
+            <Button x:Name="CancelButton" Grid.Column="1" MinWidth="96" Click="OnCancelClick" x:Uid="CancelButton" />
+            <Button x:Name="DoneButton" Grid.Column="1" MinWidth="96" Click="OnDoneClick" x:Uid="DoneButton"
                     Style="{StaticResource AccentButtonStyle}" Visibility="Collapsed" />
         </Grid>
     </Grid>

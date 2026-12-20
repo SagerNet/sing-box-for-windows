@@ -194,7 +194,7 @@ internal static class ToolUI
             Content = copyIcon,
         };
         AutomationProperties.SetName(button, automationName);
-        ToolTipService.SetToolTip(button, "Copy");
+        ToolTipService.SetToolTip(button, L.Get("Copy"));
         var generation = 0;
         button.Click += async (_, _) =>
         {
@@ -341,12 +341,12 @@ internal static class ToolUI
         var future = delta < TimeSpan.Zero;
         var span = future ? -delta : delta;
         string unit;
-        if (span.TotalSeconds < 60) return future ? "in a moment" : "just now";
-        if (span.TotalMinutes < 60) unit = $"{(int)span.TotalMinutes}m";
-        else if (span.TotalHours < 24) unit = $"{(int)span.TotalHours}h";
-        else if (span.TotalDays < 30) unit = $"{(int)span.TotalDays}d";
-        else if (span.TotalDays < 365) unit = $"{(int)(span.TotalDays / 30)}mo";
-        else unit = $"{(int)(span.TotalDays / 365)}y";
-        return future ? $"in {unit}" : $"{unit} ago";
+        if (span.TotalSeconds < 60) return future ? L.Get("InAMoment") : L.Get("JustNow");
+        if (span.TotalMinutes < 60) unit = L.Format("ShortMinutes", (int)span.TotalMinutes);
+        else if (span.TotalHours < 24) unit = L.Format("ShortHours", (int)span.TotalHours);
+        else if (span.TotalDays < 30) unit = L.Format("ShortDays", (int)span.TotalDays);
+        else if (span.TotalDays < 365) unit = L.Format("ShortMonths", (int)(span.TotalDays / 30));
+        else unit = L.Format("ShortYears", (int)(span.TotalDays / 365));
+        return future ? L.Format("InTime", unit) : L.Format("TimeAgo", unit);
     }
 }

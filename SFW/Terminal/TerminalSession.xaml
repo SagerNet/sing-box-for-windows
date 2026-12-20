@@ -64,7 +64,7 @@
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         Click="OnCloseClick"
-                        Content="Close"
+                        x:Uid="CloseButton"
                         Style="{StaticResource AccentButtonStyle}" />
                 </Grid>
             </Border>

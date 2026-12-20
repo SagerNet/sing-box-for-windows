@@ -26,7 +26,7 @@ internal static class ErrorDialog
     internal static unsafe void ShowNative(nint owner, string title, string message, string close)
     {
         var text = message.Trim();
-        fixed (char* caption = "sing-box", heading = title, body = text, copyText = "Copy", closeText = close)
+        fixed (char* caption = "sing-box", heading = title, body = text, copyText = L.Get("Copy"), closeText = close)
         {
             var buttons = stackalloc NativeButton[2];
             var count = 0;
@@ -54,7 +54,7 @@ internal static class ErrorDialog
                 }
                 if (result == 101)
                 {
-                    AlertState.CopyToClipboard(string.Equals(title, "Error", StringComparison.Ordinal) ? text : $"{title}\n{text}");
+                    AlertState.CopyToClipboard(string.Equals(title, L.Get("Error"), StringComparison.Ordinal) ? text : $"{title}\n{text}");
                     continue;
                 }
                 return;

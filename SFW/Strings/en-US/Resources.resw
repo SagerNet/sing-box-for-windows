@@ -1,0 +1,1869 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="ANewBetaReleaseIsAvailable" xml:space="preserve">
+    <value>A new beta release is available</value>
+  </data>
+  <data name="ANewReleaseIsAvailable" xml:space="preserve">
+    <value>A new release is available</value>
+  </data>
+  <data name="AboutTextBlock.Text" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ActiveRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ActiveTextBlock.Text" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ActiveUSBConfiguration" xml:space="preserve">
+    <value>{0} (active #{1})</value>
+  </data>
+  <data name="AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AddButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="AllRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="AppSettingsCard.Header" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="AppearanceComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="AppearanceSettingsCard.Header" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="ApplicationSpecific" xml:space="preserve">
+    <value>Application Specific</value>
+  </data>
+  <data name="Attached" xml:space="preserve">
+    <value>Attached</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="AudioVideo" xml:space="preserve">
+    <value>Audio/Video</value>
+  </data>
+  <data name="AuthURL" xml:space="preserve">
+    <value>Auth URL</value>
+  </data>
+  <data name="Authentication" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="AutoUpdateSettingsCard.Header" xml:space="preserve">
+    <value>Auto update</value>
+  </data>
+  <data name="AutoUpdateToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Auto update</value>
+  </data>
+  <data name="AutomaticUpdateCheckPrompt" xml:space="preserve">
+    <value>Check for updates automatically?</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Backend" xml:space="preserve">
+    <value>Backend</value>
+  </data>
+  <data name="BetaComboBoxItem.Content" xml:space="preserve">
+    <value>Beta</value>
+  </data>
+  <data name="BetaSettingsTextBlock.Text" xml:space="preserve">
+    <value>Beta settings</value>
+  </data>
+  <data name="Billboard" xml:space="preserve">
+    <value>Billboard</value>
+  </data>
+  <data name="BusDevice" xml:space="preserve">
+    <value>Bus / Device</value>
+  </data>
+  <data name="BusID" xml:space="preserve">
+    <value>Bus ID</value>
+  </data>
+  <data name="CDCControl" xml:space="preserve">
+    <value>CDC Control</value>
+  </data>
+  <data name="CDCData" xml:space="preserve">
+    <value>CDC Data</value>
+  </data>
+  <data name="CacheSizeSettingsCard.Header" xml:space="preserve">
+    <value>Cache size</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CancelButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Chain" xml:space="preserve">
+    <value>Chain</value>
+  </data>
+  <data name="ChangelogMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Changelog</value>
+  </data>
+  <data name="CheckAutomatically" xml:space="preserve">
+    <value>Check automatically</value>
+  </data>
+  <data name="CheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="CheckForUpdatesAutomaticallySettingsCard.Header" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="CheckForUpdatesAutomaticallyToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="CheckForUpdatesSettingsCard.Header" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="ChooseAJSONOrBPFFile" xml:space="preserve">
+    <value>Choose a JSON or BPF file.</value>
+  </data>
+  <data name="ChooseButton.Content" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="Cipher" xml:space="preserve">
+    <value>Cipher</value>
+  </data>
+  <data name="ClassInterfaces" xml:space="preserve">
+    <value>Class &amp; interfaces</value>
+  </data>
+  <data name="ClearCacheSettingsCard.Header" xml:space="preserve">
+    <value>Clear cache</value>
+  </data>
+  <data name="ClearMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CloseAllConnections" xml:space="preserve">
+    <value>Close All Connections</value>
+  </data>
+  <data name="CloseAllMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Close all</value>
+  </data>
+  <data name="CloseButton.Content" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CloseFindButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close find</value>
+  </data>
+  <data name="CloseFindButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Close (Esc)</value>
+  </data>
+  <data name="CloseMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CloseToTraySettingsCard.Header" xml:space="preserve">
+    <value>Close to tray</value>
+  </data>
+  <data name="CloseToTrayToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close to tray</value>
+  </data>
+  <data name="ClosedAtSettingsCard.Header" xml:space="preserve">
+    <value>Closed at</value>
+  </data>
+  <data name="ClosedRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="ClosedTextBlock.Text" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="Collapse" xml:space="preserve">
+    <value>Collapse</value>
+  </data>
+  <data name="ConfidenceHigh" xml:space="preserve">
+    <value>Confidence high</value>
+  </data>
+  <data name="ConfidenceLow" xml:space="preserve">
+    <value>Confidence low</value>
+  </data>
+  <data name="ConfidenceMedium" xml:space="preserve">
+    <value>Confidence medium</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="ConfigurationMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="ConfigurationRichEditBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="Configurations" xml:space="preserve">
+    <value>Configurations</value>
+  </data>
+  <data name="ConnectButton.Content" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectToServiceFailed" xml:space="preserve">
+    <value>Could not connect to the sing-box service.</value>
+  </data>
+  <data name="ConnectViaSSH" xml:space="preserve">
+    <value>Connect via SSH</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="ConnectionFailed" xml:space="preserve">
+    <value>Connection failed.</value>
+  </data>
+  <data name="ConnectionFailedWithMessage" xml:space="preserve">
+    <value>Connection failed: {0}</value>
+  </data>
+  <data name="ConnectionID" xml:space="preserve">
+    <value>Connection ID</value>
+  </data>
+  <data name="ConnectionTimedOut" xml:space="preserve">
+    <value>Connection timed out</value>
+  </data>
+  <data name="Connections" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="ConnectionsNavigationViewItem.Content" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="ConnectionsTextBlock.Text" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="ContentSecurity" xml:space="preserve">
+    <value>Content Security</value>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="ContinueInstallation" xml:space="preserve">
+    <value>Continue installation?</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="CopyField" xml:space="preserve">
+    <value>Copy {0}</value>
+  </data>
+  <data name="CopyMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Core" xml:space="preserve">
+    <value>Core</value>
+  </data>
+  <data name="CoreSettingsCard.Header" xml:space="preserve">
+    <value>Core</value>
+  </data>
+  <data name="CouldNotOpenTheSignInURL" xml:space="preserve">
+    <value>Could not open the sign-in URL.</value>
+  </data>
+  <data name="CouldNotStartTheInstaller" xml:space="preserve">
+    <value>Could not start the installer.</value>
+  </data>
+  <data name="CouldntCheckForUpdates" xml:space="preserve">
+    <value>Couldn’t check for updates</value>
+  </data>
+  <data name="CouldntChooseFile" xml:space="preserve">
+    <value>Couldn’t choose file</value>
+  </data>
+  <data name="CouldntCopy" xml:space="preserve">
+    <value>Couldn’t copy</value>
+  </data>
+  <data name="CouldntCreateProfile" xml:space="preserve">
+    <value>Couldn’t create profile</value>
+  </data>
+  <data name="CouldntCut" xml:space="preserve">
+    <value>Couldn’t cut</value>
+  </data>
+  <data name="CouldntDeleteProfile" xml:space="preserve">
+    <value>Couldn’t delete profile</value>
+  </data>
+  <data name="CouldntEditProfile" xml:space="preserve">
+    <value>Couldn’t edit profile</value>
+  </data>
+  <data name="CouldntImportConfiguration" xml:space="preserve">
+    <value>Couldn’t import configuration</value>
+  </data>
+  <data name="CouldntImportProfile" xml:space="preserve">
+    <value>Couldn’t import profile</value>
+  </data>
+  <data name="CouldntInstallService" xml:space="preserve">
+    <value>Couldn’t install service</value>
+  </data>
+  <data name="CouldntLoadSuggestions" xml:space="preserve">
+    <value>Couldn’t load suggestions</value>
+  </data>
+  <data name="CouldntOpenProfile" xml:space="preserve">
+    <value>Couldn’t open profile</value>
+  </data>
+  <data name="CouldntOpenProfiles" xml:space="preserve">
+    <value>Couldn’t open profiles</value>
+  </data>
+  <data name="CouldntPaste" xml:space="preserve">
+    <value>Couldn’t paste</value>
+  </data>
+  <data name="CouldntReorderProfiles" xml:space="preserve">
+    <value>Couldn’t reorder profiles</value>
+  </data>
+  <data name="CouldntSaveConfiguration" xml:space="preserve">
+    <value>Couldn’t save configuration</value>
+  </data>
+  <data name="CouldntSaveFile" xml:space="preserve">
+    <value>Couldn’t save file</value>
+  </data>
+  <data name="CouldntSaveProfile" xml:space="preserve">
+    <value>Couldn’t save profile</value>
+  </data>
+  <data name="CouldntSelectProfile" xml:space="preserve">
+    <value>Couldn’t select profile</value>
+  </data>
+  <data name="CouldntShareConfiguration" xml:space="preserve">
+    <value>Couldn’t share configuration</value>
+  </data>
+  <data name="CouldntShareProfile" xml:space="preserve">
+    <value>Couldn’t share profile</value>
+  </data>
+  <data name="CouldntShowQRCode" xml:space="preserve">
+    <value>Couldn’t show QR code</value>
+  </data>
+  <data name="CouldntShowQRSCode" xml:space="preserve">
+    <value>Couldn’t show QRS code</value>
+  </data>
+  <data name="CouldntStartService" xml:space="preserve">
+    <value>Couldn’t start service</value>
+  </data>
+  <data name="CouldntTakeOverService" xml:space="preserve">
+    <value>Couldn’t take over service</value>
+  </data>
+  <data name="CouldntUpdateProfile" xml:space="preserve">
+    <value>Couldn’t update profile</value>
+  </data>
+  <data name="CouldntUpdateSingBox" xml:space="preserve">
+    <value>Couldn’t update sing-box</value>
+  </data>
+  <data name="CrashReport" xml:space="preserve">
+    <value>Crash report</value>
+  </data>
+  <data name="CrashReportDescription" xml:space="preserve">
+    <value>You will receive a report when a crash occurs.</value>
+  </data>
+  <data name="CrashTrigger" xml:space="preserve">
+    <value>Crash trigger</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="CreateManually" xml:space="preserve">
+    <value>Create manually</value>
+  </data>
+  <data name="CreateNewComboBoxItem.Content" xml:space="preserve">
+    <value>Create new</value>
+  </data>
+  <data name="CreatedAtSettingsCard.Header" xml:space="preserve">
+    <value>Created at</value>
+  </data>
+  <data name="CustomConfigurationSettingsCard.Header" xml:space="preserve">
+    <value>Custom configuration</value>
+  </data>
+  <data name="CustomConfigurationToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Custom configuration</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="DERPRegion" xml:space="preserve">
+    <value>DERP region</value>
+  </data>
+  <data name="DERPRelayedConnection" xml:space="preserve">
+    <value>DERP-relayed connection</value>
+  </data>
+  <data name="DarkComboBoxItem.Content" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="DarkConfigurationTextBlock.Text" xml:space="preserve">
+    <value>Dark configuration</value>
+  </data>
+  <data name="DarkCustomConfiguration" xml:space="preserve">
+    <value>Dark custom configuration</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Dark theme</value>
+  </data>
+  <data name="DashboardItems" xml:space="preserve">
+    <value>Dashboard items</value>
+  </data>
+  <data name="DashboardNavigationViewItem.Content" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="DataSizeSettingsCard.Header" xml:space="preserve">
+    <value>Data size</value>
+  </data>
+  <data name="DateRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="DayAgo" xml:space="preserve">
+    <value>1 day ago</value>
+  </data>
+  <data name="DaysAgo" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="Debug" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="DebugRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="DefaultRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="DefinedAtInterfaceLevel" xml:space="preserve">
+    <value>Defined at interface level</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Delete all</value>
+  </data>
+  <data name="DeleteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeprecatedWarning" xml:space="preserve">
+    <value>Deprecated warning</value>
+  </data>
+  <data name="Destination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="DestroySettingsCard.Header" xml:space="preserve">
+    <value>Destroy</value>
+  </data>
+  <data name="DestroyWorkingDirectoryPrompt" xml:space="preserve">
+    <value>The service must be stopped before destroying the working directory.</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="DeviceClass" xml:space="preserve">
+    <value>Device class</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="Diagnostic" xml:space="preserve">
+    <value>Diagnostic</value>
+  </data>
+  <data name="DirectConnection" xml:space="preserve">
+    <value>Direct connection</value>
+  </data>
+  <data name="DisableDeprecatedWarningsSettingsCard.Header" xml:space="preserve">
+    <value>Disable deprecated warnings</value>
+  </data>
+  <data name="DisableDeprecatedWarningsToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Disable deprecated warnings</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="DiscardChanges" xml:space="preserve">
+    <value>Discard changes?</value>
+  </data>
+  <data name="Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="DismissButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="DismissButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>Documentation</value>
+  </data>
+  <data name="DocumentationSettingsCard.Header" xml:space="preserve">
+    <value>Documentation</value>
+  </data>
+  <data name="Domain" xml:space="preserve">
+    <value>Domain</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="DoneButton.Content" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="DontCheck" xml:space="preserve">
+    <value>Don’t check</value>
+  </data>
+  <data name="DontSave" xml:space="preserve">
+    <value>Don’t save</value>
+  </data>
+  <data name="DownlinkSettingsCard.Header" xml:space="preserve">
+    <value>Downlink</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="DownloadRPM" xml:space="preserve">
+    <value>Download RPM</value>
+  </data>
+  <data name="DownloadTextBlock.Text" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="DropAConfigurationFile" xml:space="preserve">
+    <value>Drop a configuration file.</value>
+  </data>
+  <data name="DropFilesHereToSendOrClickToSelect" xml:space="preserve">
+    <value>Drop files here to send, or click to select</value>
+  </data>
+  <data name="DurationSettingsCard.Header" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EditButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EditButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EditContent" xml:space="preserve">
+    <value>Edit content</value>
+  </data>
+  <data name="EditCustomConfigurationSettingsCard.Header" xml:space="preserve">
+    <value>Edit custom configuration</value>
+  </data>
+  <data name="EditProfile" xml:space="preserve">
+    <value>Edit profile</value>
+  </data>
+  <data name="EditSSHConfiguration" xml:space="preserve">
+    <value>Edit SSH configuration</value>
+  </data>
+  <data name="EditServer" xml:space="preserve">
+    <value>Edit server</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="EmptyGroupsTextBlock.Text" xml:space="preserve">
+    <value>Empty groups</value>
+  </data>
+  <data name="EmptyLogs" xml:space="preserve">
+    <value>Empty logs</value>
+  </data>
+  <data name="EmptyProfiles" xml:space="preserve">
+    <value>Empty profiles</value>
+  </data>
+  <data name="EmptyProfilesTextBlock.Text" xml:space="preserve">
+    <value>Empty profiles</value>
+  </data>
+  <data name="EnableMemoryLimit" xml:space="preserve">
+    <value>Enable memory limit</value>
+  </data>
+  <data name="EnablePowerReport" xml:space="preserve">
+    <value>Enable power report</value>
+  </data>
+  <data name="EncryptWithAgeForProjectS" xml:space="preserve">
+    <value>Encrypt with age for Project S</value>
+  </data>
+  <data name="EncryptedArchive" xml:space="preserve">
+    <value>Encrypted archive</value>
+  </data>
+  <data name="Endpoint" xml:space="preserve">
+    <value>Endpoint</value>
+  </data>
+  <data name="Endpoints" xml:space="preserve">
+    <value>Endpoints</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Events" xml:space="preserve">
+    <value>Events</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="ExitNode" xml:space="preserve">
+    <value>Exit node</value>
+  </data>
+  <data name="Expand" xml:space="preserve">
+    <value>Expand</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="ExpiresAt" xml:space="preserve">
+    <value>Expires {0}</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="ExternalAddress" xml:space="preserve">
+    <value>External address</value>
+  </data>
+  <data name="FailedToLoadCoreSettings" xml:space="preserve">
+    <value>Failed to load core settings</value>
+  </data>
+  <data name="FailedToReadCacheSize" xml:space="preserve">
+    <value>Failed to read cache size</value>
+  </data>
+  <data name="FetchMemoryReport" xml:space="preserve">
+    <value>Fetch memory report</value>
+  </data>
+  <data name="FileComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="FileIsNotValidUTF8Text" xml:space="preserve">
+    <value>File is not valid UTF-8 text.</value>
+  </data>
+  <data name="FilePathSettingsCard.Header" xml:space="preserve">
+    <value>File path</value>
+  </data>
+  <data name="FileSettingsCard.Header" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="FindButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="FindButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Find (Ctrl+F)</value>
+  </data>
+  <data name="FindNextButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Find next</value>
+  </data>
+  <data name="FindNextButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Find next (F3)</value>
+  </data>
+  <data name="FindPreviousButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Find previous</value>
+  </data>
+  <data name="FindPreviousButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Find previous (Shift+F3)</value>
+  </data>
+  <data name="FindTextBox.PlaceholderText" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="FindTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="Flavor" xml:space="preserve">
+    <value>Flavor</value>
+  </data>
+  <data name="FollowTheme" xml:space="preserve">
+    <value>Follow theme</value>
+  </data>
+  <data name="FollowThemeSettingsCard.Header" xml:space="preserve">
+    <value>Follow theme</value>
+  </data>
+  <data name="FollowThemeToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Follow theme</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="FontConfigurationTextBlock.Text" xml:space="preserve">
+    <value>Font configuration</value>
+  </data>
+  <data name="FontSettingsCard.Header" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="ForceShowLatestVersionAsUpdateMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Force show latest version as update</value>
+  </data>
+  <data name="FormatButton.Content" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="FromOutbound" xml:space="preserve">
+    <value>From outbound</value>
+  </data>
+  <data name="FullSpeed" xml:space="preserve">
+    <value>Full Speed</value>
+  </data>
+  <data name="GhosttyConfiguration" xml:space="preserve">
+    <value>Ghostty configuration</value>
+  </data>
+  <data name="GhosttyConfigurationSettingsCard.Header" xml:space="preserve">
+    <value>Ghostty configuration</value>
+  </data>
+  <data name="GitHubToken" xml:space="preserve">
+    <value>GitHub token</value>
+  </data>
+  <data name="GitHubTokenPlaceholder" xml:space="preserve">
+    <value>Get higher GitHub API rate limits</value>
+  </data>
+  <data name="GitHubTokenSettingsCard.Header" xml:space="preserve">
+    <value>GitHub token</value>
+  </data>
+  <data name="GoCrash" xml:space="preserve">
+    <value>Go crash</value>
+  </data>
+  <data name="GoCrashLog" xml:space="preserve">
+    <value>Go crash log</value>
+  </data>
+  <data name="GoroutinesTextBlock.Text" xml:space="preserve">
+    <value>Goroutines</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="GroupsNavigationViewItem.Content" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="HID" xml:space="preserve">
+    <value>HID</value>
+  </data>
+  <data name="HighSpeed" xml:space="preserve">
+    <value>High Speed</value>
+  </data>
+  <data name="Hostname" xml:space="preserve">
+    <value>Hostname</value>
+  </data>
+  <data name="HourAgo" xml:space="preserve">
+    <value>1 hour ago</value>
+  </data>
+  <data name="HoursAgo" xml:space="preserve">
+    <value>{0} hours ago</value>
+  </data>
+  <data name="Hub" xml:space="preserve">
+    <value>Hub</value>
+  </data>
+  <data name="IPVersion" xml:space="preserve">
+    <value>IP version</value>
+  </data>
+  <data name="Identity" xml:space="preserve">
+    <value>Identity</value>
+  </data>
+  <data name="Idle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="IdleLatency" xml:space="preserve">
+    <value>Idle latency</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ImportComboBoxItem.Content" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ImportFromFile" xml:space="preserve">
+    <value>Import from file</value>
+  </data>
+  <data name="ImportProfile" xml:space="preserve">
+    <value>Import profile</value>
+  </data>
+  <data name="ImportProfilePrompt" xml:space="preserve">
+    <value>Import “{0}”?</value>
+  </data>
+  <data name="InAMoment" xml:space="preserve">
+    <value>in a moment</value>
+  </data>
+  <data name="InTime" xml:space="preserve">
+    <value>in {0}</value>
+  </data>
+  <data name="Inbound" xml:space="preserve">
+    <value>Inbound</value>
+  </data>
+  <data name="InboundTextBlock.Text" xml:space="preserve">
+    <value>Inbound</value>
+  </data>
+  <data name="InboundType" xml:space="preserve">
+    <value>Inbound type</value>
+  </data>
+  <data name="InfoRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="InsecureModeDescriptionTextBlock.Text" xml:space="preserve">
+    <value>Allow configurations to use privileges unrelated to networking.</value>
+  </data>
+  <data name="InsecureModeSettingsCard.Header" xml:space="preserve">
+    <value>Insecure mode</value>
+  </data>
+  <data name="InsecureModeToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Insecure mode</value>
+  </data>
+  <data name="InstallService" xml:space="preserve">
+    <value>Install service</value>
+  </data>
+  <data name="InstallerVerificationFailed" xml:space="preserve">
+    <value>The downloaded installer failed verification.</value>
+  </data>
+  <data name="Installing" xml:space="preserve">
+    <value>Installing…</value>
+  </data>
+  <data name="IntervalMinutesNumberBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Interval (minutes)</value>
+  </data>
+  <data name="IntervalMinutesSettingsCard.Header" xml:space="preserve">
+    <value>Interval (minutes)</value>
+  </data>
+  <data name="InvalidFileName" xml:space="preserve">
+    <value>Invalid file name.</value>
+  </data>
+  <data name="InvalidPattern" xml:space="preserve">
+    <value>Invalid pattern</value>
+  </data>
+  <data name="JSLog" xml:space="preserve">
+    <value>JS log</value>
+  </data>
+  <data name="JSONConfiguration" xml:space="preserve">
+    <value>JSON configuration</value>
+  </data>
+  <data name="JustNow" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="KeyExpiry" xml:space="preserve">
+    <value>Key expiry</value>
+  </data>
+  <data name="KeyExpiryDisabled" xml:space="preserve">
+    <value>Key expiry disabled</value>
+  </data>
+  <data name="KillConnections" xml:space="preserve">
+    <value>Kill connections</value>
+  </data>
+  <data name="KillConnectionsDescription" xml:space="preserve">
+    <value>Kill all connections to free memory when the service memory exceeds the limit.</value>
+  </data>
+  <data name="LanguageChangeNotice" xml:space="preserve">
+    <value>Restart sing-box to apply the new language.</value>
+  </data>
+  <data name="LanguageComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageSettingsCard.Header" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LastSeen" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="LastUpdatedSettingsCard.Header" xml:space="preserve">
+    <value>Last updated</value>
+  </data>
+  <data name="Latency" xml:space="preserve">
+    <value>Latency</value>
+  </data>
+  <data name="LaunchServiceInstallerFailed" xml:space="preserve">
+    <value>Could not launch the service installer.</value>
+  </data>
+  <data name="Leak" xml:space="preserve">
+    <value>Leak</value>
+  </data>
+  <data name="LeakReportTitle" xml:space="preserve">
+    <value>{0} · Leak</value>
+  </data>
+  <data name="LightComboBoxItem.Content" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="LightConfigurationTextBlock.Text" xml:space="preserve">
+    <value>Light configuration</value>
+  </data>
+  <data name="LightCustomConfiguration" xml:space="preserve">
+    <value>Light custom configuration</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Light theme</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Local" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="LocalAddress" xml:space="preserve">
+    <value>Local address</value>
+  </data>
+  <data name="LocalComboBoxItem.Content" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="LocalUSBSharingDescription" xml:space="preserve">
+    <value>Use the + button to share a local USB device from this PC.</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="LogLevelMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>Log level</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="LogsNavigationViewItem.Content" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="LowSpeed" xml:space="preserve">
+    <value>Low Speed</value>
+  </data>
+  <data name="ManageServers" xml:space="preserve">
+    <value>Manage servers</value>
+  </data>
+  <data name="MassStorage" xml:space="preserve">
+    <value>Mass Storage</value>
+  </data>
+  <data name="MatchCaseToggleMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Match case</value>
+  </data>
+  <data name="MatchRule" xml:space="preserve">
+    <value>Match rule</value>
+  </data>
+  <data name="MatchWholeWordToggleMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Match whole word</value>
+  </data>
+  <data name="MaxRuntime" xml:space="preserve">
+    <value>Max runtime</value>
+  </data>
+  <data name="MemoryLimit" xml:space="preserve">
+    <value>Memory limit</value>
+  </data>
+  <data name="MemoryLimitDescription" xml:space="preserve">
+    <value>Provide a soft memory limit for the service. The service will try to stay within this memory limit.</value>
+  </data>
+  <data name="MemoryReportDescription" xml:space="preserve">
+    <value>When memory limit is enabled, you will receive a report if the service memory exceeds the limit. You can also manually trigger report collection.</value>
+  </data>
+  <data name="MemoryTextBlock.Text" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="Metadata" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="MetadataTextBlock.Text" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="MinuteAgo" xml:space="preserve">
+    <value>1 minute ago</value>
+  </data>
+  <data name="MinutesAgo" xml:space="preserve">
+    <value>{0} minutes ago</value>
+  </data>
+  <data name="Miscellaneous" xml:space="preserve">
+    <value>Miscellaneous</value>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="ModeComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="ModeTextBlock.Text" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="MonthAgo" xml:space="preserve">
+    <value>1 month ago</value>
+  </data>
+  <data name="MonthsAgo" xml:space="preserve">
+    <value>{0} months ago</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>More options</value>
+  </data>
+  <data name="MoreOptionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>More options</value>
+  </data>
+  <data name="MoreOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>More options</value>
+  </data>
+  <data name="NATFiltering" xml:space="preserve">
+    <value>NAT filtering</value>
+  </data>
+  <data name="NATMapping" xml:space="preserve">
+    <value>NAT mapping</value>
+  </data>
+  <data name="NATTypeDetection" xml:space="preserve">
+    <value>NAT type detection</value>
+  </data>
+  <data name="NETCrash" xml:space="preserve">
+    <value>.NET crash</value>
+  </data>
+  <data name="NETCrashLog" xml:space="preserve">
+    <value>.NET crash log</value>
+  </data>
+  <data name="NameSettingsCard.Header" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="NameTextBox.PlaceholderText" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="NameTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="NativeCrash" xml:space="preserve">
+    <value>Native crash</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="NetworkQuality" xml:space="preserve">
+    <value>Network quality</value>
+  </data>
+  <data name="NewProfile" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="NewServer" xml:space="preserve">
+    <value>New server</value>
+  </data>
+  <data name="NewServerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>New server</value>
+  </data>
+  <data name="NewServerButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>New server</value>
+  </data>
+  <data name="NewTabOptionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>New tab options</value>
+  </data>
+  <data name="NewTabOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>New tab options</value>
+  </data>
+  <data name="NewWindow" xml:space="preserve">
+    <value>New window</value>
+  </data>
+  <data name="NoActiveConnections" xml:space="preserve">
+    <value>No active connections</value>
+  </data>
+  <data name="NoClosedConnections" xml:space="preserve">
+    <value>No closed connections</value>
+  </data>
+  <data name="NoConnections" xml:space="preserve">
+    <value>No connections</value>
+  </data>
+  <data name="NoConnectionsTextBlock.Text" xml:space="preserve">
+    <value>No connections</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="NoDevicesCanReceiveFiles" xml:space="preserve">
+    <value>No devices can receive files</value>
+  </data>
+  <data name="NoDevicesSharedYet" xml:space="preserve">
+    <value>No devices shared yet.</value>
+  </data>
+  <data name="NoLocalDevicesAvailable" xml:space="preserve">
+    <value>No local devices available</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>No matches</value>
+  </data>
+  <data name="NoMatchingConnections" xml:space="preserve">
+    <value>No matching connections</value>
+  </data>
+  <data name="NoServers" xml:space="preserve">
+    <value>No servers</value>
+  </data>
+  <data name="NotANewerVersion" xml:space="preserve">
+    <value>Not a newer version</value>
+  </data>
+  <data name="NotConnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="NotSupportedByServer" xml:space="preserve">
+    <value>Not supported by server</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="OOMReport" xml:space="preserve">
+    <value>OOM report</value>
+  </data>
+  <data name="OS" xml:space="preserve">
+    <value>OS</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="OpenAtSignInSettingsCard.Header" xml:space="preserve">
+    <value>Open at sign-in</value>
+  </data>
+  <data name="OpenAtSignInToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Open at sign-in</value>
+  </data>
+  <data name="OpenAuthURL" xml:space="preserve">
+    <value>Open auth URL</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>Others</value>
+  </data>
+  <data name="Outbound" xml:space="preserve">
+    <value>Outbound</value>
+  </data>
+  <data name="OutboundTextBlock.Text" xml:space="preserve">
+    <value>Outbound</value>
+  </data>
+  <data name="OutboundType" xml:space="preserve">
+    <value>Outbound type</value>
+  </data>
+  <data name="PackageName" xml:space="preserve">
+    <value>Package name</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="PeerRelay" xml:space="preserve">
+    <value>Peer relay</value>
+  </data>
+  <data name="PeerRelayConnection" xml:space="preserve">
+    <value>Peer relay connection</value>
+  </data>
+  <data name="PersonalHealthcare" xml:space="preserve">
+    <value>Personal Healthcare</value>
+  </data>
+  <data name="Physical" xml:space="preserve">
+    <value>Physical</value>
+  </data>
+  <data name="Ping" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="PowerReport" xml:space="preserve">
+    <value>Power report</value>
+  </data>
+  <data name="PowerReportDescription" xml:space="preserve">
+    <value>A report is saved for each service run.</value>
+  </data>
+  <data name="Preparing" xml:space="preserve">
+    <value>Preparing</value>
+  </data>
+  <data name="Printer" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="ProcessID" xml:space="preserve">
+    <value>Process ID</value>
+  </data>
+  <data name="ProcessPath" xml:space="preserve">
+    <value>Process path</value>
+  </data>
+  <data name="ProcessTextBlock.Text" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="ProfileDownloadHost" xml:space="preserve">
+    <value>The configuration will be downloaded from {0}.</value>
+  </data>
+  <data name="ProfileEditorReplaceButton.Content" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ProfileNotFound" xml:space="preserve">
+    <value>Profile not found.</value>
+  </data>
+  <data name="ProfilePickerDialogEditButton.Content" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ProfileTextBlock.Text" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="ProfilesContentDialog.Title" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="ProfilesListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Protocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="QRCode" xml:space="preserve">
+    <value>QR code</value>
+  </data>
+  <data name="QRSCode" xml:space="preserve">
+    <value>QRS code</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Read only</value>
+  </data>
+  <data name="Reauthenticate" xml:space="preserve">
+    <value>Reauthenticate</value>
+  </data>
+  <data name="Receive" xml:space="preserve">
+    <value>Receive</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="RedoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="RedoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="ReleasesMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Releases</value>
+  </data>
+  <data name="RememberOptionsSettingsCard.Header" xml:space="preserve">
+    <value>Remember options</value>
+  </data>
+  <data name="RememberOptionsToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remember options</value>
+  </data>
+  <data name="Remote" xml:space="preserve">
+    <value>Remote</value>
+  </data>
+  <data name="RemoteAddress" xml:space="preserve">
+    <value>Remote address</value>
+  </data>
+  <data name="RemoteComboBoxItem.Content" xml:space="preserve">
+    <value>Remote</value>
+  </data>
+  <data name="RemoteConnectionFailed" xml:space="preserve">
+    <value>Failed to connect to {0}</value>
+  </data>
+  <data name="RemoteControl" xml:space="preserve">
+    <value>Remote control</value>
+  </data>
+  <data name="RemoteControlSettingsCard.Header" xml:space="preserve">
+    <value>Remote control</value>
+  </data>
+  <data name="RemoteDisconnected" xml:space="preserve">
+    <value>Disconnected from {0}</value>
+  </data>
+  <data name="RemoteServerDialogDeleteButton.Content" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="RemoteServerDialogNameTextBox.PlaceholderText" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="RemoteServerDialogNameTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="RemoteServerDialogSaveButton.Content" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="RemoteUSBSharingDescription" xml:space="preserve">
+    <value>To provide devices, use a Chromium-based browser with the sing-box dashboard, or the sing-box graphical client on macOS, Windows, or Android.</value>
+  </data>
+  <data name="ReplaceAllButton.Content" xml:space="preserve">
+    <value>Replace all</value>
+  </data>
+  <data name="ReplaceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ReplaceButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Replace (Ctrl+H)</value>
+  </data>
+  <data name="ReplaceWithTextBox.PlaceholderText" xml:space="preserve">
+    <value>Replace with</value>
+  </data>
+  <data name="ReplaceWithTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Replace with</value>
+  </data>
+  <data name="ReportConfigurationPrivacyNotice" xml:space="preserve">
+    <value>Configuration files may contain private content and should not be made public.</value>
+  </data>
+  <data name="ReportEncryptionDescription" xml:space="preserve">
+    <value>{0} is a modern and secure asymmetric encryption tool. When enabled, the zip file is encrypted with this project's public key so it can be posted publicly, e.g. in GitHub issues.</value>
+  </data>
+  <data name="ReportLogPrivacyNotice" xml:space="preserve">
+    <value>Logs and configuration files may contain private content and should not be made public.</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="RequiredTextBox.PlaceholderText" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Results" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="STUNTest" xml:space="preserve">
+    <value>STUN test</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Save (Ctrl+S)</value>
+  </data>
+  <data name="SaveDialogFailed" xml:space="preserve">
+    <value>Could not open the save dialog (0x{0:x}).</value>
+  </data>
+  <data name="SaveFile" xml:space="preserve">
+    <value>Save file</value>
+  </data>
+  <data name="SaveJSON" xml:space="preserve">
+    <value>Save JSON</value>
+  </data>
+  <data name="SaveMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SaveProfileChangesPrompt" xml:space="preserve">
+    <value>Save changes to “{0}”?</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SearchFonts" xml:space="preserve">
+    <value>Search fonts</value>
+  </data>
+  <data name="SearchOptionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search options</value>
+  </data>
+  <data name="SearchOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Search options</value>
+  </data>
+  <data name="SearchTextBox.PlaceholderText" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SearchThemes" xml:space="preserve">
+    <value>Search themes</value>
+  </data>
+  <data name="SecretPasswordBox.PlaceholderText" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="SecretPasswordBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Secret</value>
+  </data>
+  <data name="SecretSettingsCard.Header" xml:space="preserve">
+    <value>Secret</value>
+  </data>
+  <data name="SecurityTextBlock.Text" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="SelectAProfileFirst" xml:space="preserve">
+    <value>Select a profile first.</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="SelectProfile" xml:space="preserve">
+    <value>Select profile</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="SendFilesViaTaildrop" xml:space="preserve">
+    <value>Send files via Taildrop</value>
+  </data>
+  <data name="Serial" xml:space="preserve">
+    <value>Serial</value>
+  </data>
+  <data name="SerialNumber" xml:space="preserve">
+    <value>Serial number</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ServersTextBlock.Text" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="ServiceFailedToStart" xml:space="preserve">
+    <value>Service failed to start</value>
+  </data>
+  <data name="ServiceInUseByAnotherUser" xml:space="preserve">
+    <value>Service in use by another user</value>
+  </data>
+  <data name="ServiceNotInstalled" xml:space="preserve">
+    <value>Service not installed</value>
+  </data>
+  <data name="ServiceNotRunning" xml:space="preserve">
+    <value>The sing-box service is not running</value>
+  </data>
+  <data name="ServiceNotRunningStatus" xml:space="preserve">
+    <value>Service not running</value>
+  </data>
+  <data name="ServiceNotStarted" xml:space="preserve">
+    <value>Service not started</value>
+  </data>
+  <data name="ServiceRunningTitle" xml:space="preserve">
+    <value>Service is running</value>
+  </data>
+  <data name="ServiceUnavailable" xml:space="preserve">
+    <value>Service unavailable</value>
+  </data>
+  <data name="Services" xml:space="preserve">
+    <value>Services</value>
+  </data>
+  <data name="SessionEndedExit" xml:space="preserve">
+    <value>Session ended (exit {0}).</value>
+  </data>
+  <data name="SessionEndedExitAndSignal" xml:space="preserve">
+    <value>Session ended (exit {0}, signal {1}).</value>
+  </data>
+  <data name="SessionEndedSignal" xml:space="preserve">
+    <value>Session ended (signal {0}).</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsNavigationViewItem.Content" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ShareButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ShareButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ShareFile" xml:space="preserve">
+    <value>Share file</value>
+  </data>
+  <data name="ShareJSON" xml:space="preserve">
+    <value>Share JSON</value>
+  </data>
+  <data name="ShareMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ShareUSBDevice" xml:space="preserve">
+    <value>Share USB device</value>
+  </data>
+  <data name="SharedIn" xml:space="preserve">
+    <value>Shared in</value>
+  </data>
+  <data name="ShortDays" xml:space="preserve">
+    <value>{0}d</value>
+  </data>
+  <data name="ShortHours" xml:space="preserve">
+    <value>{0}h</value>
+  </data>
+  <data name="ShortMinutes" xml:space="preserve">
+    <value>{0}m</value>
+  </data>
+  <data name="ShortMonths" xml:space="preserve">
+    <value>{0}mo</value>
+  </data>
+  <data name="ShortYears" xml:space="preserve">
+    <value>{0}y</value>
+  </data>
+  <data name="ShowAuthURLQRCode" xml:space="preserve">
+    <value>Show auth URL QR code</value>
+  </data>
+  <data name="ShowTrayIconSettingsCard.Header" xml:space="preserve">
+    <value>Show tray icon</value>
+  </data>
+  <data name="ShowTrayIconToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show tray icon</value>
+  </data>
+  <data name="SignInBrowserUnresponsive" xml:space="preserve">
+    <value>The sign-in browser stopped responding.</value>
+  </data>
+  <data name="SignInPageBlocked" xml:space="preserve">
+    <value>The sign-in page was blocked from opening {0}.</value>
+  </data>
+  <data name="SignInPageHTTPError" xml:space="preserve">
+    <value>The sign-in page returned HTTP {0}.</value>
+  </data>
+  <data name="SignInPageLoadFailed" xml:space="preserve">
+    <value>The sign-in page failed to load: {0}.</value>
+  </data>
+  <data name="SignatureMismatch" xml:space="preserve">
+    <value>Signature mismatch</value>
+  </data>
+  <data name="SingBoxProfile" xml:space="preserve">
+    <value>sing-box profile</value>
+  </data>
+  <data name="SixtySeconds" xml:space="preserve">
+    <value>60 seconds</value>
+  </data>
+  <data name="SizeNumberBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="SizeSettingsCard.Header" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="SliceSize" xml:space="preserve">
+    <value>Slice size</value>
+  </data>
+  <data name="SmartCard" xml:space="preserve">
+    <value>Smart Card</value>
+  </data>
+  <data name="SortByMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="SourceCodeSettingsCard.Header" xml:space="preserve">
+    <value>Source code</value>
+  </data>
+  <data name="Speed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="StableComboBoxItem.Content" xml:space="preserve">
+    <value>Stable</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="StartService" xml:space="preserve">
+    <value>Start service</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="StartupFailed" xml:space="preserve">
+    <value>Startup failed</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="StateMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="StateSettingsCard.Header" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="StatusTextBlock.Text" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="StopServiceAndContinue" xml:space="preserve">
+    <value>Stop service and continue</value>
+  </data>
+  <data name="StopServiceAndTakeOver" xml:space="preserve">
+    <value>Stop service and take over</value>
+  </data>
+  <data name="StopSharing" xml:space="preserve">
+    <value>Stop sharing</value>
+  </data>
+  <data name="Stopping" xml:space="preserve">
+    <value>Stopping…</value>
+  </data>
+  <data name="Submit" xml:space="preserve">
+    <value>Submit</value>
+  </data>
+  <data name="SuggestionsListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="SystemHTTPProxy" xml:space="preserve">
+    <value>System HTTP proxy</value>
+  </data>
+  <data name="SystemHTTPProxyTextBlock.Text" xml:space="preserve">
+    <value>System HTTP proxy</value>
+  </data>
+  <data name="SystemHTTPProxyToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>System HTTP proxy</value>
+  </data>
+  <data name="TaildropReceiveProgress" xml:space="preserve">
+    <value>{0} · from {1}</value>
+  </data>
+  <data name="TaildropSendProgress" xml:space="preserve">
+    <value>{0} · to {1}</value>
+  </data>
+  <data name="TaildropSender" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="TailscaleAddresses" xml:space="preserve">
+    <value>Tailscale addresses</value>
+  </data>
+  <data name="TakeOverService" xml:space="preserve">
+    <value>Take over service</value>
+  </data>
+  <data name="TakeOverServicePrompt" xml:space="preserve">
+    <value>The other user’s service will be stopped.</value>
+  </data>
+  <data name="TerminalTypeSettingsCard.Header" xml:space="preserve">
+    <value>Terminal type</value>
+  </data>
+  <data name="TerminalTypeTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Terminal type</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ThemeSettingsCard.Header" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ThirtySeconds" xml:space="preserve">
+    <value>30 seconds</value>
+  </data>
+  <data name="ThisDevice" xml:space="preserve">
+    <value>This device</value>
+  </data>
+  <data name="ThisPC" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="ThisProfileLinkIsInvalid" xml:space="preserve">
+    <value>This profile link is invalid.</value>
+  </data>
+  <data name="ThisServerDoesNotSupportTaildrop" xml:space="preserve">
+    <value>This server does not support Taildrop</value>
+  </data>
+  <data name="TimeAgo" xml:space="preserve">
+    <value>{0} ago</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>Timeline</value>
+  </data>
+  <data name="ToClipboardMenuFlyoutItem.Text" xml:space="preserve">
+    <value>To clipboard</value>
+  </data>
+  <data name="ToFileMenuFlyoutItem.Text" xml:space="preserve">
+    <value>To file…</value>
+  </data>
+  <data name="ToolsNavigationViewItem.Content" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="TotalTrafficRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Total traffic</value>
+  </data>
+  <data name="TraceRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Trace</value>
+  </data>
+  <data name="TrafficRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Traffic</value>
+  </data>
+  <data name="Transport" xml:space="preserve">
+    <value>Transport</value>
+  </data>
+  <data name="TwentySeconds" xml:space="preserve">
+    <value>20 seconds</value>
+  </data>
+  <data name="TypeComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="TypeSettingsCard.Header" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="URLAsQRCode" xml:space="preserve">
+    <value>URL as QR code</value>
+  </data>
+  <data name="URLTest" xml:space="preserve">
+    <value>URL test</value>
+  </data>
+  <data name="URLTestAction" xml:space="preserve">
+    <value>URLTest</value>
+  </data>
+  <data name="URLTestAll" xml:space="preserve">
+    <value>URLTest All</value>
+  </data>
+  <data name="URLTestButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>URL test</value>
+  </data>
+  <data name="URLTestButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>URL test</value>
+  </data>
+  <data name="USBCBridge" xml:space="preserve">
+    <value>USB-C Bridge</value>
+  </data>
+  <data name="USBInterface" xml:space="preserve">
+    <value>Interface {0}</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="UndoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="UndoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="UnknownUpdateResult" xml:space="preserve">
+    <value>The Windows service returned an unknown update result.</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>You’re up to date</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateDialogUpdateButton.Content" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateSettingsCard.Header" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateTrackComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Update track</value>
+  </data>
+  <data name="UpdateTrackSettingsCard.Header" xml:space="preserve">
+    <value>Update track</value>
+  </data>
+  <data name="UpdatesTextBlock.Text" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="UplinkSettingsCard.Header" xml:space="preserve">
+    <value>Uplink</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="UploadRPM" xml:space="preserve">
+    <value>Upload RPM</value>
+  </data>
+  <data name="UploadTextBlock.Text" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="UseRegularExpressionsToggleMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Use regular expressions</value>
+  </data>
+  <data name="UseSystemSettingComboBoxItem.Content" xml:space="preserve">
+    <value>Use system setting</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="UserID" xml:space="preserve">
+    <value>User ID</value>
+  </data>
+  <data name="UserNameDetail" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="UsernameLabel" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="UsernameLabelSettingsCard.Header" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="UsernameLabelTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="VendorSpecific" xml:space="preserve">
+    <value>Vendor Specific</value>
+  </data>
+  <data name="Verifying" xml:space="preserve">
+    <value>Verifying</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="VersionSettingsCard.Header" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="ViewContent" xml:space="preserve">
+    <value>View content</value>
+  </data>
+  <data name="ViewReleaseButton.Content" xml:space="preserve">
+    <value>View release</value>
+  </data>
+  <data name="VisibleConnectionLimit" xml:space="preserve">
+    <value>Showing the first {0} of {1} connections</value>
+  </data>
+  <data name="WarningRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="WhatIsQRS" xml:space="preserve">
+    <value>What is QRS</value>
+  </data>
+  <data name="Wireless" xml:space="preserve">
+    <value>Wireless</value>
+  </data>
+  <data name="WithConfiguration" xml:space="preserve">
+    <value>With configuration</value>
+  </data>
+  <data name="WithLog" xml:space="preserve">
+    <value>With log</value>
+  </data>
+  <data name="WorkingDirectoryTextBlock.Text" xml:space="preserve">
+    <value>Working directory</value>
+  </data>
+  <data name="YearAgo" xml:space="preserve">
+    <value>1 year ago</value>
+  </data>
+  <data name="YearsAgo" xml:space="preserve">
+    <value>{0} years ago</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ZIPArchive" xml:space="preserve">
+    <value>ZIP archive</value>
+  </data>
+</root>

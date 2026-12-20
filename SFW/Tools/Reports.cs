@@ -19,14 +19,12 @@ namespace SFW.Tools;
 
 internal sealed partial class ToolsPage
 {
-    private const int MaxReportPreviewBytes = 2 * 1024 * 1024;
-
     private sealed record Report(int Kind, ReportEntry Entry, DirectoryInfo? Directory = null)
     {
         public string Title(string format)
         {
             var date = DateTimeOffset.FromUnixTimeMilliseconds(Entry.RecordedAt).LocalDateTime.ToString(format);
-            return Entry.Subtype == "leak" ? $"{date} · Leak" : date;
+            return Entry.Subtype == "leak" ? L.Format("LeakReportTitle", date) : date;
         }
 
         public ReportFile[] Read()
@@ -36,7 +34,7 @@ internal sealed partial class ToolsPage
                 var files = ApplicationReports.Files(Directory)
                     .Select(file => file.Extension.Equals(".dmp", StringComparison.OrdinalIgnoreCase)
                         ? new ReportFile(file.Name, [], true)
-                        : new ReportFile(file.Name, ReadFilePreview(file), false)).ToArray();
+                        : new ReportFile(file.Name, File.ReadAllBytes(file.FullName), false)).ToArray();
                 if (!Entry.IsRead) File.WriteAllBytes(Path.Combine(Directory.FullName, ".read"), []);
                 return files;
             }
@@ -69,8 +67,9 @@ internal sealed partial class ToolsPage
             try
             {
                 var source = temp.CreateSubdirectory(Directory.Name);
-                foreach (var entry in ApplicationReports.Files(Directory))
+                foreach (var entry in Directory.EnumerateFiles())
                 {
+                    if (entry.Name == ".read") continue;
                     if (!withConfiguration && entry.Name.Equals("configuration.json", StringComparison.OrdinalIgnoreCase)) continue;
                     if (!withLog && entry.Name is "go.log" or "native.log") continue;
                     entry.CopyTo(Path.Combine(source.FullName, entry.Name));
@@ -79,32 +78,19 @@ internal sealed partial class ToolsPage
             }
             finally { temp.Delete(recursive: true); }
         }
-
-        private static byte[] ReadFilePreview(FileInfo file)
-        {
-            if (file.Length <= MaxReportPreviewBytes) return File.ReadAllBytes(file.FullName);
-            using var stream = file.OpenRead();
-            stream.Seek(-MaxReportPreviewBytes, SeekOrigin.End);
-            var buffer = new byte[MaxReportPreviewBytes];
-            var read = stream.Read(buffer, 0, buffer.Length);
-            var text = Encoding.UTF8.GetString(buffer, 0, read);
-            var lineBreak = text.IndexOf('\n');
-            if (lineBreak >= 0) text = text[(lineBreak + 1)..];
-            return Encoding.UTF8.GetBytes("…\n" + text);
-        }
     }
 
     private static string ReportFileDisplayName(int kind, string name) => name switch
     {
-        "metadata.json" => "Metadata",
-        "configuration.json" => "Configuration",
-        "go.log" => kind == Libbox.ReportCrash ? "Go crash log" : "Log",
-        "managed.log" => ".NET crash log",
-        "native.log" => "Crash report",
-        "leak.txt" => "Leak",
-        "js.log" => "JS log",
-        "timeline.jsonl" => "Timeline",
-        "events.jsonl" => "Events",
+        "metadata.json" => L.Get("Metadata"),
+        "configuration.json" => L.Get("Configuration"),
+        "go.log" => kind == Libbox.ReportCrash ? L.Get("GoCrashLog") : L.Get("Log"),
+        "managed.log" => L.Get("NETCrashLog"),
+        "native.log" => L.Get("CrashReport"),
+        "leak.txt" => L.Get("Leak"),
+        "js.log" => L.Get("JSLog"),
+        "timeline.jsonl" => L.Get("Timeline"),
+        "events.jsonl" => L.Get("Events"),
         _ => name,
     };
 
@@ -190,27 +176,27 @@ internal sealed partial class ToolsPage
             _kind = kind;
 
             _moreMenu.Opening += (_, _) => PopulateMenu();
-            _moreButton = ToolUI.HeaderIconButton(AppIcons.MoreHorizontal, "More", flyout: _moreMenu);
+            _moreButton = ToolUI.HeaderIconButton(AppIcons.MoreHorizontal, L.Get("More"), flyout: _moreMenu);
             if (_kind == Libbox.ReportOOM || CrashTriggerAvailable(_kind)) Actions = _moreButton;
 
             var reportsBlock = new StackPanel();
-            reportsBlock.Children.Add(ToolUI.SectionHeading("Reports", first: kind != Libbox.ReportPower));
+            reportsBlock.Children.Add(ToolUI.SectionHeading(L.Get("Reports"), first: kind != Libbox.ReportPower));
             reportsBlock.Children.Add(_reportsGroup);
             if (kind == Libbox.ReportCrash)
-                reportsBlock.Children.Add(ToolUI.SectionFooter("You will receive a report when a crash occurs."));
+                reportsBlock.Children.Add(ToolUI.SectionFooter(L.Get("CrashReportDescription")));
             else if (kind == Libbox.ReportOOM)
-                reportsBlock.Children.Add(ToolUI.SectionFooter("When memory limit is enabled, you will receive a report if the service memory exceeds the limit. You can also manually trigger report collection."));
+                reportsBlock.Children.Add(ToolUI.SectionFooter(L.Get("MemoryReportDescription")));
 
             if (kind == Libbox.ReportPower)
             {
-                _content.Children.Add(ToolUI.SectionHeading("Settings", first: true));
+                _content.Children.Add(ToolUI.SectionHeading(L.Get("Settings"), first: true));
                 _content.Children.Add(new ReportSettingsView(kind, _page._runtime));
                 _content.Children.Add(reportsBlock);
             }
             else if (kind == Libbox.ReportOOM)
             {
                 _content.Children.Add(reportsBlock);
-                _content.Children.Add(ToolUI.SectionHeading("Settings"));
+                _content.Children.Add(ToolUI.SectionHeading(L.Get("Settings")));
                 _content.Children.Add(new ReportSettingsView(kind, _page._runtime));
             }
             else
@@ -236,7 +222,7 @@ internal sealed partial class ToolsPage
             {
                 var fetch = new MenuFlyoutItem
                 {
-                    Text = "Fetch memory report",
+                    Text = L.Get("FetchMemoryReport"),
                     Icon = AppIcons.Create(AppIcons.ArrowDownload),
                     IsEnabled = _page._runtime.Local.Running,
                 };
@@ -248,7 +234,7 @@ internal sealed partial class ToolsPage
             {
                 var deleteAll = new MenuFlyoutItem
                 {
-                    Text = "Delete all",
+                    Text = L.Get("DeleteAll"),
                     Icon = AppIcons.Create(AppIcons.Delete),
                     Foreground = ToolUI.ToneBrush(StatusTone.Bad),
                 };
@@ -294,7 +280,7 @@ internal sealed partial class ToolsPage
             _reportsGroup.Items.Clear();
             if (_reports.Length == 0)
             {
-                _reportsGroup.Items.Add(ToolUI.EmptyCard("Empty"));
+                _reportsGroup.Items.Add(ToolUI.EmptyCard(L.Get("Empty")));
                 return;
             }
             foreach (var report in _reports)
@@ -390,29 +376,29 @@ internal sealed partial class ToolsPage
                 };
                 menu.Items.Add(item);
             }
-            var application = new MenuFlyoutSubItem { Text = "Application" };
-            Add(application, "Go crash", () =>
+            var application = new MenuFlyoutSubItem { Text = L.Get("Application") };
+            Add(application, L.Get("GoCrash"), () =>
             {
                 Libbox.TriggerGoPanic();
                 return Task.CompletedTask;
             });
-            Add(application, "Native crash", TriggerApplicationNativeCrashAsync);
-            Add(application, ".NET crash", () =>
+            Add(application, L.Get("NativeCrash"), TriggerApplicationNativeCrashAsync);
+            Add(application, L.Get("NETCrash"), () =>
             {
                 TriggerApplicationManagedCrash();
                 return Task.CompletedTask;
             });
             var menu = new MenuFlyoutSubItem
             {
-                Text = "Crash trigger",
+                Text = L.Get("CrashTrigger"),
                 Icon = AppIcons.Create(AppIcons.Bug),
                 Items = { application },
             };
             if (_page._runtime.LocalServiceAvailable)
             {
-                var service = new MenuFlyoutSubItem { Text = "Service" };
-                Add(service, "Go crash", () => TriggerServiceCrashAsync(client => client.TriggerGoCrash()));
-                Add(service, "Native crash", () => TriggerServiceCrashAsync(client => client.TriggerNativeCrash()));
+                var service = new MenuFlyoutSubItem { Text = L.Get("Service") };
+                Add(service, L.Get("GoCrash"), () => TriggerServiceCrashAsync(client => client.TriggerGoCrash()));
+                Add(service, L.Get("NativeCrash"), () => TriggerServiceCrashAsync(client => client.TriggerNativeCrash()));
                 menu.Items.Add(service);
             }
             return menu;
@@ -470,7 +456,7 @@ internal sealed partial class ToolsPage
         };
         private readonly TextBlock _empty = new()
         {
-            Text = "Empty",
+            Text = L.Get("Empty"),
             Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -489,12 +475,12 @@ internal sealed partial class ToolsPage
             _report = report;
             _onChanged = onChanged;
 
-            var shareButton = ToolUI.HeaderIconButton(AppIcons.Share, "Share", onClick: async () =>
+            var shareButton = ToolUI.HeaderIconButton(AppIcons.Share, L.Get("Share"), onClick: async () =>
             {
                 try { await _page.ExportReportAsync(_report, _files); }
                 catch (Exception error) { _page.ShowError(error.Message); }
             });
-            var deleteButton = ToolUI.HeaderIconButton(AppIcons.Delete, "Delete", destructive: true, onClick: async () =>
+            var deleteButton = ToolUI.HeaderIconButton(AppIcons.Delete, L.Get("Delete"), destructive: true, onClick: async () =>
             {
                 try
                 {
@@ -512,7 +498,7 @@ internal sealed partial class ToolsPage
             };
 
             var stack = ToolUI.PageStack();
-            stack.Children.Add(ToolUI.SectionHeading("Files", first: true));
+            stack.Children.Add(ToolUI.SectionHeading(L.Get("Files"), first: true));
             stack.Children.Add(_filesGroup);
             _scroll = ToolUI.PageScroll(stack);
             _scroll.Visibility = Visibility.Collapsed;
@@ -587,7 +573,7 @@ internal sealed partial class ToolsPage
                     {
                         new TextBlock
                         {
-                            Text = "Empty",
+                            Text = L.Get("Empty"),
                             Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
                             HorizontalAlignment = HorizontalAlignment.Center,
                             VerticalAlignment = VerticalAlignment.Center,
@@ -647,53 +633,52 @@ internal sealed partial class ToolsPage
         var hasConfig = files.Any(file => file.Name.Equals("configuration.json", StringComparison.OrdinalIgnoreCase));
         var hasLog = report.Kind != Libbox.ReportCrash && files.Any(file => file.Name.Equals("go.log", StringComparison.OrdinalIgnoreCase));
 
-        var includeLog = ToolUI.CreateToggle("With log");
-        includeLog.IsOn = report.Kind == Libbox.ReportOOM;
-        var includeConfig = ToolUI.CreateToggle("With configuration");
+        var includeLog = ToolUI.CreateToggle(L.Get("WithLog"));
+        includeLog.IsOn = true;
+        var includeConfig = ToolUI.CreateToggle(L.Get("WithConfiguration"));
         includeConfig.IsOn = false;
-        var encryptToggle = ToolUI.CreateToggle("Encrypt with age for Project S");
+        var encryptToggle = ToolUI.CreateToggle(L.Get("EncryptWithAgeForProjectS"));
         encryptToggle.IsOn = false;
 
         var options = new StackPanel { Spacing = 14, MinWidth = 360 };
         if (hasLog || hasConfig)
         {
             var contentGroup = new SettingsGroup();
-            if (hasLog) contentGroup.Items.Add(ToolUI.ControlCard("With log", includeLog));
-            if (hasConfig) contentGroup.Items.Add(ToolUI.ControlCard("With configuration", includeConfig));
+            if (hasLog) contentGroup.Items.Add(ToolUI.ControlCard(L.Get("WithLog"), includeLog));
+            if (hasConfig) contentGroup.Items.Add(ToolUI.ControlCard(L.Get("WithConfiguration"), includeConfig));
             options.Children.Add(new StackPanel
             {
                 Children =
                 {
                     contentGroup,
                     ToolUI.SectionFooter(hasLog
-                        ? "Logs and configuration files may contain private content and should not be made public."
-                        : "Configuration files may contain private content and should not be made public."),
+                        ? L.Get("ReportLogPrivacyNotice")
+                        : L.Get("ReportConfigurationPrivacyNotice")),
                 },
             });
         }
 
         var encryptGroup = new SettingsGroup();
-        encryptGroup.Items.Add(ToolUI.ControlCard("Encrypt with age for Project S", encryptToggle));
+        encryptGroup.Items.Add(ToolUI.ControlCard(L.Get("EncryptWithAgeForProjectS"), encryptToggle));
         var ageLink = new Hyperlink { NavigateUri = new Uri("https://github.com/filosottile/age") };
         ageLink.Inlines.Add(new Run { Text = "age" });
         var ageNote = new TextBlock
         {
             Style = AppTheme.Style("SettingsSectionFooterTextStyle"),
         };
+        var note = L.Get("ReportEncryptionDescription").Split("{0}", 2);
+        ageNote.Inlines.Add(new Run { Text = note[0] });
         ageNote.Inlines.Add(ageLink);
-        ageNote.Inlines.Add(new Run
-        {
-            Text = " is a modern and secure asymmetric encryption tool. When enabled, the zip file is encrypted with this project's public key so it can be posted publicly, e.g. in GitHub issues.",
-        });
+        ageNote.Inlines.Add(new Run { Text = note[1] });
         options.Children.Add(new StackPanel { Children = { encryptGroup, ageNote } });
 
         var dialog = new ContentDialog
         {
-            Title = "Share",
+            Title = L.Get("Share"),
             Content = new ScrollViewer { Content = options, MaxHeight = 420 },
-            PrimaryButtonText = "Save",
-            SecondaryButtonText = "Share",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.Get("Save"),
+            SecondaryButtonText = L.Get("Share"),
+            CloseButtonText = L.Get("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
         var action = await ShowSessionDialogAsync(dialog);
@@ -719,7 +704,7 @@ internal sealed partial class ToolsPage
             SuggestedStartLocation = PickerLocationId.Downloads,
             SuggestedFileName = name,
         };
-        picker.FileTypeChoices.Add(encrypted ? "Encrypted archive" : "ZIP archive", new List<string> { encrypted ? ".age" : ".zip" });
+        picker.FileTypeChoices.Add(encrypted ? L.Get("EncryptedArchive") : L.Get("ZIPArchive"), new List<string> { encrypted ? ".age" : ".zip" });
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_window));
         if (await picker.PickSaveFileAsync() is not { } target) return;
         var destination = target.Path;

@@ -13,11 +13,7 @@ internal sealed class ProfileStore : IDisposable
     private const string SelectionKey = "selected_profile_id";
     private readonly Preferences _preferences;
     private readonly string _directory;
-    private readonly HttpClient _http = new()
-    {
-        Timeout = TimeSpan.FromSeconds(30),
-        MaxResponseContentBufferSize = 16 * 1024 * 1024,
-    };
+    private readonly HttpClient _http = new();
     private readonly DispatcherQueueTimer _timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
     private readonly Dictionary<string, long> _attempts = [];
     private readonly Dictionary<string, Task> _operations = [];
@@ -28,7 +24,7 @@ internal sealed class ProfileStore : IDisposable
     public IReadOnlyList<Profile> Items => _items;
     public Profile? Selected { get; private set; }
     public event Action? Changed;
-    public event Action? SelectedContentChanged;
+    public event Action? ReloadRequested;
     public event Action? UpdatingChanged;
     public event Action<string>? ContentUpdated;
 
@@ -72,7 +68,7 @@ internal sealed class ProfileStore : IDisposable
 
     public bool IsUpdating(string id) => _updating.Contains(id);
 
-    public Task<string> ReadSelectedAsync() => ReadAsync(Selected ?? throw new InvalidOperationException("Select a profile first."));
+    public Task<string> ReadSelectedAsync() => ReadAsync(Selected ?? throw new InvalidOperationException(L.Get("SelectAProfileFirst")));
 
     public Task<string> ReadAsync(Profile profile) => File.ReadAllTextAsync(ContentPath(profile.Id));
 
@@ -112,24 +108,12 @@ internal sealed class ProfileStore : IDisposable
         _preferences.Write(SelectionKey, id);
         Selected = profile;
         Changed?.Invoke();
-        SelectedContentChanged?.Invoke();
-    }
-
-    public void Move(Profile profile, int offset)
-    {
-        var index = _items.FindIndex(p => p.Id == profile.Id);
-        var next = index + offset;
-        if (index < 0 || next < 0 || next >= _items.Count) return;
-        var reordered = _items.ToList();
-        (reordered[index], reordered[next]) = (reordered[next], reordered[index]);
-        Reorder(reordered);
+        ReloadRequested?.Invoke();
     }
 
     public void Reorder(IReadOnlyList<Profile> reordered)
     {
-        if (reordered.Count != _items.Count || reordered.DistinctBy(p => p.Id).Count() != _items.Count) return;
         var current = _items.ToDictionary(p => p.Id);
-        if (reordered.Any(p => !current.ContainsKey(p.Id))) return;
         using var transaction = _preferences.Database.BeginTransaction();
         using var command = _preferences.Database.CreateCommand();
         command.Transaction = transaction;
@@ -150,19 +134,6 @@ internal sealed class ProfileStore : IDisposable
     public Task DeleteAsync(Profile profile) => RunSerializedAsync(profile.Id, () =>
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (!_items.Any(p => p.Id == profile.Id)) return Task.CompletedTask;
-        DeleteCore(profile);
-        return Task.CompletedTask;
-    });
-
-    public void Delete(Profile profile)
-    {
-        if (_operations.ContainsKey(profile.Id)) throw new InvalidOperationException("Wait for the profile update to finish.");
-        DeleteCore(profile);
-    }
-
-    private void DeleteCore(Profile profile)
-    {
         var selected = Selected?.Id == profile.Id;
         var replacement = _items.FirstOrDefault(p => p.Id != profile.Id);
         using var transaction = _preferences.Database.BeginTransaction();
@@ -180,7 +151,8 @@ internal sealed class ProfileStore : IDisposable
         Changed?.Invoke();
         try { File.Delete(ContentPath(profile.Id)); }
         catch (Exception error) { Trace.TraceWarning($"Delete profile content {profile.Id}: {error.Message}"); }
-    }
+        return Task.CompletedTask;
+    });
 
     public Task SaveAsync(Profile profile, string? content = null, bool refresh = false) =>
         RunSerializedAsync(profile.Id, () => SaveCoreAsync(profile, content, refresh));
@@ -195,40 +167,30 @@ internal sealed class ProfileStore : IDisposable
         var changed = false;
         var path = ContentPath(id);
         var temp = path + "." + Guid.NewGuid() + ".tmp";
-        var notifyUpdating = refresh || (profile.IsRemote && content is null && current?.RemoteUrl != profile.RemoteUrl);
-        if (notifyUpdating && _updating.Add(id)) UpdatingChanged?.Invoke();
+        var download = refresh || (profile.IsRemote && content is null && current?.RemoteUrl != profile.RemoteUrl);
+        if (download && _updating.Add(id)) UpdatingChanged?.Invoke();
         try
         {
-            if (profile.IsRemote)
+            if (download)
             {
                 if (refresh) _attempts[id] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                if (refresh || (content is null && current?.RemoteUrl != profile.RemoteUrl))
-                {
-                    if (!Uri.TryCreate(profile.RemoteUrl, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
-                        throw new ArgumentException("Enter an HTTP or HTTPS URL.");
-                    content = await DownloadAsync(uri);
-                    profile = profile with { LastUpdated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
-                }
-                else if (current is not null)
-                {
-                    profile = profile with { LastUpdated = current.LastUpdated };
-                }
+                content = await DownloadAsync(new Uri(profile.RemoteUrl!));
+                profile = profile with { LastUpdated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
+            }
+            else if (profile.IsRemote && current is not null)
+            {
+                profile = profile with { LastUpdated = current.LastUpdated };
             }
             if (content is not null)
             {
                 changed = current is null || !File.Exists(path) || content != await File.ReadAllTextAsync(path);
                 if (changed)
                 {
-                    if (current is null || profile.IsRemote)
-                        await Task.Run(() => Libbox.CheckConfig(content));
+                    if (download) await Task.Run(() => Libbox.CheckConfig(content));
                     await File.WriteAllTextAsync(temp, content);
                 }
             }
             ObjectDisposedException.ThrowIf(_disposed, this);
-            var name = profile.Name;
-            for (int i = 1; _items.Any(other => other.Id != id && other.Name == name); i++)
-                name = $"{profile.Name} ({i})";
-            profile = profile with { Name = name };
             using var transaction = _preferences.Database.BeginTransaction();
             using var command = _preferences.Database.CreateCommand();
             command.Transaction = transaction;
@@ -239,7 +201,7 @@ internal sealed class ProfileStore : IDisposable
                     auto_update_interval_minutes=$interval, last_updated=$updated
                 """;
             command.Parameters.AddWithValue("$id", id);
-            command.Parameters.AddWithValue("$name", name);
+            command.Parameters.AddWithValue("$name", profile.Name);
             command.Parameters.AddWithValue("$type", profile.IsRemote ? "remote" : "local");
             command.Parameters.AddWithValue("$url", (object?)profile.RemoteUrl ?? DBNull.Value);
             command.Parameters.AddWithValue("$auto", profile.AutoUpdate);
@@ -257,7 +219,7 @@ internal sealed class ProfileStore : IDisposable
         }
         finally
         {
-            if (notifyUpdating && _updating.Remove(id)) UpdatingChanged?.Invoke();
+            if (download && _updating.Remove(id)) UpdatingChanged?.Invoke();
             if (current is null) _attempts.Remove(id);
             ScheduleUpdates();
             if (changed)
@@ -268,7 +230,8 @@ internal sealed class ProfileStore : IDisposable
         }
         Changed?.Invoke();
         if (changed) ContentUpdated?.Invoke(id);
-        if (Selected?.Id == id && (changed || current is null)) SelectedContentChanged?.Invoke();
+        if (current != null && profile.IsRemote && Selected?.Id == id && (changed || current.RemoteUrl != profile.RemoteUrl))
+            ReloadRequested?.Invoke();
     }
 
     private async Task<string> DownloadAsync(Uri uri)
@@ -285,7 +248,7 @@ internal sealed class ProfileStore : IDisposable
         using var response = await _http.SendAsync(request);
         var body = await response.Content.ReadAsStringAsync();
         if (response.StatusCode != HttpStatusCode.OK)
-            throw new HttpRequestException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase} {body[..Math.Min(body.Length, 512)]}");
+            throw new HttpRequestException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}: {body}");
         return body;
     }
 

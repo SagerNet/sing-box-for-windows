@@ -51,18 +51,18 @@ public sealed partial class DashboardPage : UserControl
         InitializeComponent();
         _setup = new ServiceSetupView(runtime) { Visibility = Visibility.Collapsed };
         ((Grid)Content).Children.Add(_setup);
-        ToolTipService.SetToolTip(Actions, "Dashboard items");
-        AutomationProperties.SetName(Actions, "Dashboard items");
+        ToolTipService.SetToolTip(Actions, L.Get("DashboardItems"));
+        AutomationProperties.SetName(Actions, L.Get("DashboardItems"));
         Actions.Click += Customize;
         _defaults =
         [
-            new("uploadTraffic", "Upload", AppIcons.ArrowCircleUp, UploadCard, "traffic"),
-            new("downloadTraffic", "Download", AppIcons.ArrowCircleDown, DownloadCard, "traffic"),
-            new("status", "Status", AppIcons.Info, StatusCard, "summary"),
-            new("connections", "Connections", AppIcons.Link, ConnectionsCard, "summary"),
-            new("systemProxy", "System HTTP proxy", AppIcons.Globe, ProxyCard, Local: true),
-            new("clashMode", "Mode", AppIcons.Grid, ModeCard),
-            new("profile", "Profile", AppIcons.DocumentText, ProfileCard, Local: true),
+            new("uploadTraffic", L.Get("Upload"), AppIcons.ArrowCircleUp, UploadCard, "traffic"),
+            new("downloadTraffic", L.Get("Download"), AppIcons.ArrowCircleDown, DownloadCard, "traffic"),
+            new("status", L.Get("Status"), AppIcons.Info, StatusCard, "summary"),
+            new("connections", L.Get("Connections"), AppIcons.Link, ConnectionsCard, "summary"),
+            new("systemProxy", L.Get("SystemHTTPProxy"), AppIcons.Globe, ProxyCard, Local: true),
+            new("clashMode", L.Get("Mode"), AppIcons.Grid, ModeCard),
+            new("profile", L.Get("Profile"), AppIcons.DocumentText, ProfileCard, Local: true),
         ];
         var config = preferences.ReadJson(CardsPreference);
         string[]? ReadList(string property) =>
@@ -162,10 +162,10 @@ public sealed partial class DashboardPage : UserControl
         StateSpinner.Visibility = connecting ? Visibility.Visible : Visibility.Collapsed;
         StateMessage.Text = _runtime.Phase == ServicePhase.Connecting ? "" : _runtime.State switch
         {
-            Libbox.ServiceStatusStarting => "Starting…",
-            Libbox.ServiceStatusStopping => "Stopping…",
-            Libbox.ServiceStatusFatal => "Service failed to start",
-            _ => "Service not started",
+            Libbox.ServiceStatusStarting => L.Get("Starting"),
+            Libbox.ServiceStatusStopping => L.Get("Stopping"),
+            Libbox.ServiceStatusFatal => L.Get("ServiceFailedToStart"),
+            _ => L.Get("ServiceNotStarted"),
         };
         StateMessage.Visibility = StateMessage.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         StateOverlay.Visibility = Visibility.Visible;
@@ -294,13 +294,13 @@ public sealed partial class DashboardPage : UserControl
         Populate(_order);
         var reset = new Button
         {
-            Content = "Reset",
+            Content = L.Get("Reset"),
             MinWidth = 96,
             Style = AppTheme.Style("DestructiveButtonStyle"),
         };
         var done = new Button
         {
-            Content = "Done",
+            Content = L.Get("Done"),
             MinWidth = 96,
             Style = AppTheme.Style("AccentButtonStyle"),
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -313,7 +313,7 @@ public sealed partial class DashboardPage : UserControl
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Dashboard items",
+            Title = L.Get("DashboardItems"),
             Content = new StackPanel { Children = { list, footer } },
         };
         dialog.Resources["ContentDialogSeparatorThickness"] = new Thickness(0);
@@ -352,7 +352,7 @@ public sealed partial class DashboardPage : UserControl
         var updating = selected != null && _profiles.IsUpdating(selected.Id);
         EmptyProfiles.Visibility = hasProfiles ? Visibility.Collapsed : Visibility.Visible;
         ProfileBody.Visibility = hasProfiles ? Visibility.Visible : Visibility.Collapsed;
-        ProfileName.Text = selected?.Name ?? "Select profile";
+        ProfileName.Text = selected?.Name ?? L.Get("SelectProfile");
         SelectedProfileDetails.Visibility = selected == null ? Visibility.Collapsed : Visibility.Visible;
         if (selected != null)
         {
@@ -361,6 +361,7 @@ public sealed partial class DashboardPage : UserControl
             RefreshProfileUpdatedText();
             UpdateProfile.Visibility = selected.CanRefresh ? Visibility.Visible : Visibility.Collapsed;
         }
+        UpdateProfile.IsEnabled = !updating;
         UpdateProfileSpinner.IsActive = updating;
         UpdateProfileSpinner.Visibility = updating ? Visibility.Visible : Visibility.Collapsed;
         UpdateProfileGlyph.Visibility = updating ? Visibility.Collapsed : Visibility.Visible;
@@ -371,12 +372,6 @@ public sealed partial class DashboardPage : UserControl
     {
         _updating = true;
         var running = _runtime.Running;
-        var selected = _profiles.Selected;
-        var updatingSelected = selected != null && _profiles.IsUpdating(selected.Id);
-        var controlsEnabled = !_runtime.Busy && !updatingSelected;
-        AddProfile.IsEnabled = ProfileSelector.IsEnabled = controlsEnabled;
-        EditProfile.IsEnabled = ShareProfile.IsEnabled = controlsEnabled;
-        UpdateProfile.IsEnabled = controlsEnabled;
         ProxySwitch.IsOn = _runtime.SystemProxy == true;
         if (!running || _pendingMode == _runtime.Mode) _pendingMode = null;
         UpdateModes();
@@ -536,8 +531,7 @@ public sealed partial class DashboardPage : UserControl
 
     private async void UpdateProfileClick(object sender, RoutedEventArgs e)
     {
-        if (_profiles.Selected is not { CanRefresh: true } selected || _profiles.IsUpdating(selected.Id)) return;
-        await _profileController.UpdateAsync(selected);
+        if (_profiles.Selected is { } selected) await _profileController.UpdateAsync(selected);
     }
 
     private void ShareProfileClick(object sender, RoutedEventArgs e)

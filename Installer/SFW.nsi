@@ -37,7 +37,6 @@ SetFont "Segoe UI" 9
 Name "sing-box"
 BrandingText " "
 OutFile "..\build\SFW-${VERSION}-${ARCH}.exe"
-InstallDir "$PROGRAMFILES64\sing-box"
 VIProductVersion "${FILE_VERSION}"
 VIAddVersionKey /LANG=1033 "ProductName" "sing-box"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
@@ -130,17 +129,16 @@ Function .onInit
     Call ReadInstallLocation
     SetRegView 64
   ${EndIf}
-  ${If} $previousInstallDir == ""
-    StrCpy $previousInstallDir "$INSTDIR"
-  ${EndIf}
-  ${If} ${FileExists} "$previousInstallDir\${UNINSTALL_EXE}"
-    ${If} ${FileExists} "$previousInstallDir\sing-box.exe"
-    ${OrIf} ${FileExists} "$previousInstallDir\SFW.exe"
-      StrCpy $INSTDIR "$previousInstallDir"
-    ${Else}
-      StrCpy $previousInstallDir ""
+  ${If} $INSTDIR == ""
+    StrCpy $INSTDIR "$previousInstallDir"
+    ${If} $INSTDIR == ""
+      StrCpy $INSTDIR "$PROGRAMFILES64\sing-box"
     ${EndIf}
-  ${Else}
+  ${EndIf}
+  ${IfNot} ${FileExists} "$previousInstallDir\${UNINSTALL_EXE}"
+    StrCpy $previousInstallDir ""
+  ${ElseIfNot} ${FileExists} "$previousInstallDir\sing-box.exe"
+  ${AndIfNot} ${FileExists} "$previousInstallDir\SFW.exe"
     StrCpy $previousInstallDir ""
   ${EndIf}
   ${GetParameters} $R0
@@ -231,7 +229,6 @@ FunctionEnd
       ${Break}
     ${EndIf}
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Could not close sing-box (error $0)." /SD IDCANCEL IDRETRY retryClose
-    !insertmacro SFWDiscardStagedService
     ${If} $Staging != ""
       RMDir /r "$Staging"
     ${EndIf}
@@ -309,20 +306,24 @@ FunctionEnd
   WriteRegStr HKLM "${PROTOCOL}" "URL Protocol" ""
   WriteRegStr HKLM "${PROTOCOL}\DefaultIcon" "" '"$INSTDIR\SFW.exe",0'
   WriteRegStr HKLM "${PROTOCOL}\shell\open\command" "" '${COMMAND}'
-  ReadRegStr $0 HKU "$ServiceUserSid\${PROTOCOL}\shell\open\command" ""
-  ${If} $0 == '${OLD_COMMAND}'
-  ${OrIf} $0 == '"$previousInstallDir\SFW.exe" "%1"'
-    WriteRegStr HKU "$ServiceUserSid\${PROTOCOL}\shell\open\command" "" '${COMMAND}'
-    WriteRegStr HKU "$ServiceUserSid\${PROTOCOL}\DefaultIcon" "" '"$INSTDIR\SFW.exe",0'
+  ${If} $ServiceUserSid != ""
+    ReadRegStr $0 HKU "$ServiceUserSid\${PROTOCOL}\shell\open\command" ""
+    ${If} $0 == '${OLD_COMMAND}'
+    ${OrIf} $0 == '"$previousInstallDir\SFW.exe" "%1"'
+      WriteRegStr HKU "$ServiceUserSid\${PROTOCOL}\shell\open\command" "" '${COMMAND}'
+      WriteRegStr HKU "$ServiceUserSid\${PROTOCOL}\DefaultIcon" "" '"$INSTDIR\SFW.exe",0'
+    ${EndIf}
   ${EndIf}
   WriteRegStr HKLM "${TAILDROP_VERB_REGISTRY_KEY}" "" "$(taildropVerb)"
   WriteRegStr HKLM "${TAILDROP_VERB_REGISTRY_KEY}" "Icon" '"$INSTDIR\SFW.exe",0'
   WriteRegStr HKLM "${TAILDROP_VERB_REGISTRY_KEY}" "MultiSelectModel" "Player"
   WriteRegStr HKLM "${TAILDROP_VERB_REGISTRY_KEY}\command" "" '"$INSTDIR\SFW.exe" --taildrop-send="%1"'
-  !insertmacro MigrateLogin "electron.app.sing-box"
-  !insertmacro MigrateLogin "io.nekohasekai.sfw"
-  !insertmacro MigrateLogin "sing-box"
-  !insertmacro MigrateLogin "SFW"
+  ${If} $ServiceUserSid != ""
+    !insertmacro MigrateLogin "electron.app.sing-box"
+    !insertmacro MigrateLogin "io.nekohasekai.sfw"
+    !insertmacro MigrateLogin "sing-box"
+    !insertmacro MigrateLogin "SFW"
+  ${EndIf}
 
   SetOutPath "$INSTDIR"
   !insertmacro CreateApplicationShortcut "$SMPROGRAMS\sing-box.lnk"
@@ -342,30 +343,25 @@ FunctionEnd
 
 Section "sing-box"
   !insertmacro customInstallBeforeInstallationChanges
+  DetailPrint "$(copyingApplicationFiles)"
+  ClearErrors
   ${If} $INSTDIR != $previousInstallDir
   ${AndIf} ${FileExists} "$INSTDIR\*.*"
-    ClearErrors
-    RMDir "$INSTDIR"
-    ${If} ${Errors}
-      StrCpy $ServiceError "$INSTDIR is not empty."
-      Goto failed
-    ${EndIf}
+    SetOutPath "$INSTDIR"
+  ${Else}
+    ${GetParent} "$INSTDIR" $1
+    CreateDirectory "$1"
+    IfErrors stageFailed
+    GetTempFileName $Staging "$1"
+    IfErrors stageFailed
+    Delete "$Staging"
+    SetOutPath "$Staging"
   ${EndIf}
-  DetailPrint "$(copyingApplicationFiles)"
-  ${GetParent} "$INSTDIR" $1
-  ClearErrors
-  CreateDirectory "$1"
-  IfErrors stageFailed
-  GetTempFileName $Staging "$1"
-  IfErrors stageFailed
-  Delete "$Staging"
-  SetOutPath "$Staging"
   IfErrors stageFailed
   File /r "${SOURCE}\*"
-  WriteUninstaller "$Staging\${UNINSTALL_EXE}"
+  WriteUninstaller "$OUTDIR\${UNINSTALL_EXE}"
   IfErrors stageFailed
   SetOutPath "$PLUGINSDIR"
-  !insertmacro SFWStageService failed
   ${If} $hasExistingInstallation == 1
     ${GetParent} "$previousInstallDir" $1
     ClearErrors
@@ -385,10 +381,12 @@ Section "sing-box"
     IfErrors swapFailed
     StrCpy $HasPrevious 1
   ${EndIf}
-  ClearErrors
-  Rename "$Staging" "$INSTDIR"
-  IfErrors swapFailed
-  StrCpy $Switched 1
+  ${If} $Staging != ""
+    ClearErrors
+    Rename "$Staging" "$INSTDIR"
+    IfErrors swapFailed
+    StrCpy $Switched 1
+  ${EndIf}
   !insertmacro SFWInstallService rollback
   !insertmacro CommitData
   !insertmacro RegisterApplication
@@ -434,7 +432,6 @@ Section "sing-box"
     StrCpy $ServiceError "Could not prepare the application files for $INSTDIR."
   failed:
     SetOutPath "$PLUGINSDIR"
-    !insertmacro SFWDiscardStagedService
     ${If} $Staging != ""
       RMDir /r "$Staging"
     ${EndIf}
@@ -453,11 +450,13 @@ Section "Uninstall"
   ${If} $0 == '"$INSTDIR\SFW.exe" --taildrop-send="%1"'
     DeleteRegKey HKLM "${TAILDROP_VERB_REGISTRY_KEY}"
   ${EndIf}
-  ReadRegStr $0 HKU "$ServiceUserSid\${RUN_KEY}" "SFW"
-  ${If} $0 == '"$INSTDIR\SFW.exe"'
-  ${OrIf} $0 == '"$INSTDIR\SFW.exe" --start-at-login'
-    DeleteRegValue HKU "$ServiceUserSid\${RUN_KEY}" "SFW"
-    DeleteRegValue HKU "$ServiceUserSid\${STARTUP_APPROVED_KEY}" "SFW"
+  ${If} $ServiceUserSid != ""
+    ReadRegStr $0 HKU "$ServiceUserSid\${RUN_KEY}" "SFW"
+    ${If} $0 == '"$INSTDIR\SFW.exe"'
+    ${OrIf} $0 == '"$INSTDIR\SFW.exe" --start-at-login'
+      DeleteRegValue HKU "$ServiceUserSid\${RUN_KEY}" "SFW"
+      DeleteRegValue HKU "$ServiceUserSid\${STARTUP_APPROVED_KEY}" "SFW"
+    ${EndIf}
   ${EndIf}
   DeleteRegKey HKLM "${UNINSTALL_KEY}"
   DeleteRegKey HKLM "Software\${PRODUCT_ID}"
@@ -474,9 +473,11 @@ Section "Uninstall"
   ${If} $0 == '${COMMAND}'
     DeleteRegKey HKLM "${PROTOCOL}"
   ${EndIf}
-  ReadRegStr $0 HKU "$ServiceUserSid\${PROTOCOL}\shell\open\command" ""
-  ${If} $0 == '${COMMAND}'
-    DeleteRegKey HKU "$ServiceUserSid\${PROTOCOL}"
+  ${If} $ServiceUserSid != ""
+    ReadRegStr $0 HKU "$ServiceUserSid\${PROTOCOL}\shell\open\command" ""
+    ${If} $0 == '${COMMAND}'
+      DeleteRegKey HKU "$ServiceUserSid\${PROTOCOL}"
+    ${EndIf}
   ${EndIf}
   Delete "$SMPROGRAMS\sing-box.lnk"
   Delete "$DESKTOP\sing-box.lnk"

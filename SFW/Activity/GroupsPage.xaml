@@ -6,7 +6,7 @@
         <ScrollViewer x:Name="Scroller" ViewChanged="ScrollChanged" SizeChanged="ScrollSizeChanged">
             <StackPanel x:Name="Cards" Padding="20,8,20,20" Spacing="14" SizeChanged="ScrollSizeChanged"/>
         </ScrollViewer>
-        <TextBlock x:Name="Empty" Text="Empty groups" HorizontalAlignment="Center" VerticalAlignment="Center"
+        <TextBlock x:Name="Empty" x:Uid="EmptyGroupsTextBlock" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
     </Grid>
 </UserControl>

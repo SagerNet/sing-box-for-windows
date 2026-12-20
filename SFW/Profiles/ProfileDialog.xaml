@@ -21,24 +21,23 @@
             HorizontalScrollBarVisibility="Disabled"
             VerticalScrollBarVisibility="Auto">
             <settings:SettingsGroup>
-                <settings:SettingsCard Header="Name">
+                <settings:SettingsCard x:Uid="NameSettingsCard">
                     <TextBox
                         x:Name="ProfileName"
-                        AutomationProperties.Name="Name"
+                        x:Uid="NameTextBox"
                         IsSpellCheckEnabled="False"
                         KeyDown="OnFieldKeyDown"
-                        PlaceholderText="Required"
                         Style="{StaticResource SettingsTextBoxStyle}" />
                 </settings:SettingsCard>
-                <settings:SettingsCard Header="Type">
+                <settings:SettingsCard x:Uid="TypeSettingsCard">
                     <Grid>
                         <ComboBox
                             x:Name="Kind"
-                            AutomationProperties.Name="Type"
+                            x:Uid="TypeComboBox"
                             SelectionChanged="OnTypeChanged"
                             Style="{StaticResource SettingsComboBoxStyle}">
-                            <ComboBoxItem Content="Local" />
-                            <ComboBoxItem Content="Remote" />
+                            <ComboBoxItem x:Uid="LocalComboBoxItem" />
+                            <ComboBoxItem x:Uid="RemoteComboBoxItem" />
                         </ComboBox>
                         <TextBlock
                             x:Name="TypeValue"
@@ -46,18 +45,18 @@
                             Visibility="Collapsed" />
                     </Grid>
                 </settings:SettingsCard>
-                <settings:SettingsCard x:Name="FileModeCard" Header="File">
+                <settings:SettingsCard x:Name="FileModeCard" x:Uid="FileSettingsCard">
                     <ComboBox
                         x:Name="FileMode"
-                        AutomationProperties.Name="File"
+                        x:Uid="FileComboBox"
                         SelectionChanged="OnFileModeChanged"
                         Style="{StaticResource SettingsComboBoxStyle}">
-                        <ComboBoxItem Content="Create new" />
-                        <ComboBoxItem Content="Import" />
+                        <ComboBoxItem x:Uid="CreateNewComboBoxItem" />
+                        <ComboBoxItem x:Uid="ImportComboBoxItem" />
                     </ComboBox>
                 </settings:SettingsCard>
-                <settings:SettingsCard x:Name="FilePathCard" Header="File path" Visibility="Collapsed">
-                    <Button x:Name="ChooseFile" MaxWidth="240" Click="OnChooseFile" Content="Choose" />
+                <settings:SettingsCard x:Name="FilePathCard" x:Uid="FilePathSettingsCard" Visibility="Collapsed">
+                    <Button x:Name="ChooseFile" MaxWidth="240" Click="OnChooseFile" x:Uid="ChooseButton" />
                 </settings:SettingsCard>
                 <settings:SettingsCard x:Name="UrlCard" Header="URL" Visibility="Collapsed">
                     <TextBox
@@ -66,28 +65,28 @@
                         IsSpellCheckEnabled="False"
                         IsTextPredictionEnabled="False"
                         KeyDown="OnFieldKeyDown"
-                        PlaceholderText="Required"
+                        x:Uid="RequiredTextBox"
                         Style="{StaticResource SettingsTextBoxStyle}" />
                 </settings:SettingsCard>
-                <settings:SettingsCard x:Name="AutoUpdateCard" Header="Auto update" Visibility="Collapsed">
+                <settings:SettingsCard x:Name="AutoUpdateCard" x:Uid="AutoUpdateSettingsCard" Visibility="Collapsed">
                     <ToggleSwitch
                         x:Name="AutoUpdate"
-                        AutomationProperties.Name="Auto update"
+                        x:Uid="AutoUpdateToggleSwitch"
                         Style="{StaticResource SettingsToggleSwitchStyle}" />
                 </settings:SettingsCard>
-                <settings:SettingsCard x:Name="IntervalCard" Header="Interval (minutes)" Visibility="Collapsed">
+                <settings:SettingsCard x:Name="IntervalCard" x:Uid="IntervalMinutesSettingsCard" Visibility="Collapsed">
                     <NumberBox
                         x:Name="Interval"
                         Width="160"
                         VerticalAlignment="Center"
-                        AutomationProperties.Name="Interval (minutes)"
-                        IsEnabled="{x:Bind AutoUpdate.IsOn, Mode=OneWay}"
+                        x:Uid="IntervalMinutesNumberBox"
+                        KeyDown="OnFieldKeyDown"
                         Maximum="2147483647"
                         Minimum="15"
                         SmallChange="15"
                         SpinButtonPlacementMode="Compact" />
                 </settings:SettingsCard>
-                <settings:SettingsCard x:Name="LastUpdatedCard" Header="Last updated" Visibility="Collapsed">
+                <settings:SettingsCard x:Name="LastUpdatedCard" x:Uid="LastUpdatedSettingsCard" Visibility="Collapsed">
                     <TextBlock x:Name="LastUpdatedValue" Style="{StaticResource SettingsValueTextStyle}" />
                 </settings:SettingsCard>
             </settings:SettingsGroup>
@@ -123,7 +122,7 @@
                     x:Name="CancelButton"
                     MinWidth="96"
                     Click="OnCancelClick"
-                    Content="Cancel" />
+                    x:Uid="CancelButton" />
             </StackPanel>
         </Grid>
     </Grid>

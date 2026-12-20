@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
+using SagerNet;
 using Windows.Storage.Pickers;
 using Windows.System;
 using WinRT.Interop;
@@ -17,9 +17,10 @@ public sealed partial class ProfileDialog : ContentDialog
     private readonly bool _isImport;
     private readonly Func<Profile, Task>? _openContent;
     private string? _filePath;
-    private TextBox? _intervalBox;
     private bool _hasOpened;
     private bool _saving;
+    private bool _saved;
+    private bool _confirming;
 
     internal ProfileDialog(
         ProfileStore store,
@@ -45,8 +46,8 @@ public sealed partial class ProfileDialog : ContentDialog
             FormScroll.MaxHeight = Math.Clamp(size.Height - 228, 180, 500);
         });
 
-        Title = editing ? "Edit profile" : isImport ? "Import profile" : "New profile";
-        PrimaryLabel.Text = editing ? "Save" : isImport ? "Import" : "Create";
+        Title = editing ? L.Get("EditProfile") : isImport ? L.Get("ImportProfile") : L.Get("NewProfile");
+        PrimaryLabel.Text = editing ? L.Get("Save") : isImport ? L.Get("Import") : L.Get("Create");
         ProfileName.Text = profile.Name;
         Url.Text = profile.RemoteUrl ?? "";
         AutoUpdate.IsOn = !editing || profile.AutoUpdate;
@@ -69,10 +70,6 @@ public sealed partial class ProfileDialog : ContentDialog
                 LastUpdatedValue.Text = profile.LastUpdatedText;
                 LastUpdatedCard.Visibility = Visibility.Visible;
             }
-        }
-
-        if (editing || isImport)
-        {
             Kind.Visibility = Visibility.Collapsed;
             TypeValue.Text = profile.TypeLabel;
             TypeValue.Visibility = Visibility.Visible;
@@ -84,7 +81,6 @@ public sealed partial class ProfileDialog : ContentDialog
         Url.TextChanged += (_, _) => Validate();
         Interval.ValueChanged += (_, _) => Validate();
         AutoUpdate.Toggled += (_, _) => Validate();
-        Interval.Loaded += OnIntervalLoaded;
 
         UpdateFieldVisibility();
         Validate();
@@ -97,28 +93,6 @@ public sealed partial class ProfileDialog : ContentDialog
             _hasOpened = true;
             ProfileName.Focus(FocusState.Programmatic);
         }
-    }
-
-    private void OnIntervalLoaded(object sender, RoutedEventArgs args)
-    {
-        if (_intervalBox is not null) return;
-        _intervalBox = FindTextBox(Interval);
-        if (_intervalBox is not null)
-        {
-            _intervalBox.TextChanged += (_, _) => Validate();
-            _intervalBox.KeyDown += OnFieldKeyDown;
-        }
-    }
-
-    private static TextBox? FindTextBox(DependencyObject parent)
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is TextBox box) return box;
-            if (FindTextBox(child) is { } nested) return nested;
-        }
-        return null;
     }
 
     private void OnFieldKeyDown(object sender, KeyRoutedEventArgs args)
@@ -146,7 +120,7 @@ public sealed partial class ProfileDialog : ContentDialog
         var showLocalFileMode = !remote && !_editing;
         var importingFile = showLocalFileMode && FileMode.SelectedIndex == 1;
 
-        FileModeCard.Visibility = showLocalFileMode && !_isImport ? Visibility.Visible : Visibility.Collapsed;
+        FileModeCard.Visibility = showLocalFileMode ? Visibility.Visible : Visibility.Collapsed;
         FilePathCard.Visibility = importingFile ? Visibility.Visible : Visibility.Collapsed;
         UrlCard.Visibility = remote ? Visibility.Visible : Visibility.Collapsed;
         AutoUpdateCard.Visibility = remote ? Visibility.Visible : Visibility.Collapsed;
@@ -177,7 +151,7 @@ public sealed partial class ProfileDialog : ContentDialog
         }
         catch (Exception error)
         {
-            DispatcherQueue.TryPost(async () => await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t choose file", error));
+            DispatcherQueue.TryPost(async () => await ErrorDialog.ShowAsync(XamlRoot, L.Get("CouldntChooseFile"), error));
         }
     }
 
@@ -190,31 +164,11 @@ public sealed partial class ProfileDialog : ContentDialog
         }
         catch (Exception error)
         {
-            DispatcherQueue.TryPost(async () => await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t open profile", error));
+            DispatcherQueue.TryPost(async () => await ErrorDialog.ShowAsync(XamlRoot, L.Get("CouldntOpenProfile"), error));
         }
     }
 
-    private bool TryGetInterval(out int minutes)
-    {
-        if (_intervalBox is not null)
-        {
-            var raw = _intervalBox.Text.Trim();
-            if (raw.Length > 0 && int.TryParse(raw, out var parsed))
-            {
-                minutes = parsed;
-                return parsed >= 15;
-            }
-            minutes = 0;
-            return false;
-        }
-        if (double.IsInteger(Interval.Value) && Interval.Value >= 15 && Interval.Value <= int.MaxValue)
-        {
-            minutes = (int)Interval.Value;
-            return true;
-        }
-        minutes = 0;
-        return false;
-    }
+    private int UpdateInterval => double.IsNaN(Interval.Value) ? _profile.IntervalMinutes : (int)Interval.Value;
 
     private bool HasChanges
     {
@@ -225,7 +179,7 @@ public sealed partial class ProfileDialog : ContentDialog
             if (!_profile.IsRemote) return false;
             if (Url.Text.Trim() != (_profile.RemoteUrl ?? "")) return true;
             if (AutoUpdate.IsOn != _profile.AutoUpdate) return true;
-            return AutoUpdate.IsOn && (!TryGetInterval(out var minutes) || minutes != _profile.IntervalMinutes);
+            return UpdateInterval != _profile.IntervalMinutes;
         }
     }
 
@@ -245,8 +199,7 @@ public sealed partial class ProfileDialog : ContentDialog
         else if (remote)
         {
             var url = Url.Text.Trim();
-            var urlValid = url.Length > 0 || (_editing && url == (_profile.RemoteUrl ?? ""));
-            valid = urlValid && (!AutoUpdate.IsOn || TryGetInterval(out _));
+            valid = url.Length > 0 || (_editing && url == _profile.RemoteUrl);
         }
         else if (!_editing && FileMode.SelectedIndex == 1)
         {
@@ -260,17 +213,28 @@ public sealed partial class ProfileDialog : ContentDialog
         PrimaryAction.IsEnabled = valid && (!_editing || HasChanges);
     }
 
-    private void OnCancelClick(object sender, RoutedEventArgs args)
-    {
-        if (!_saving) DialogQueue.Close(this);
-    }
+    private void OnCancelClick(object sender, RoutedEventArgs args) => Hide();
 
     private void OnClosing(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
-        if (_saving && !DialogQueue.IsSuspended(this))
+        if (_saved || DialogQueue.IsSuspended(this)) return;
+        if (_saving || _confirming)
         {
             args.Cancel = true;
+            return;
         }
+        if (!HasChanges) return;
+        args.Cancel = true;
+        _confirming = true;
+        DispatcherQueue.TryPost(async () =>
+        {
+            await DialogQueue.ShowAlertAsync(new AlertState(L.Get("DiscardChanges"), Actions:
+            [
+                new AlertAction(L.Get("Discard"), AlertRole.Destructive, Perform: () => DialogQueue.Close(this)),
+                new AlertAction(L.Get("Cancel"), AlertRole.Cancel, IsDefault: true),
+            ]), XamlRoot);
+            _confirming = false;
+        });
     }
 
     private async void OnSaveClick(object sender, RoutedEventArgs args) => await SaveAsync();
@@ -286,21 +250,17 @@ public sealed partial class ProfileDialog : ContentDialog
         PrimaryLabel.Visibility = Visibility.Collapsed;
         SavingRing.Visibility = Visibility.Visible;
         SavingRing.IsActive = true;
-        var saved = false;
         Exception? failure = null;
         try
         {
             var name = ProfileName.Text.Trim();
             var remote = Kind.SelectedIndex == 1;
-            var interval = remote && AutoUpdate.IsOn && TryGetInterval(out var parsed)
-                ? parsed
-                : _profile.IntervalMinutes;
             var profile = _profile with
             {
                 Name = name,
                 RemoteUrl = remote ? Url.Text.Trim() : null,
                 AutoUpdate = remote && AutoUpdate.IsOn,
-                IntervalMinutes = interval,
+                IntervalMinutes = UpdateInterval,
             };
             string? content = null;
             if (!remote && !_editing)
@@ -308,6 +268,7 @@ public sealed partial class ProfileDialog : ContentDialog
                 if (FileMode.SelectedIndex == 1 && !string.IsNullOrEmpty(_filePath))
                 {
                     content = (await File.ReadAllTextAsync(_filePath)).ReplaceLineEndings("\n");
+                    await Task.Run(() => Libbox.CheckConfig(content));
                 }
                 else
                 {
@@ -315,7 +276,7 @@ public sealed partial class ProfileDialog : ContentDialog
                 }
             }
             await _store.SaveAsync(profile, content);
-            saved = true;
+            _saved = true;
         }
         catch (Exception error)
         {
@@ -332,13 +293,13 @@ public sealed partial class ProfileDialog : ContentDialog
             PrimaryLabel.Visibility = Visibility.Visible;
             Validate();
         }
-        if (saved)
+        if (_saved)
         {
             DialogQueue.Close(this);
         }
         else if (failure is not null)
         {
-            var title = _editing ? "Couldn’t save profile" : _isImport ? "Couldn’t import profile" : "Couldn’t create profile";
+            var title = _editing ? L.Get("CouldntSaveProfile") : _isImport ? L.Get("CouldntImportProfile") : L.Get("CouldntCreateProfile");
             await ErrorDialog.ShowAsync(XamlRoot, title, failure);
         }
     }

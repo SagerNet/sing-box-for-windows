@@ -70,7 +70,7 @@ internal sealed partial class TrayMenu
         _left = x >= work.X + work.Width / 2;
         if (icon.Y >= work.Y && icon.Y + icon.Height <= work.Y + work.Height)
             y = _above ? icon.Y : icon.Y + icon.Height;
-        var root = new Grid { RequestedTheme = theme };
+        var root = new Grid { RequestedTheme = theme, FlowDirection = L.Direction };
         var host = new Window { Title = "sing-box", Content = root };
         host.AppWindow.SetPresenter(OverlappedPresenter.CreateForContextMenu());
         host.AppWindow.IsShownInSwitchers = false;
@@ -93,6 +93,12 @@ internal sealed partial class TrayMenu
             if (_host == host && args.WindowActivationState == WindowActivationState.Deactivated) Hide();
         };
         _host = host;
+        _runtime.ServerChanged += Hide;
+        if (_runtime.Remote != null)
+        {
+            _local = _runtime.Local;
+            _local.GroupsUpdated += Refresh;
+        }
         _runtime.Changed += Refresh;
         _runtime.GroupsUpdated += Refresh;
         _profiles.Changed += Refresh;
@@ -275,6 +281,12 @@ internal sealed partial class TrayMenu
     {
         _host = null;
         HiddenAt = Environment.TickCount64;
+        _runtime.ServerChanged -= Hide;
+        if (_local != null)
+        {
+            _local.GroupsUpdated -= Refresh;
+            _local = null;
+        }
         _runtime.Changed -= Refresh;
         _runtime.GroupsUpdated -= Refresh;
         _profiles.Changed -= Refresh;

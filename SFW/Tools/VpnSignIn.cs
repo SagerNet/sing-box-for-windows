@@ -149,8 +149,6 @@ internal sealed partial class SignInWindow : Window
 
     private void Attach(CoreWebView2 core, Window host)
     {
-        core.Settings.IsGeneralAutofillEnabled = false;
-        core.Settings.IsPasswordAutosaveEnabled = false;
         core.Settings.IsWebMessageEnabled = false;
         core.Settings.AreHostObjectsAllowed = false;
         if (_request.HasHeaders)
@@ -174,20 +172,20 @@ internal sealed partial class SignInWindow : Window
             else if (!AllowedNavigation(e.Uri))
             {
                 e.Cancel = true;
-                Fail($"The sign-in page was blocked from opening {e.Uri}.");
+                Fail(L.Format("SignInPageBlocked", e.Uri));
             }
         };
         core.NavigationCompleted += (sender, e) =>
         {
             if (e.HttpStatusCode >= 400)
             {
-                Fail($"The sign-in page returned HTTP {e.HttpStatusCode}.");
+                Fail(L.Format("SignInPageHTTPError", e.HttpStatusCode));
                 return;
             }
             if (!e.IsSuccess)
             {
                 if (e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled)
-                    Fail($"The sign-in page failed to load: {e.WebErrorStatus}.");
+                    Fail(L.Format("SignInPageLoadFailed", e.WebErrorStatus));
                 return;
             }
             if (_request.HasCookies && core.Source == _request.Cookies.FinalURL)
@@ -198,8 +196,25 @@ internal sealed partial class SignInWindow : Window
         };
         core.NewWindowRequested += NewWindowRequested;
         core.WindowCloseRequested += (_, _) => host.Close();
-        core.DownloadStarting += (_, e) => e.Cancel = true;
-        core.ProcessFailed += (_, _) => Fail("The sign-in browser stopped responding.");
+        core.DownloadStarting += async (_, e) =>
+        {
+            var deferral = e.GetDeferral();
+            try
+            {
+                await Task.Yield();
+                if (Finished || SaveFileDialog.PickPath(host, Path.GetFileName(e.ResultFilePath)) is not { } path)
+                    e.Cancel = true;
+                else
+                    e.ResultFilePath = path;
+            }
+            catch (Exception error)
+            {
+                e.Cancel = true;
+                await ErrorDialog.ShowAsync(host.Content.XamlRoot, L.Get("CouldntSaveFile"), error);
+            }
+            finally { deferral.Complete(); }
+        };
+        core.ProcessFailed += (_, _) => Fail(L.Get("SignInBrowserUnresponsive"));
     }
 
     private async void NewWindowRequested(CoreWebView2 sender, CoreWebView2NewWindowRequestedEventArgs args)
@@ -212,7 +227,7 @@ internal sealed partial class SignInWindow : Window
             if (Scheme(uri) is "mailto" or "tel")
                 _ = Launcher.LaunchUriAsync(new Uri(uri));
             else
-                Fail($"The sign-in page was blocked from opening {uri}.");
+                Fail(L.Format("SignInPageBlocked", uri));
             return;
         }
         var deferral = args.GetDeferral();

@@ -9,31 +9,9 @@ Var LegacyService
 Var LegacyWasRunning
 Var NativeService
 Var NativeWasRunning
-Var ServiceStageId
 
-!macro SFWStageService failure
-  System::Call 'ole32::CoCreateGuid(g .s)'
-  Pop $ServiceStageId
-  ClearErrors
-  ExecWait '"$Staging\SFW.Service.exe" stage "$ServiceStageId"' $ServiceCommandResult
-  ${If} ${Errors}
-    StrCpy $ServiceCommandResult -1
-    ClearErrors
-  ${EndIf}
-  ${If} $ServiceCommandResult != 0
-    StrCpy $ServiceError "Could not prepare the sing-box service (error $ServiceCommandResult)."
-    Goto ${failure}
-  ${EndIf}
-!macroend
-
-!macro SFWDiscardStagedService
-  ${If} $ServiceStageId != ""
-    RMDir /r "$PROGRAMFILES64\SFW.Service.$ServiceStageId"
-    StrCpy $ServiceStageId ""
-  ${EndIf}
-!macroend
-
-Function SFWResolveServiceUser
+!macro DefineServiceUserResolver prefix
+Function ${prefix}SFWResolveServiceUser
   System::Store S
   StrCpy $ServiceUserSid ""
   System::Call 'kernel32::GetCurrentProcessId() i.r0'
@@ -80,6 +58,10 @@ Function SFWResolveServiceUser
 done:
   System::Store L
 FunctionEnd
+!macroend
+
+!insertmacro DefineServiceUserResolver ""
+!insertmacro DefineServiceUserResolver "un."
 
 Function SFWStopService
   ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Services\$5" "ImagePath"
@@ -94,6 +76,10 @@ Function SFWStopService
   System::Call '*$2(p .r3)'
   System::Call 'kernel32::lstrcpynW(w .r4, p r3, i ${NSIS_MAX_STRLEN}) p'
   System::Call 'kernel32::LocalFree(p r2)'
+  ${If} $4 != $6
+  ${AndIf} $5 == "sing-box-windows"
+    StrCpy $6 "$PROGRAMFILES64\SFW.Service\SFW.Service.exe"
+  ${EndIf}
   ${If} $4 != $6
     Goto done
   ${EndIf}
@@ -157,24 +143,13 @@ FunctionEnd
   StrCpy $ServiceError ""
   StrCpy $LegacyService 0
   StrCpy $NativeService 0
-  ${If} $ServiceUserSid == ""
-    Call SFWResolveServiceUser
-  ${EndIf}
-  ${If} $ServiceUserSid == ""
-    StrCpy $ServiceError "Sign in to Windows before installing the sing-box service."
-    Goto ${failure}
-  ${EndIf}
   !insertmacro SFWStopService "sing-box-daemon" "$previousInstallDir\resources\daemon\sing-box-daemon.exe" $LegacyService $LegacyWasRunning ${failure}
-  !insertmacro SFWStopService "sing-box-windows" "$PROGRAMFILES64\SFW.Service\SFW.Service.exe" $NativeService $NativeWasRunning ${failure}
+  !insertmacro SFWStopService "sing-box-windows" "$previousInstallDir\SFW.Service.exe" $NativeService $NativeWasRunning ${failure}
 !macroend
 
 !macro SFWRunService arguments
-  ClearErrors
-  ExecWait '"$INSTDIR\SFW.Service.exe" ${arguments}' $ServiceCommandResult
-  ${If} ${Errors}
-    StrCpy $ServiceCommandResult -1
-    ClearErrors
-  ${EndIf}
+  nsExec::ExecToLog '"$INSTDIR\SFW.Service.exe" ${arguments}'
+  Pop $ServiceCommandResult
 !macroend
 
 !macro SFWInstallService failure
@@ -186,12 +161,11 @@ FunctionEnd
       StrCpy $0 ' --migrate "$previousDaemonDataDirectory"'
     ${EndIf}
   ${EndIf}
-  !insertmacro SFWRunService 'install --staged "$ServiceStageId" "$daemonDataDirectory"$0'
+  !insertmacro SFWRunService 'install "$daemonDataDirectory"$0'
   ${If} $ServiceCommandResult != 0
     StrCpy $ServiceError "Could not install the sing-box service (error $ServiceCommandResult)."
     Goto ${failure}
   ${EndIf}
-  StrCpy $ServiceStageId ""
   ${If} $LegacyService P<> 0
     System::Call 'advapi32::DeleteService(p $LegacyService) i.s'
     Pop $ServiceCommandResult

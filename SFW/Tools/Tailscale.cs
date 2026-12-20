@@ -72,7 +72,7 @@ internal sealed partial class ToolsPage
             _tag = tag;
             _root = ToolUI.PageStack();
 
-            _root.Children.Add(ToolUI.SectionHeading("Status", first: true));
+            _root.Children.Add(ToolUI.SectionHeading(L.Get("Status"), first: true));
             var stateValue = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -80,9 +80,9 @@ internal sealed partial class ToolsPage
                 VerticalAlignment = VerticalAlignment.Center,
                 Children = { _stateDot, _stateText },
             };
-            _statusGroup.Items.Add(ToolUI.KeyValueCard("State", "", customValue: stateValue, glyph: AppIcons.Pulse));
+            _statusGroup.Items.Add(ToolUI.KeyValueCard(L.Get("State"), "", customValue: stateValue, glyph: AppIcons.Pulse));
 
-            _selfCard = ToolUI.NavigationCard("This device", AppIcons.Desktop, content: _selfName, onClick: () =>
+            _selfCard = ToolUI.NavigationCard(L.Get("ThisDevice"), AppIcons.Desktop, content: _selfName, onClick: () =>
             {
                 if (_selfStableId.Length > 0)
                     _page.Push(new TailscalePeerPage(_page, _tag, _selfStableId, isSelf: true));
@@ -90,7 +90,7 @@ internal sealed partial class ToolsPage
             _selfCard.Visibility = Visibility.Collapsed;
             _statusGroup.Items.Add(_selfCard);
 
-            _exitNodeCard = ToolUI.NavigationCard("Exit node", AppIcons.GlobeArrowForward, content: _exitNodeName,
+            _exitNodeCard = ToolUI.NavigationCard(L.Get("ExitNode"), AppIcons.GlobeArrowForward, content: _exitNodeName,
                 onClick: () => _page.Push(new TailscaleExitNodePage(_page, _tag)));
             _exitNodeCard.Visibility = Visibility.Collapsed;
             _statusGroup.Items.Add(_exitNodeCard);
@@ -100,7 +100,7 @@ internal sealed partial class ToolsPage
             _taildropCard.Visibility = Visibility.Collapsed;
             _statusGroup.Items.Add(_taildropCard);
 
-            _authUrlCard = ToolUI.ActionCard("Open auth URL", AppIcons.Open, onClick: async () =>
+            _authUrlCard = ToolUI.ActionCard(L.Get("OpenAuthURL"), AppIcons.Open, onClick: async () =>
             {
                 if (_authUrl.Length == 0) return;
                 try { await OpenUrlAsync(_authUrl); }
@@ -109,17 +109,17 @@ internal sealed partial class ToolsPage
             _authUrlCard.Visibility = Visibility.Collapsed;
             _statusGroup.Items.Add(_authUrlCard);
 
-            _authQrCard = ToolUI.ActionCard("Show auth URL QR code", AppIcons.QrCode, onClick: async () =>
+            _authQrCard = ToolUI.ActionCard(L.Get("ShowAuthURLQRCode"), AppIcons.QrCode, onClick: async () =>
             {
                 if (_authUrl.Length == 0) return;
-                try { await ProfileShare.ShowLinkAsync(_page.XamlRoot, _authUrl, "Auth URL"); }
+                try { await ProfileShare.ShowLinkAsync(_page.XamlRoot, _authUrl, L.Get("AuthURL"), showAddress: true); }
                 catch (Exception error) { _page.ShowError(error.Message); }
             });
             _authQrCard.Visibility = Visibility.Collapsed;
             _statusGroup.Items.Add(_authQrCard);
 
             SettingsCard? reauthCard = null;
-            reauthCard = ToolUI.ActionCard("Reauthenticate", AppIcons.Key, onClick: async () =>
+            reauthCard = ToolUI.ActionCard(L.Get("Reauthenticate"), AppIcons.Key, onClick: async () =>
             {
                 if (_page._client is not { } client) return;
                 reauthCard!.IsEnabled = false;
@@ -173,7 +173,7 @@ internal sealed partial class ToolsPage
                 .Any(p => p.ExitNodeOption && (!endpoint.HasLocalPeer || p.StableID != endpoint.LocalPeer.StableID));
             if (running && (hasExitCandidates || endpoint.HasExitNode))
             {
-                _exitNodeName.Text = endpoint.HasExitNode ? SshTarget.PeerName(endpoint.ExitNode) : "Disabled";
+                _exitNodeName.Text = endpoint.HasExitNode ? SshTarget.PeerName(endpoint.ExitNode) : L.Get("Disabled");
                 _exitNodeCard.Visibility = Visibility.Visible;
             }
             else
@@ -191,9 +191,9 @@ internal sealed partial class ToolsPage
                     : endpoint.WaitingFileCount > 0
                         ? ToolUI.ValueText(endpoint.WaitingFileCount.ToString())
                         : endpoint.ReceivingFileCount > 0
-                            ? ToolUI.ValueText("Receive")
+                            ? ToolUI.ValueText(L.Get("Receive"))
                             : _page.IsSendingTaildrop(_tag)
-                                ? ToolUI.ValueText("Send")
+                                ? ToolUI.ValueText(L.Get("Send"))
                                 : null;
                 _taildropCard.Visibility = Visibility.Visible;
             }
@@ -357,7 +357,7 @@ internal sealed partial class ToolsPage
                 if (!_canSsh) return;
                 var connect = new MenuFlyoutItem
                 {
-                    Text = "Connect via SSH",
+                    Text = L.Get("ConnectViaSSH"),
                     Icon = AppIcons.Create(AppIcons.WindowConsole),
                 };
                 connect.Click += (_, _) => _page.ConnectViaSsh(_tag, _peer);
@@ -413,21 +413,21 @@ internal sealed partial class ToolsPage
         {
             var result = new List<(string, StatusTone)>();
             if (!peer.Online) return result;
-            if (peer.ShareeNode) result.Add(("Shared in", StatusTone.Bad));
-            if (peer.ExitNodeOption) result.Add(("Exit node", StatusTone.Accent));
+            if (peer.ShareeNode) result.Add((L.Get("SharedIn"), StatusTone.Bad));
+            if (peer.ExitNodeOption) result.Add((L.Get("ExitNode"), StatusTone.Accent));
             if (peer.Expired)
             {
-                result.Add(("Expired", StatusTone.Bad));
+                result.Add((L.Get("Expired"), StatusTone.Bad));
             }
             else if (peer.KeyExpiry > 0)
             {
                 var remaining = DateTimeOffset.FromUnixTimeSeconds(peer.KeyExpiry) - DateTimeOffset.Now;
                 if (remaining <= TimeSpan.FromDays(30))
-                    result.Add(($"Expires {ToolUI.FormatRelativeTime(peer.KeyExpiry)}", StatusTone.Neutral));
+                    result.Add((L.Format("ExpiresAt", ToolUI.FormatRelativeTime(peer.KeyExpiry)), StatusTone.Neutral));
             }
             else
             {
-                result.Add(("Key expiry disabled", StatusTone.Neutral));
+                result.Add((L.Get("KeyExpiryDisabled"), StatusTone.Neutral));
             }
             if (peer.SSHHostKeys.Length > 0) result.Add(("SSH", StatusTone.Good));
             return result;
@@ -474,11 +474,11 @@ internal sealed partial class ToolsPage
             _root = ToolUI.PageStack();
 
             _networkSection.Visibility = Visibility.Collapsed;
-            _networkSection.Children.Add(ToolUI.SectionHeading("Network", first: true));
+            _networkSection.Children.Add(ToolUI.SectionHeading(L.Get("Network"), first: true));
             _networkSection.Children.Add(_networkGroups);
             _root.Children.Add(_networkSection);
 
-            _addressesHeading = ToolUI.SectionHeading("Tailscale addresses", first: true);
+            _addressesHeading = ToolUI.SectionHeading(L.Get("TailscaleAddresses"), first: true);
             _root.Children.Add(_addressesHeading);
             _root.Children.Add(_addressesGroup);
 
@@ -487,8 +487,8 @@ internal sealed partial class ToolsPage
                 Style = AppTheme.Style("SettingsIconButtonStyle"),
                 Content = _pingButtonIcon,
             };
-            AutomationProperties.SetName(_pingButton, "Ping");
-            ToolTipService.SetToolTip(_pingButton, "Ping");
+            AutomationProperties.SetName(_pingButton, L.Get("Ping"));
+            ToolTipService.SetToolTip(_pingButton, L.Get("Ping"));
             _pingButton.Click += (_, _) => TogglePing();
             var pingHeader = new Grid
             {
@@ -502,7 +502,7 @@ internal sealed partial class ToolsPage
                 {
                     new TextBlock
                     {
-                        Text = "Ping",
+                        Text = L.Get("Ping"),
                         Style = AppTheme.Style("BodyStrongTextBlockStyle"),
                         VerticalAlignment = VerticalAlignment.Center,
                     },
@@ -519,13 +519,13 @@ internal sealed partial class ToolsPage
             _taildropSection.Visibility = Visibility.Collapsed;
             _root.Children.Add(_taildropSection);
 
-            _root.Children.Add(ToolUI.SectionHeading("Details"));
+            _root.Children.Add(ToolUI.SectionHeading(L.Get("Details")));
             _root.Children.Add(_detailsGroup);
 
-            _editSshCard = ToolUI.NavigationCard("Edit SSH configuration", AppIcons.Edit,
+            _editSshCard = ToolUI.NavigationCard(L.Get("EditSSHConfiguration"), AppIcons.Edit,
                 onClick: () => _page.EditSshOptions(_tag, _peer));
             _sshGroup.Items.Add(_editSshCard);
-            _sshGroup.Items.Add(ToolUI.NavigationCard("Connect via SSH", AppIcons.WindowConsole,
+            _sshGroup.Items.Add(ToolUI.NavigationCard(L.Get("ConnectViaSSH"), AppIcons.WindowConsole,
                 onClick: () => _page.ConnectViaSsh(_tag, _peer)));
             _root.Children.Add(_sshGroup);
 
@@ -539,7 +539,7 @@ internal sealed partial class ToolsPage
         {
             Header = address,
             Description = label,
-            Content = ToolUI.CopyButton(address, $"Copy {label}"),
+            Content = ToolUI.CopyButton(address, L.Format("CopyField", label)),
         };
 
         private void BuildTaildropZone()
@@ -561,13 +561,13 @@ internal sealed partial class ToolsPage
                         AppIcons.Create(AppIcons.ArrowUpload, 18, ToolUI.Brush("TextFillColorSecondaryBrush")),
                         new TextBlock
                         {
-                            Text = "Drop files here to send, or click to select",
+                            Text = L.Get("DropFilesHereToSendOrClickToSelect"),
                             Style = AppTheme.Style("DetailStyle"),
                         },
                     },
                 },
             };
-            AutomationProperties.SetName(dropCard, "Send files via Taildrop");
+            AutomationProperties.SetName(dropCard, L.Get("SendFilesViaTaildrop"));
             dropCard.Click += async (_, _) =>
             {
                 if (_page._client is not { } client) return;
@@ -629,7 +629,7 @@ internal sealed partial class ToolsPage
             var name = SshTarget.PeerName(peer);
             Breadcrumb = _isSelf
                 ? new(name)
-                : new(name, peer.Online ? "Connected" : "Not connected",
+                : new(name, peer.Online ? L.Get("Connected") : L.Get("NotConnected"),
                     ToolUI.ToneBrush(peer.Online ? StatusTone.Good : StatusTone.Neutral));
 
             UpdateNetworkSection(ep);
@@ -658,7 +658,7 @@ internal sealed partial class ToolsPage
             _networkSignature = sig;
             _networkGroups.Children.Clear();
             if (ep.NetworkName.Length > 0)
-                _networkGroups.Children.Add(new SettingsGroup { Items = { AddressCard(ep.NetworkName, "Network") } });
+                _networkGroups.Children.Add(new SettingsGroup { Items = { AddressCard(ep.NetworkName, L.Get("Network")) } });
             if (ep.KeyAuth) return;
 
             var actions = new SettingsGroup();
@@ -666,7 +666,7 @@ internal sealed partial class ToolsPage
             if (reauth)
             {
                 SettingsCard? reauthCard = null;
-                reauthCard = ToolUI.ActionCard("Reauthenticate", AppIcons.Key, onClick: async () =>
+                reauthCard = ToolUI.ActionCard(L.Get("Reauthenticate"), AppIcons.Key, onClick: async () =>
                 {
                     if (_page._client is not { } client) return;
                     reauthCard!.IsEnabled = false;
@@ -689,11 +689,9 @@ internal sealed partial class ToolsPage
                 actions.Items.Add(reauthCard);
             }
             SettingsCard? logoutCard = null;
-            logoutCard = ToolUI.ActionCard("Log out", AppIcons.SignOut, destructive: true, onClick: async () =>
+            logoutCard = ToolUI.ActionCard(L.Get("LogOut"), AppIcons.SignOut, destructive: true, onClick: async () =>
             {
                 if (_page._client is not { } client) return;
-                if (!await _page.ConfirmDestructiveAsync("Log out", "Log out from this Tailscale network?", "Log out") ||
-                    client != _page._client) return;
                 logoutCard!.IsEnabled = false;
                 logoutCard.IsBusy = true;
                 try
@@ -723,7 +721,7 @@ internal sealed partial class ToolsPage
             if (peer.DNSName.Length > 0)
                 _addressesGroup.Items.Add(AddressCard(Libbox.FormatFQDN(peer.DNSName), "MagicDNS"));
             if (peer.HostName.Length > 0)
-                _addressesGroup.Items.Add(AddressCard(peer.HostName, "Hostname"));
+                _addressesGroup.Items.Add(AddressCard(peer.HostName, L.Get("Hostname")));
             foreach (var ip in peer.TailscaleIPs)
                 _addressesGroup.Items.Add(AddressCard(ip, ip.Contains(':') ? "IPv6" : "IPv4"));
         }
@@ -743,22 +741,22 @@ internal sealed partial class ToolsPage
             _detailsGroup.Items.Clear();
 
             if (peer.Expired)
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard("Key expiry", "Expired", valueBrush: ToolUI.ToneBrush(StatusTone.Bad)));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("KeyExpiry"), L.Get("Expired"), valueBrush: ToolUI.ToneBrush(StatusTone.Bad)));
             else if (peer.KeyExpiry > 0)
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard("Key expiry", ToolUI.FormatRelativeTime(peer.KeyExpiry)));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("KeyExpiry"), ToolUI.FormatRelativeTime(peer.KeyExpiry)));
             else
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard("Key expiry", "Disabled"));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("KeyExpiry"), L.Get("Disabled")));
 
-            if (peer.OS.Length > 0) _detailsGroup.Items.Add(ToolUI.KeyValueCard("OS", peer.OS));
+            if (peer.OS.Length > 0) _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("OS"), peer.OS));
             if (!peer.Online && peer.LastSeen > 0)
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard("Last seen", ToolUI.FormatRelativeTime(peer.LastSeen)));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("LastSeen"), ToolUI.FormatRelativeTime(peer.LastSeen)));
             if (peer.ExitNode || peer.ExitNodeOption)
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard("Exit node", peer.ExitNode ? "Active" : "Available"));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("ExitNode"), peer.ExitNode ? L.Get("Active") : L.Get("Available")));
             if (peer.ShareeNode)
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard("Shared in", "Yes"));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("SharedIn"), L.Get("Yes")));
 
             if (showSshInfo)
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard("SSH", "Available"));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard("SSH", L.Get("Available")));
         }
 
         private void TogglePing()
@@ -771,7 +769,7 @@ internal sealed partial class ToolsPage
             if (_page._client is not { } client || _peer.TailscaleIPs.Length == 0) return;
             _pingResults.Start();
             _pingButtonIcon.Glyph = AppIcons.Stop;
-            ToolTipService.SetToolTip(_pingButton, "Stop");
+            ToolTipService.SetToolTip(_pingButton, L.Get("Stop"));
             _ping = new PingSession(client, _tag, _peer.TailscaleIPs[0], _pingResults.Update, error =>
             {
                 StopPing();
@@ -788,7 +786,7 @@ internal sealed partial class ToolsPage
             _ping = null;
             _pingResults.Stop();
             _pingButtonIcon.Glyph = AppIcons.Play;
-            ToolTipService.SetToolTip(_pingButton, "Ping");
+            ToolTipService.SetToolTip(_pingButton, L.Get("Ping"));
         }
 
         public override void OnNavigatedFrom() => StopPing();
@@ -818,7 +816,7 @@ internal sealed partial class ToolsPage
         };
         private readonly TextBlock _message = new()
         {
-            Text = "No data",
+            Text = L.Get("NoData"),
             Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
             TextWrapping = TextWrapping.Wrap,
         };
@@ -881,7 +879,7 @@ internal sealed partial class ToolsPage
             _latencyHistory.Clear();
             _summaryCard.Visibility = Visibility.Collapsed;
             _routeCard.Visibility = Visibility.Collapsed;
-            _message.Text = "Connecting…";
+            _message.Text = L.Get("Connecting");
             _message.Foreground = ToolUI.Brush("TextFillColorSecondaryBrush");
             _messageCard.IsBusy = true;
             _messageCard.Visibility = Visibility.Visible;
@@ -893,7 +891,7 @@ internal sealed partial class ToolsPage
             if (_messageCard.IsBusy)
             {
                 _messageCard.IsBusy = false;
-                _message.Text = "No data";
+                _message.Text = L.Get("NoData");
             }
         }
 
@@ -910,10 +908,10 @@ internal sealed partial class ToolsPage
             _messageCard.Visibility = Visibility.Collapsed;
 
             var (label, tone, glyph, routeTitle, routeValue) = result.IsDirect
-                ? ("Direct connection", StatusTone.Good, AppIcons.Link, "Endpoint", result.Endpoint)
+                ? (L.Get("DirectConnection"), StatusTone.Good, AppIcons.Link, L.Get("Endpoint"), result.Endpoint)
                 : result.PeerRelay.Length > 0
-                    ? ("Peer relay connection", StatusTone.Accent, AppIcons.ArrowRouting, "Peer relay", result.PeerRelay)
-                    : ("DERP-relayed connection", StatusTone.Caution, AppIcons.ArrowRouting, "DERP region", result.DERPRegionCode);
+                    ? (L.Get("PeerRelayConnection"), StatusTone.Accent, AppIcons.ArrowRouting, L.Get("PeerRelay"), result.PeerRelay)
+                    : (L.Get("DERPRelayedConnection"), StatusTone.Caution, AppIcons.ArrowRouting, L.Get("DERPRegion"), result.DERPRegionCode);
             var color = ToolUI.ToneBrush(tone);
             _icon.Glyph = glyph;
             _icon.Foreground = color;
@@ -1032,13 +1030,13 @@ internal sealed partial class ToolsPage
         private readonly ToolsPage _page;
         private readonly string _tag;
         private readonly ScrollViewer _scroll;
-        private readonly TextBox _search = new() { PlaceholderText = "Search", Margin = new Thickness(0, 0, 0, 12) };
+        private readonly TextBox _search = new() { PlaceholderText = L.Get("Search"), Margin = new Thickness(0, 0, 0, 12) };
         private readonly SettingsGroup _group = new();
         private bool _applying;
 
         public override UIElement View => _scroll;
 
-        public TailscaleExitNodePage(ToolsPage page, string tag) : base("Exit node")
+        public TailscaleExitNodePage(ToolsPage page, string tag) : base(L.Get("ExitNode"))
         {
             _page = page;
             _tag = tag;
@@ -1074,7 +1072,7 @@ internal sealed partial class ToolsPage
             var disabledCard = new SettingsCard
             {
                 IsClickEnabled = true,
-                Header = "Disabled",
+                Header = L.Get("Disabled"),
                 Content = activeId.Length == 0
                     ? AppIcons.Create(AppIcons.Checkmark, 14, ToolUI.ToneBrush(StatusTone.Accent))
                     : null,

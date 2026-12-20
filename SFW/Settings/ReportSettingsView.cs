@@ -29,31 +29,31 @@ internal sealed partial class ReportSettingsView : UserControl
     {
         _runtime = runtime;
         _memory = kind == Libbox.ReportOOM;
-        _enabled = CreateToggle(_memory ? "Enable memory limit" : "Enable power report");
-        _close = CreateToggle("Kill connections");
-        AutomationProperties.SetName(_limit, "Memory limit");
+        _enabled = CreateToggle(_memory ? L.Get("EnableMemoryLimit") : L.Get("EnablePowerReport"));
+        _close = CreateToggle(L.Get("KillConnections"));
+        AutomationProperties.SetName(_limit, L.Get("MemoryLimit"));
         PopulateLimits(_limits);
 
         var group = new SettingsGroup();
         group.Items.Add(new SettingsCard
         {
-            Header = _memory ? "Enable memory limit" : "Enable power report",
+            Header = _memory ? L.Get("EnableMemoryLimit") : L.Get("EnablePowerReport"),
             Description = _memory
-                ? "Provide a soft memory limit for the service. The service will try to stay within this memory limit."
-                : "A report is saved for each service run.",
+                ? L.Get("MemoryLimitDescription")
+                : L.Get("PowerReportDescription"),
             Content = _enabled,
         });
 
         _limitCard = new SettingsCard
         {
-            Header = "Memory limit",
+            Header = L.Get("MemoryLimit"),
             Content = _limit,
             Visibility = Visibility.Collapsed,
         };
         _closeCard = new SettingsCard
         {
-            Header = "Kill connections",
-            Description = "Kill all connections to free memory when the service memory exceeds the limit.",
+            Header = L.Get("KillConnections"),
+            Description = L.Get("KillConnectionsDescription"),
             Content = _close,
             Visibility = Visibility.Collapsed,
         };
@@ -108,7 +108,7 @@ internal sealed partial class ReportSettingsView : UserControl
             ShowSettings();
             IsEnabled = true;
         }
-        catch (Exception error) { await ErrorDialog.ShowAsync(XamlRoot, "Error", error); }
+        catch (Exception error) { await ErrorDialog.ShowAsync(XamlRoot, L.Get("Error"), error); }
     }
 
     private void ShowSettings()
@@ -152,7 +152,7 @@ internal sealed partial class ReportSettingsView : UserControl
             });
             _settings = settings;
         }
-        catch (Exception error) { await ErrorDialog.ShowAsync(XamlRoot, "Error", error); }
+        catch (Exception error) { await ErrorDialog.ShowAsync(XamlRoot, L.Get("Error"), error); }
         finally
         {
             Saving.Release();

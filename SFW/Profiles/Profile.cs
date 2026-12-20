@@ -12,37 +12,37 @@ public sealed record Profile(
 
     internal static int UpdateInterval(int minutes) => minutes > 0 ? Math.Max(15, minutes) : 60;
 
-    public string TypeLabel => IsRemote ? "Remote" : "Local";
+    public string TypeLabel => IsRemote ? L.Get("Remote") : L.Get("Local");
     public string LastUpdatedText => LastUpdated is { } updated ? FormatRelativeTime(updated) : "";
     public string Glyph => IsRemote ? AppIcons.Globe : AppIcons.Document;
-    public string ContentAction => IsRemote ? "View content" : "Edit content";
+    public string ContentAction => IsRemote ? L.Get("ViewContent") : L.Get("EditContent");
 
     public static string FormatRelativeTime(long unixMilliseconds)
     {
         var elapsed = DateTimeOffset.UtcNow - DateTimeOffset.FromUnixTimeMilliseconds(unixMilliseconds);
-        if (elapsed.TotalSeconds < 60) return "just now";
+        if (elapsed.TotalSeconds < 60) return L.Get("JustNow");
         if (elapsed.TotalMinutes < 60)
         {
             var minutes = (int)elapsed.TotalMinutes;
-            return minutes == 1 ? "1 minute ago" : $"{minutes} minutes ago";
+            return minutes == 1 ? L.Get("MinuteAgo") : L.Format("MinutesAgo", minutes);
         }
         if (elapsed.TotalHours < 24)
         {
             var hours = (int)elapsed.TotalHours;
-            return hours == 1 ? "1 hour ago" : $"{hours} hours ago";
+            return hours == 1 ? L.Get("HourAgo") : L.Format("HoursAgo", hours);
         }
         if (elapsed.TotalDays < 30)
         {
             var days = (int)elapsed.TotalDays;
-            return days == 1 ? "1 day ago" : $"{days} days ago";
+            return days == 1 ? L.Get("DayAgo") : L.Format("DaysAgo", days);
         }
         if (elapsed.TotalDays < 365)
         {
             var months = Math.Max(1, (int)(elapsed.TotalDays / 30));
-            return months == 1 ? "1 month ago" : $"{months} months ago";
+            return months == 1 ? L.Get("MonthAgo") : L.Format("MonthsAgo", months);
         }
         var years = Math.Max(1, (int)(elapsed.TotalDays / 365));
-        return years == 1 ? "1 year ago" : $"{years} years ago";
+        return years == 1 ? L.Get("YearAgo") : L.Format("YearsAgo", years);
     }
 
     internal static (Profile, string) Decode(byte[] bytes, string fileName)

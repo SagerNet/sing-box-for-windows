@@ -12,95 +12,41 @@ internal static class Installer
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
     private const string LocalDumpsKey = @"SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\SFW.exe";
 
-    private static string StagingDirectory(Guid id) => $"{WindowsService.InstallDirectory}.{id:B}";
-
-    internal static void Stage(Guid id)
+    internal static void Install(string[] startup)
     {
-        var staging = StagingDirectory(id);
-        Directory.CreateDirectory(staging);
+        RegisterCrashDumps();
+        var oldImage = WindowsService.RegisteredImagePath;
+        var wasRunning = oldImage != null && Stop();
         try
         {
-            foreach (var file in ServiceLibraries.Files.Prepend(WindowsService.Executable))
-            {
-                File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(staging, file));
-            }
+            Configure(oldImage == null, WindowsService.ImagePath);
+            RunSc("failure", WindowsService.Name, "reset=", "86400", "actions=", "restart/5000/restart/5000/restart/5000");
+            RunSc("description", WindowsService.Name, "Privileged service for sing-box");
+            Start(startup);
         }
         catch
         {
-            Directory.Delete(staging, recursive: true);
+            if (WindowsService.RegisteredImagePath != null)
+            {
+                Stop();
+                if (oldImage == null) RunSc("delete", WindowsService.Name);
+                else Configure(false, oldImage);
+            }
+            if (wasRunning) Start([]);
             throw;
         }
-    }
-
-    internal static void Install(string[] startup, Guid? prepared)
-    {
-        var id = prepared ?? Guid.NewGuid();
-        RegisterCrashDumps();
-        if (!prepared.HasValue) Stage(id);
-        var target = WindowsService.InstallDirectory;
-        var staging = StagingDirectory(id);
-        var previous = staging + ".old";
-        try
+        var legacyDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "SFW.Service");
+        var legacyImage = $"\"{Path.Combine(legacyDirectory, WindowsService.Executable)}\" run";
+        if (string.Equals(oldImage, legacyImage, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(WindowsService.ImagePath, legacyImage, StringComparison.OrdinalIgnoreCase))
         {
-            var oldImage = WindowsService.RegisteredImagePath;
-            var image = WindowsService.ImagePath;
-            var configure = !prepared.HasValue || !string.Equals(oldImage, image, StringComparison.OrdinalIgnoreCase);
-            var wasRunning = oldImage != null && Stop();
-            var switched = false;
             try
             {
-                if (Directory.Exists(target))
-                {
-                    Directory.Move(target, previous);
-                }
-                Directory.Move(staging, target);
-                switched = true;
-                if (configure)
-                {
-                    Configure(oldImage == null, image);
-                    RunSc("failure", WindowsService.Name, "reset=", "86400", "actions=", "restart/5000/restart/5000/restart/5000");
-                }
-                RunSc("description", WindowsService.Name, "Privileged service for sing-box");
-                Start(startup);
+                Directory.Delete(legacyDirectory, recursive: true);
             }
-            catch
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                if (switched)
-                {
-                    if (WindowsService.RegisteredImagePath != null)
-                    {
-                        Stop();
-                        if (oldImage == null)
-                        {
-                            RunSc("delete", WindowsService.Name);
-                        }
-                        else if (configure)
-                        {
-                            Configure(false, oldImage);
-                        }
-                    }
-                    Directory.Move(target, staging);
-                }
-                if (Directory.Exists(previous))
-                {
-                    Directory.Move(previous, target);
-                }
-                if (wasRunning)
-                {
-                    Start([]);
-                }
-                throw;
-            }
-            if (Directory.Exists(previous))
-            {
-                Directory.Delete(previous, recursive: true);
-            }
-        }
-        finally
-        {
-            if (Directory.Exists(staging))
-            {
-                Directory.Delete(staging, recursive: true);
+                Console.Error.WriteLine(error.Message);
             }
         }
     }
@@ -111,10 +57,6 @@ internal static class Installer
         {
             Stop();
             RunSc("delete", WindowsService.Name);
-        }
-        if (Directory.Exists(WindowsService.InstallDirectory))
-        {
-            Directory.Delete(WindowsService.InstallDirectory, recursive: true);
         }
         Registry.LocalMachine.DeleteSubKeyTree(LocalDumpsKey, throwOnMissingSubKey: false);
         Registry.LocalMachine.DeleteSubKeyTree(CrashReport.LocalDumpsKey, throwOnMissingSubKey: false);
@@ -158,7 +100,8 @@ internal static class Installer
     internal static void Start(string[] startup)
     {
         using var service = new ServiceController(WindowsService.Name);
-        service.Start(startup);
+        if (service.Status == ServiceControllerStatus.Running) return;
+        if (service.Status != ServiceControllerStatus.StartPending) service.Start(startup);
         var elapsed = Stopwatch.StartNew();
         while (true)
         {
@@ -185,7 +128,7 @@ internal static class Installer
     [DllImport("advapi32.dll", ExactSpelling = true)]
     private static extern int QueryServiceStatus(SafeHandle service, out ServiceStatus status);
 
-    private static bool Stop()
+    internal static bool Stop()
     {
         using var service = new ServiceController(WindowsService.Name);
         if (service.Status == ServiceControllerStatus.Stopped)

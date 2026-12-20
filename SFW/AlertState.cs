@@ -21,7 +21,7 @@ public sealed record AlertState(
     List<AlertAction>? Actions = null)
 {
     public List<AlertAction> ResolvedActions =>
-        Actions ?? [new AlertAction("OK", AlertRole.Cancel, IsDefault: true)];
+        Actions ?? [new AlertAction(L.Get("OK"), AlertRole.Cancel, IsDefault: true)];
 
     public static AlertState Failure(string failure, Exception? error) =>
         Failure(failure, error?.Message ?? "");
@@ -35,14 +35,14 @@ public sealed record AlertState(
         var message = errorMessage.Trim();
         var actions = new List<AlertAction>
         {
-            new(closeLabel ?? "OK", AlertRole.Cancel, IsDefault: true, Perform: onClose),
+            new(closeLabel ?? L.Get("OK"), AlertRole.Cancel, IsDefault: true, Perform: onClose),
         };
         if (!string.IsNullOrEmpty(message))
         {
-            var copiedText = string.Equals(failure, "Error", StringComparison.Ordinal)
+            var copiedText = string.Equals(failure, L.Get("Error"), StringComparison.Ordinal)
                 ? message
                 : $"{failure}\n{message}";
-            actions.Insert(0, new AlertAction("Copy", Perform: () =>
+            actions.Insert(0, new AlertAction(L.Get("Copy"), Perform: () =>
             {
                 CopyToClipboard(copiedText);
                 onClose?.Invoke();

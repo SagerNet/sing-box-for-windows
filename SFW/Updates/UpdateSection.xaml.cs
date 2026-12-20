@@ -78,11 +78,11 @@ public sealed partial class UpdateSection : UserControl, IDisposable
         {
             var enable = false;
             await DialogQueue.ShowAlertAsync(new AlertState(
-                Title: "Check for updates automatically?",
+                Title: L.Get("AutomaticUpdateCheckPrompt"),
                 Actions:
                 [
-                    new AlertAction("Don’t check", AlertRole.Cancel),
-                    new AlertAction("Check automatically", IsDefault: true, Perform: () => enable = true),
+                    new AlertAction(L.Get("DontCheck"), AlertRole.Cancel),
+                    new AlertAction(L.Get("CheckAutomatically"), IsDefault: true, Perform: () => enable = true),
                 ]), _root.XamlRoot);
             if (_closing.IsCancellationRequested) return;
             if (Automatic.IsOn == enable) _preferences.Write("update_check_prompted", true);
@@ -90,7 +90,7 @@ public sealed partial class UpdateSection : UserControl, IDisposable
         }
         catch (Exception error)
         {
-            if (!_closing.IsCancellationRequested) await ErrorDialog.ShowAsync(_root.XamlRoot, "Couldn’t check for updates", error);
+            if (!_closing.IsCancellationRequested) await ErrorDialog.ShowAsync(_root.XamlRoot, L.Get("CouldntCheckForUpdates"), error);
             return;
         }
         await CheckAutomaticallyAsync();
@@ -107,21 +107,21 @@ public sealed partial class UpdateSection : UserControl, IDisposable
         }
         catch (Exception error)
         {
-            if (!_closing.IsCancellationRequested) await ErrorDialog.ShowAsync(_root.XamlRoot, "Couldn’t check for updates", error);
+            if (!_closing.IsCancellationRequested) await ErrorDialog.ShowAsync(_root.XamlRoot, L.Get("CouldntCheckForUpdates"), error);
         }
     }
 
     private async void EditTokenClick(object sender, RoutedEventArgs args)
     {
         if (_checking) return;
-        var input = new PasswordBox { Password = _token, PlaceholderText = "Get higher GitHub API rate limits" };
+        var input = new PasswordBox { Password = _token, PlaceholderText = L.Get("GitHubTokenPlaceholder") };
         var dialog = new ContentDialog
         {
             XamlRoot = _root.XamlRoot,
-            Title = "GitHub token",
+            Title = L.Get("GitHubToken"),
             Content = input,
-            PrimaryButtonText = "Save",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.Get("Save"),
+            CloseButtonText = L.Get("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
         if (await DialogQueue.ShowAsync(dialog) != ContentDialogResult.Primary || _closing.IsCancellationRequested) return;
@@ -138,7 +138,7 @@ public sealed partial class UpdateSection : UserControl, IDisposable
         if (_checking) return;
         _checking = true;
         CheckCard.IsBusy = true;
-        CheckCard.Header = "Checking…";
+        CheckCard.Header = L.Get("Checking");
         CheckCard.IsEnabled = ForceCheckItem.IsEnabled = Available.IsEnabled = TokenCard.IsEnabled = false;
         try
         {
@@ -150,7 +150,7 @@ public sealed partial class UpdateSection : UserControl, IDisposable
             {
                 if (!automatic)
                 {
-                    await DialogQueue.ShowAlertAsync(new AlertState("You’re up to date"), _root.XamlRoot);
+                    await DialogQueue.ShowAlertAsync(new AlertState(L.Get("UpToDate")), _root.XamlRoot);
                 }
                 return;
             }
@@ -160,13 +160,13 @@ public sealed partial class UpdateSection : UserControl, IDisposable
         catch (Exception error)
         {
             if (showErrors && !_closing.IsCancellationRequested)
-                await ErrorDialog.ShowAsync(_root.XamlRoot, "Couldn’t check for updates", error);
+                await ErrorDialog.ShowAsync(_root.XamlRoot, L.Get("CouldntCheckForUpdates"), error);
         }
         finally
         {
             _checking = false;
             CheckCard.IsBusy = false;
-            CheckCard.Header = "Check for updates";
+            CheckCard.Header = L.Get("CheckForUpdates");
             CheckCard.IsEnabled = ForceCheckItem.IsEnabled = Available.IsEnabled = TokenCard.IsEnabled = true;
         }
     }

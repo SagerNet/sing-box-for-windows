@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.ServiceProcess;
+using SagerNet;
+using SFW.Services;
 
 namespace SFW.Service;
 
@@ -9,48 +11,74 @@ internal static class Program
     {
         try
         {
+            if (args is ["service", .. var command]) args = command;
             switch (args)
             {
                 case ["run"]:
+                case ["run", "-D" or "--working-directory", _] when Environment.UserInteractive:
                     AppDomain.CurrentDomain.UnhandledException += (_, e) =>
                     {
                         if (e.ExceptionObject is Exception error) CrashReport.Record(error);
                     };
                     using (var service = new BoxService())
                     {
-                        ServiceBase.Run(service);
+                        if (Environment.UserInteractive) service.RunConsole(args.Length == 3 ? [args[2]] : []);
+                        else ServiceBase.Run(service);
                     }
-                    break;
-                case ["stage", var token] when Guid.TryParse(token, out var stageId):
-                    Installer.Stage(stageId);
                     break;
                 case ["install", .. var startup]:
-                    Guid? prepared = null;
-                    if (startup is ["--staged", var id, .. var options])
+                    if (startup is ["-D" or "--working-directory", var root])
                     {
-                        if (!Guid.TryParse(id, out var parsed)) return 87;
-                        prepared = parsed;
-                        startup = options;
+                        var directory = Path.GetFullPath(root);
+                        Installer.Install([directory]);
+                        ServiceData.InstalledRoot = directory;
                     }
-                    if (startup is not ([] or [_] or [_, "--migrate", _])) return 87;
-                    Installer.Install(startup, prepared);
+                    else
+                    {
+                        if (startup is not ([] or [_] or [_, "--migrate", _])) return 87;
+                        Installer.Install(startup);
+                    }
                     break;
                 case ["start"]:
                     Installer.Start([]);
                     break;
+                case ["stop"]:
+                    if (WindowsService.RegisteredImagePath != null) Installer.Stop();
+                    break;
+                case ["status"]:
+                    if (WindowsService.RegisteredImagePath == null)
+                    {
+                        Console.WriteLine("not installed");
+                        return 3;
+                    }
+                    using (var controller = new ServiceController(WindowsService.Name))
+                    {
+                        var running = controller.Status == ServiceControllerStatus.Running;
+                        Console.WriteLine(running ? "running" : "stopped");
+                        return running ? 0 : 2;
+                    }
                 case ["uninstall"]:
                     Installer.Uninstall();
                     break;
                 case ["enable-insecure-mode"]:
-                    ServiceData.EnableInsecureMode();
+                    ServiceData.SetInsecureMode(true);
+                    break;
+                case ["set-insecure-mode", var value] when bool.TryParse(value, out var enabled):
+                    ServiceData.SetInsecureMode(enabled);
+                    break;
+                case ["version"] or ["--version"]:
+                    Console.WriteLine($"SFW.Service version {BuildInfo.Version}");
+                    Console.WriteLine($"sing-box version {Libbox.Version()}");
                     break;
                 default:
+                    Console.Error.WriteLine("Usage: SFW.Service [run | install | uninstall | start | stop | status | set-insecure-mode <true|false> | version]");
                     return 87;
             }
             return 0;
         }
         catch (Exception error)
         {
+            Console.Error.WriteLine(error.Message);
             return ExitCode(error);
         }
     }

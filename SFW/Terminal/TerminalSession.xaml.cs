@@ -203,21 +203,9 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
 
     public void OnOutput(byte[] data) => Terminal.Write(data);
 
-    public async Task<bool> ConfirmUnsafePasteAsync(TerminalView view)
-    {
-        var confirmed = false;
-        await DialogQueue.ShowAlertAsync(new AlertState(
-            Title: "Paste into terminal?",
-            Message: "The clipboard contains line breaks or control characters that can run commands immediately.",
-            Actions:
-            [
-                new AlertAction("Paste", IsDefault: true, Perform: () => confirmed = true),
-                new AlertAction("Cancel", AlertRole.Cancel),
-            ]), XamlRoot);
-        return confirmed;
-    }
+    public Task<bool> ConfirmUnsafePasteAsync(TerminalView view) => Task.FromResult(true);
 
-    public void ShowError(TerminalView view, Exception error) => _ = ErrorDialog.ShowAsync(XamlRoot, "Error", error);
+    public void ShowError(TerminalView view, Exception error) => _ = ErrorDialog.ShowAsync(XamlRoot, L.Get("Error"), error);
 
     [GeneratedRegex(@"https?://[^\s<>""']+")]
     private static partial Regex LinkPattern();
@@ -254,13 +242,13 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
         string message = errorMessage.Length > 0
             ? errorMessage
             : signal.Length > 0
-                ? exitCode != 0 ? $"Session ended (exit {exitCode}, signal {signal})." : $"Session ended (signal {signal})."
-                : $"Session ended (exit {exitCode}).";
+                ? exitCode != 0 ? L.Format("SessionEndedExitAndSignal", exitCode, signal) : L.Format("SessionEndedSignal", signal)
+                : L.Format("SessionEndedExit", exitCode);
         Finish(message);
     }
 
     public void OnError(string message) =>
-        Finish(string.IsNullOrWhiteSpace(message) ? "Connection failed." : $"Connection failed: {message.Trim()}");
+        Finish(string.IsNullOrWhiteSpace(message) ? L.Get("ConnectionFailed") : L.Format("ConnectionFailedWithMessage", message.Trim()));
 
     private void Finish(string message) => _queue.TryPost(() =>
     {

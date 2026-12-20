@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
@@ -13,13 +14,13 @@ namespace SFW;
 public partial class App : Application
 {
     internal static string UserAgent => $"SFW (sing-box {BuildInfo.Version}; language {CultureInfo.CurrentUICulture.Name.Replace('-', '_')})";
+    private const string TaildropSend = "--taildrop-send=";
     private static MainWindow? _window;
     private static readonly Queue<LaunchRequest> Activations = new();
 
     public App()
     {
         UnhandledException += (_, args) => HandleFatal(args.Exception, args.Message);
-        InitializeComponent();
     }
 
     internal static void HandleFatal(Exception error, string? message = null)
@@ -29,7 +30,7 @@ public partial class App : Application
     }
 
     [STAThread]
-    public static void Main()
+    public static void Main(string[] commandLine)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             HandleFatal((Exception)args.ExceptionObject);
@@ -40,6 +41,17 @@ public partial class App : Application
         if (!instance.IsCurrent)
         {
             AllowSetForegroundWindow(instance.ProcessId);
+            // AppInstance forwards the original command line without the caller's working directory.
+            if (commandLine.Any(arg => arg.StartsWith(TaildropSend, StringComparison.OrdinalIgnoreCase)
+                && arg.Length > TaildropSend.Length && !Path.IsPathFullyQualified(arg[TaildropSend.Length..])))
+            {
+                var start = new ProcessStartInfo(Environment.ProcessPath!);
+                foreach (var arg in commandLine)
+                    start.ArgumentList.Add(arg.StartsWith(TaildropSend, StringComparison.OrdinalIgnoreCase) && arg.Length > TaildropSend.Length
+                        ? TaildropSend + Path.GetFullPath(arg[TaildropSend.Length..]) : arg);
+                Process.Start(start)?.Dispose();
+                return;
+            }
             using var completed = new ManualResetEvent(false);
             _ = Task.Run(async () =>
             {
@@ -89,7 +101,10 @@ public partial class App : Application
                 OomMemoryLimit: 0,
                 PowerReportEnabled: false,
                 PlatformMetadata: ""));
-            var window = new MainWindow();
+            var preferences = new Preferences();
+            L.Initialize(preferences.Read("language", "auto"));
+            InitializeComponent();
+            var window = new MainWindow(preferences);
             lock (Activations)
             {
                 _window = window;
@@ -99,7 +114,7 @@ public partial class App : Application
         catch (Exception error)
         {
             ApplicationReports.RecordCrash(error);
-            ErrorDialog.ShowNative(0, "Startup failed", error.Message, "Exit");
+            ErrorDialog.ShowNative(0, L.Get("StartupFailed"), error.Message, L.Get("Exit"));
             Exit();
         }
     }
@@ -113,14 +128,16 @@ public partial class App : Application
         if (argv == null) return new();
         try
         {
-            const string send = "--taildrop-send=";
             var files = new List<string>();
             string? profile = null;
             var login = false;
             for (var i = 0; i < count; i++)
             {
                 var value = new string(argv[i]);
-                if (value.StartsWith(send, StringComparison.OrdinalIgnoreCase)) files.Add(value[send.Length..]);
+                if (value.StartsWith(TaildropSend, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (value.Length > TaildropSend.Length) files.Add(Path.GetFullPath(value[TaildropSend.Length..]));
+                }
                 else if (value == "--start-at-login") login = true;
                 else if (value.StartsWith("sing-box://", StringComparison.OrdinalIgnoreCase) ||
                          value.EndsWith(".bpf", StringComparison.OrdinalIgnoreCase) ||

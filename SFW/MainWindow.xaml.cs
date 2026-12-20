@@ -38,7 +38,7 @@ public sealed record PageBreadcrumb(string Title, string StatusText = "", Brush?
 
 public sealed partial class MainWindow : Window
 {
-    private readonly Preferences _preferences = new();
+    private readonly Preferences _preferences;
     private readonly ProfileStore _profiles;
     private readonly RuntimeController _runtime;
     private readonly DashboardPage _dashboard;
@@ -60,9 +60,11 @@ public sealed partial class MainWindow : Window
     private int _deprecationGeneration;
     private bool KeepInBackground => _tray.IsVisible && _preferences.Read("tray_in_background", "true") == "true";
 
-    public MainWindow()
+    internal MainWindow(Preferences preferences)
     {
+        _preferences = preferences;
         InitializeComponent();
+        Root.FlowDirection = L.Direction;
         Title = "sing-box";
         AppTheme.SetTitleBar(this, AppTitle);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"));
@@ -225,7 +227,8 @@ public sealed partial class MainWindow : Window
                 catch (Exception error) { ShowError(error.Message); }
                 return;
             }
-            if (uri.Scheme == "sing-box" && uri.Host == "taildrop" && uri.Query.Length > 1)
+            if (uri.Scheme == "sing-box" && uri.Query.Length > 1 &&
+                (uri.Host == "taildrop" || uri is { Host: "", AbsolutePath: "taildrop" }))
             {
                 var endpoint = new Windows.Foundation.WwwFormUrlDecoder(uri.Query[1..]).FirstOrDefault(p => p.Name == "endpoint")?.Value;
                 if (!string.IsNullOrEmpty(endpoint))
@@ -306,20 +309,20 @@ public sealed partial class MainWindow : Window
             List<AlertAction> actions = [];
             if (Uri.TryCreate(note.MigrationLink, UriKind.Absolute, out var link) && link.Scheme is "http" or "https")
             {
-                actions.Add(new AlertAction("Documentation", IsDefault: true, Perform: () => _ = Windows.System.Launcher.LaunchUriAsync(link)));
-                actions.Add(new AlertAction("OK", AlertRole.Cancel));
+                actions.Add(new AlertAction(L.Get("Documentation"), IsDefault: true, Perform: () => _ = Windows.System.Launcher.LaunchUriAsync(link)));
+                actions.Add(new AlertAction(L.Get("OK"), AlertRole.Cancel));
             }
             else
             {
-                actions.Add(new AlertAction("OK", AlertRole.Cancel, IsDefault: true));
+                actions.Add(new AlertAction(L.Get("OK"), AlertRole.Cancel, IsDefault: true));
             }
-            await DialogQueue.ShowAlertAsync(new AlertState("Deprecated warning", note.Message, actions), Root.XamlRoot);
+            await DialogQueue.ShowAlertAsync(new AlertState(L.Get("DeprecatedWarning"), note.Message, actions), Root.XamlRoot);
         }
     }
 
     private void ShowError(string error)
     {
-        RunWhenLoaded(() => _ = ErrorDialog.ShowAsync(Root.XamlRoot, "Error", error));
+        RunWhenLoaded(() => _ = ErrorDialog.ShowAsync(Root.XamlRoot, L.Get("Error"), error));
     }
 
     private void ShowTrayError(string error)
@@ -440,7 +443,6 @@ public sealed partial class MainWindow : Window
         Groups.Visibility = _runtime.Running && _runtime.Groups.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Connections.Visibility = _runtime.Running ? Visibility.Visible : Visibility.Collapsed;
         if (Navigation.SelectedItem is NavigationViewItem { Visibility: Visibility.Collapsed }) Navigation.SelectedItem = Home;
-        ServerPicker.IsEnabled = !_runtime.Busy || _runtime.Remote != null;
         UpdateServiceAction();
     }
 
@@ -454,7 +456,7 @@ public sealed partial class MainWindow : Window
     {
         var remote = _runtime.Remote != null;
         var busy = !remote && _runtime.Busy;
-        var action = remote ? "Disconnect" : _runtime.Running ? "Stop" : "Start";
+        var action = remote ? L.Get("Disconnect") : _runtime.Running ? L.Get("Stop") : L.Get("Start");
         ServiceAction.Visibility = _runtime.NeedsServiceSetup ? Visibility.Collapsed : Visibility.Visible;
         ServiceAction.IsEnabled = remote || (!busy && (_runtime.Running || _profiles.Selected != null));
         ServiceSpinner.IsActive = busy;
@@ -487,19 +489,19 @@ public sealed partial class MainWindow : Window
 
     private void UpdateServers()
     {
-        ServerLabel.Text = _runtime.Remote?.DisplayName ?? "This PC";
+        ServerLabel.Text = _runtime.Remote?.DisplayName ?? L.Get("ThisPC");
         ToolTipService.SetToolTip(ServerPicker, ServerLabel.Text);
         var menu = new MenuFlyout();
         void Add(RemoteServer? server)
         {
-            var item = new RadioMenuFlyoutItem { Text = server?.DisplayName ?? "This PC", IsChecked = _runtime.Remote?.Id == server?.Id };
+            var item = new RadioMenuFlyoutItem { Text = server?.DisplayName ?? L.Get("ThisPC"), IsChecked = _runtime.Remote?.Id == server?.Id };
             item.Click += (_, _) => SelectServer(server);
             menu.Items.Add(item);
         }
         Add(null);
         foreach (var server in _preferences.Servers) Add(server);
         menu.Items.Add(new MenuFlyoutSeparator());
-        var manage = new MenuFlyoutItem { Text = "Manage servers" };
+        var manage = new MenuFlyoutItem { Text = L.Get("ManageServers") };
         manage.Click += (_, _) =>
         {
             Navigation.SelectedItem = SettingsItem;
@@ -512,7 +514,7 @@ public sealed partial class MainWindow : Window
 
     private async void ToggleLocal(Action<string>? onError = null)
     {
-        if (_quitting || _runtime.Remote != null) return;
+        if (_quitting) return;
         var local = _runtime.Local;
         if (!local.Running && _profiles.Selected == null) return;
         await local.ApplyAsync(!local.Running, onError);

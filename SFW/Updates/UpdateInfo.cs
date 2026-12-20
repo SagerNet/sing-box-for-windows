@@ -110,7 +110,7 @@ internal sealed record UpdateInfo(string VersionName, string ReleaseURL, string 
                 file.Position = 0;
                 if (FileSize > 0 && file.Length != FileSize || Digest != null &&
                     !Digest.Equals("sha256:" + Convert.ToHexString(await SHA256.HashDataAsync(file, cancellation)), StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("The downloaded installer failed verification.");
+                    throw new InvalidDataException(L.Get("InstallerVerificationFailed"));
             }
             File.Move(temporary, path, true);
             return File.OpenRead(path);

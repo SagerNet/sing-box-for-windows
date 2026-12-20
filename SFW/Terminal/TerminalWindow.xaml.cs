@@ -38,6 +38,7 @@ public sealed partial class TerminalWindow : Window
         _quickTargets = quickTargets;
         _open = open;
         InitializeComponent();
+        Root.FlowDirection = L.Direction;
 
         AppTheme.SetTitleBar(this, WindowTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -167,7 +168,7 @@ public sealed partial class TerminalWindow : Window
         NewTabMenu.Items.Add(new MenuFlyoutSeparator());
         var window = new MenuFlyoutItem
         {
-            Text = "New window",
+            Text = L.Get("NewWindow"),
             Icon = AppIcons.Create(AppIcons.Open),
             KeyboardAcceleratorTextOverride = "Ctrl+Shift+N",
         };

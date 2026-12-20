@@ -25,32 +25,32 @@
                 <Thickness x:Key="NavigationViewItemContentPresenterMargin">0,0,8,0</Thickness>
             </NavigationView.Resources>
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="Home" Content="Dashboard">
+                <NavigationViewItem x:Name="Home" x:Uid="DashboardNavigationViewItem">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="20" Glyph="{x:Bind ui:AppIcons.Board}"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Groups" Content="Groups" Visibility="Collapsed">
+                <NavigationViewItem x:Name="Groups" x:Uid="GroupsNavigationViewItem" Visibility="Collapsed">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="20" Glyph="{x:Bind ui:AppIcons.Layer}"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Connections" Content="Connections" Visibility="Collapsed">
+                <NavigationViewItem x:Name="Connections" x:Uid="ConnectionsNavigationViewItem" Visibility="Collapsed">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="20" Glyph="{x:Bind ui:AppIcons.ArrowSort}"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Logs" Content="Logs">
+                <NavigationViewItem x:Name="Logs" x:Uid="LogsNavigationViewItem">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="20" Glyph="{x:Bind ui:AppIcons.TextBulletListSquare}"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="ToolsItem" Content="Tools">
+                <NavigationViewItem x:Name="ToolsItem" x:Uid="ToolsNavigationViewItem">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="20" Glyph="{x:Bind ui:AppIcons.WindowConsole}"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="SettingsItem" Content="Settings">
+                <NavigationViewItem x:Name="SettingsItem" x:Uid="SettingsNavigationViewItem">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="20" Glyph="{x:Bind ui:AppIcons.Settings}"/>
                     </NavigationViewItem.Icon>

@@ -41,15 +41,15 @@ public sealed partial class SettingsPage : UserControl
 
     internal string[] Breadcrumbs => _current switch
     {
-        Subpage.App => ["App"],
-        Subpage.GhosttyConfig => ["App", "Ghostty configuration"],
-        Subpage.GhosttyLightTheme => ["App", "Ghostty configuration", "Light theme"],
-        Subpage.GhosttyDarkTheme => ["App", "Ghostty configuration", "Dark theme"],
-        Subpage.GhosttyLightCustom => ["App", "Ghostty configuration", "Light custom configuration"],
-        Subpage.GhosttyDarkCustom => ["App", "Ghostty configuration", "Dark custom configuration"],
-        Subpage.GhosttyFont => ["App", "Ghostty configuration", "Font"],
-        Subpage.Core => ["Core"],
-        Subpage.RemoteControl => ["Remote control"],
+        Subpage.App => [L.Get("App")],
+        Subpage.GhosttyConfig => [L.Get("App"), L.Get("GhosttyConfiguration")],
+        Subpage.GhosttyLightTheme => [L.Get("App"), L.Get("GhosttyConfiguration"), L.Get("LightTheme")],
+        Subpage.GhosttyDarkTheme => [L.Get("App"), L.Get("GhosttyConfiguration"), L.Get("DarkTheme")],
+        Subpage.GhosttyLightCustom => [L.Get("App"), L.Get("GhosttyConfiguration"), L.Get("LightCustomConfiguration")],
+        Subpage.GhosttyDarkCustom => [L.Get("App"), L.Get("GhosttyConfiguration"), L.Get("DarkCustomConfiguration")],
+        Subpage.GhosttyFont => [L.Get("App"), L.Get("GhosttyConfiguration"), L.Get("Font")],
+        Subpage.Core => [L.Get("Core")],
+        Subpage.RemoteControl => [L.Get("RemoteControl")],
         _ => [],
     };
 
@@ -69,6 +69,15 @@ public sealed partial class SettingsPage : UserControl
         InitializeTerminalSettings();
         CoreVersion.Text = Libbox.Version();
         WarningOptions.Visibility = CoreVersion.Text.Contains('-') ? Visibility.Visible : Visibility.Collapsed;
+
+        AppLanguage.SelectedIndex = Array.IndexOf(L.Languages, L.Preference);
+        AppLanguage.SelectionChanged += (_, _) =>
+        {
+            if (AppLanguage.SelectedIndex < 0) return;
+            var language = L.Languages[AppLanguage.SelectedIndex];
+            preferences.Write("language", language == "auto" ? null : language);
+            LanguageCard.Description = language == L.Preference ? null : L.Get("LanguageChangeNotice");
+        };
 
         Theme.SelectedIndex = Math.Max(0, Array.IndexOf(Themes, preferences.Read("theme")));
         Theme.SelectionChanged += (_, _) =>
@@ -219,9 +228,9 @@ public sealed partial class SettingsPage : UserControl
 
     private void CopyCoreVersion(object sender, RoutedEventArgs e) => AlertState.CopyToClipboard(CoreVersion.Text);
 
-    private void OpenDocumentation(object sender, RoutedEventArgs e) => OpenUri("https://sing-box.sagernet.org/en/docs/");
-    private void OpenChangelog(object sender, RoutedEventArgs e) => OpenUri("https://sing-box.sagernet.org/en/docs/changelog/");
-    private void OpenConfiguration(object sender, RoutedEventArgs e) => OpenUri("https://sing-box.sagernet.org/en/docs/configuration/");
+    private void OpenDocumentation(object sender, RoutedEventArgs e) => OpenUri($"https://sing-box.sagernet.org/{L.Language}/docs/");
+    private void OpenChangelog(object sender, RoutedEventArgs e) => OpenUri($"https://sing-box.sagernet.org/{L.Language}/docs/changelog/");
+    private void OpenConfiguration(object sender, RoutedEventArgs e) => OpenUri($"https://sing-box.sagernet.org/{L.Language}/docs/configuration/");
     private void OpenSourceCode(object sender, RoutedEventArgs e) => OpenUri("https://github.com/SagerNet/sing-box");
     private void OpenReleases(object sender, RoutedEventArgs e) => OpenUri("https://github.com/SagerNet/sing-box/releases");
 
@@ -239,7 +248,7 @@ public sealed partial class SettingsPage : UserControl
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Content = new TextBlock
                 {
-                    Text = "No servers",
+                    Text = L.Get("NoServers"),
                     Style = AppTheme.Style("SettingsValueTextStyle"),
                 },
             });

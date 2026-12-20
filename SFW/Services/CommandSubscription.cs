@@ -10,14 +10,29 @@ internal sealed class CommandSubscription(RuntimeController runtime, int command
 
     public event Action<ConnectionEvents>? ConnectionEvents;
     public event Action<OutboundGroupItem[]>? Outbounds;
+    public event Action<string>? Error;
 
-    public void Restart()
+    public async void Restart()
     {
         Dispose();
         if (runtime.Client == null) return;
         var handler = new Handler(this);
         _handler = handler;
-        handler.Open(runtime.NewCommandClient(handler, [command]));
+        try
+        {
+            await handler.OpenAsync(runtime.NewCommandClient(handler, [command]));
+        }
+        catch (Exception error)
+        {
+            Failed(handler, error.Message);
+        }
+    }
+
+    private void Failed(Handler handler, string message)
+    {
+        if (_handler != handler) return;
+        Dispose();
+        Error?.Invoke(message);
     }
 
     public void Dispose()
@@ -30,16 +45,10 @@ internal sealed class CommandSubscription(RuntimeController runtime, int command
     {
         private CommandClient? _client;
 
-        public async void Open(CommandClient client)
+        public Task OpenAsync(CommandClient client)
         {
             _client = client;
-            try
-            {
-                await Task.Run(client.Connect);
-            }
-            catch
-            {
-            }
+            return Task.Run(client.Connect);
         }
 
         public void Close()
@@ -67,7 +76,7 @@ internal sealed class CommandSubscription(RuntimeController runtime, int command
         });
 
         public void Connected() { }
-        public void Disconnected(string message) { }
+        public void Disconnected(string message) => owner._queue.TryPost(() => owner.Failed(this, message));
         public void SetDefaultLogLevel(int level) { }
         public void ClearLogs() { }
         public void WriteLogs(LogEntry[] messages) { }

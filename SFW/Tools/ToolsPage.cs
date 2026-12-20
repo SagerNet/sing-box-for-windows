@@ -74,30 +74,30 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         _taildrop = new TaildropPicker(this);
         _ = Task.Run(CleanDownloads);
 
-        _endpointsHeading = ToolUI.SectionHeading("Endpoints");
+        _endpointsHeading = ToolUI.SectionHeading(L.Get("Endpoints"));
         _endpointsSection = new StackPanel
         {
             Visibility = Visibility.Collapsed,
             Children = { _endpointsHeading, _endpointsGroup },
         };
 
-        _servicesHeading = ToolUI.SectionHeading("Services");
+        _servicesHeading = ToolUI.SectionHeading(L.Get("Services"));
         _servicesSection = new StackPanel
         {
             Visibility = Visibility.Collapsed,
             Children = { _servicesHeading, _servicesGroup },
         };
 
-        _networkHeading = ToolUI.SectionHeading("Network");
+        _networkHeading = ToolUI.SectionHeading(L.Get("Network"));
         var networkGroup = new SettingsGroup();
-        networkGroup.Items.Add(ToolUI.NavigationCard("Network quality", AppIcons.TopSpeed, onClick: () => Push(new NetworkQualityPage(this))));
-        networkGroup.Items.Add(ToolUI.NavigationCard("STUN test", AppIcons.Router, onClick: () => Push(new StunTestPage(this))));
+        networkGroup.Items.Add(ToolUI.NavigationCard(L.Get("NetworkQuality"), AppIcons.TopSpeed, onClick: () => Push(new NetworkQualityPage(this))));
+        networkGroup.Items.Add(ToolUI.NavigationCard(L.Get("STUNTest"), AppIcons.Router, onClick: () => Push(new StunTestPage(this))));
 
-        var reportsHeading = ToolUI.SectionHeading("Debug");
+        var reportsHeading = ToolUI.SectionHeading(L.Get("Debug"));
         var reportsGroup = new SettingsGroup();
-        reportsGroup.Items.Add(CreateReportNavRow(Libbox.ReportCrash, AppIcons.Bug, "Crash report"));
-        reportsGroup.Items.Add(CreateReportNavRow(Libbox.ReportOOM, AppIcons.Ram, "OOM report"));
-        reportsGroup.Items.Add(CreateReportNavRow(Libbox.ReportPower, AppIcons.BatteryCharge, "Power report"));
+        reportsGroup.Items.Add(CreateReportNavRow(Libbox.ReportCrash, AppIcons.Bug, L.Get("CrashReport")));
+        reportsGroup.Items.Add(CreateReportNavRow(Libbox.ReportOOM, AppIcons.Ram, L.Get("OOMReport")));
+        reportsGroup.Items.Add(CreateReportNavRow(Libbox.ReportPower, AppIcons.BatteryCharge, L.Get("PowerReport")));
         _reportsSection = new StackPanel
         {
             Visibility = Visibility.Visible,
@@ -300,18 +300,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         BadgeChanged?.Invoke(reports + _taildropUnread);
     }
 
-    private void ShowError(string message) => _ = ErrorDialog.ShowAsync(_window.Content.XamlRoot, "Error", message);
-
-    private async Task<bool> ConfirmDestructiveAsync(string title, string message, string action)
-    {
-        var confirmed = false;
-        await DialogQueue.ShowAlertAsync(new AlertState(title, message,
-        [
-            new AlertAction(action, AlertRole.Destructive, Perform: () => confirmed = true),
-            new AlertAction("Cancel", AlertRole.Cancel, IsDefault: true),
-        ]), XamlRoot ?? _window.Content?.XamlRoot);
-        return confirmed;
-    }
+    private void ShowError(string message) => _ = ErrorDialog.ShowAsync(_window.Content.XamlRoot, L.Get("Error"), message);
 
     private async Task<ContentDialogResult> ShowSessionDialogAsync(ContentDialog dialog)
     {
@@ -326,9 +315,8 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
 
     private static async Task OpenUrlAsync(string url)
     {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") ||
-            !await Launcher.LaunchUriAsync(uri))
-            throw new InvalidOperationException("Could not open the sign-in URL.");
+        if (!await Launcher.LaunchUriAsync(new Uri(url)))
+            throw new InvalidOperationException(L.Get("CouldNotOpenTheSignInURL"));
     }
 
     private void ClearRootDynamicSections()
@@ -455,7 +443,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
             var peer = sshPeers[0];
             var item = new MenuFlyoutItem
             {
-                Text = "Connect via SSH",
+                Text = L.Get("ConnectViaSSH"),
                 Icon = AppIcons.Create(AppIcons.WindowConsole),
             };
             item.Click += (_, _) => ConnectViaSsh(endpoint.EndpointTag, peer);
@@ -464,7 +452,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         }
         var sub = new MenuFlyoutSubItem
         {
-            Text = "Connect via SSH",
+            Text = L.Get("ConnectViaSSH"),
             Icon = AppIcons.Create(AppIcons.WindowConsole),
         };
         foreach (var peer in sshPeers)

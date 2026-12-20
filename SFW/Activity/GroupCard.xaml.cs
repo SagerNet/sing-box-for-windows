@@ -94,7 +94,7 @@ public sealed partial class GroupCard : UserControl
         _expanded = expanded;
         var repeater = expanded ? Choices : Dots;
         repeater.ItemsSource ??= _rows!.Items;
-        var action = expanded ? "Collapse" : "Expand";
+        var action = expanded ? L.Get("Collapse") : L.Get("Expand");
         AutomationProperties.SetName(ExpandButton, action);
         ToolTipService.SetToolTip(ExpandButton, action);
         if (!animate || BodyRoot.ActualWidth == 0)
@@ -198,7 +198,7 @@ public sealed partial class GroupCard : UserControl
     {
         if (sender is not FrameworkElement { Tag: OutboundRow item } element) return;
         var tag = item.Tag;
-        var test = new MenuFlyoutItem { Text = "URL test", Icon = AppIcons.Create(AppIcons.TopSpeed) };
+        var test = new MenuFlyoutItem { Text = L.Get("URLTest"), Icon = AppIcons.Create(AppIcons.TopSpeed) };
         test.Click += async (_, _) => await _runtime.RunAsync(c => c.URLTest(tag));
         var menu = new MenuFlyout
         {

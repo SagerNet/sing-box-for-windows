@@ -83,7 +83,7 @@ public sealed partial class ConnectionsPage : UserControl
     private int _stateIndex;
     private int _sortIndex;
     private bool _hasActiveConnections;
-    private bool _loaded;
+    private bool _loading;
     private Connection? _contextConnection;
     private Connection? _detailConnection;
     private long _detailClosedAtOverride;
@@ -91,7 +91,7 @@ public sealed partial class ConnectionsPage : UserControl
 
     internal event Action? NavigationChanged;
     internal bool CanGoBack => _detailConnection != null;
-    internal string[] Breadcrumbs => _detailConnection != null ? ["Details"] : [];
+    internal string[] Breadcrumbs => _detailConnection != null ? [L.Get("Details")] : [];
     internal FrameworkElement? Actions => _detailConnection != null ? _detailCloseButton : _listActions;
 
     internal ConnectionsPage(RuntimeController runtime, Preferences preferences)
@@ -107,8 +107,8 @@ public sealed partial class ConnectionsPage : UserControl
             Padding = new Thickness(0),
             Content = AppIcons.Create(AppIcons.Search),
         };
-        ToolTipService.SetToolTip(_searchToggle, "Search");
-        AutomationProperties.SetName(_searchToggle, "Search");
+        ToolTipService.SetToolTip(_searchToggle, L.Get("Search"));
+        AutomationProperties.SetName(_searchToggle, L.Get("Search"));
         _searchToggle.Checked += (_, _) =>
         {
             Search.Visibility = Visibility.Visible;
@@ -128,8 +128,8 @@ public sealed partial class ConnectionsPage : UserControl
             Padding = new Thickness(0),
             Content = AppIcons.Create(AppIcons.MoreHorizontal),
         };
-        ToolTipService.SetToolTip(more, "More options");
-        AutomationProperties.SetName(more, "More options");
+        ToolTipService.SetToolTip(more, L.Get("MoreOptions"));
+        AutomationProperties.SetName(more, L.Get("MoreOptions"));
         more.Click += (_, _) => OptionsMenu.ShowAt(more);
 
         _listActions = new StackPanel
@@ -142,7 +142,7 @@ public sealed partial class ConnectionsPage : UserControl
         _detailCloseButton = new Button
         {
             Height = 32,
-            Content = "Close",
+            Content = L.Get("Close"),
             Style = AppTheme.Style("DestructiveButtonStyle"),
             Visibility = Visibility.Collapsed,
         };
@@ -154,33 +154,41 @@ public sealed partial class ConnectionsPage : UserControl
         SyncMenuChecks();
 
         _subscription = new CommandSubscription(runtime, Libbox.CommandConnections);
+        _subscription.Error += message =>
+        {
+            ClearConnections(loading: false);
+            _ = ErrorDialog.ShowAsync(XamlRoot, L.Get("Error"), message);
+        };
         _subscription.ConnectionEvents += events =>
         {
             (_store ??= Libbox.NewConnections()!).ApplyEvents(events);
-            _loaded = true;
+            _loading = false;
             if (!_timer.IsEnabled) _timer.Start();
         };
-        Loaded += (_, _) =>
+        Loaded += (_, _) => Restart();
+        Unloaded += (_, _) =>
         {
-            Reset();
-            _subscription.Restart();
+            _subscription.Dispose();
+            ClearConnections(loading: false);
         };
-        Unloaded += (_, _) => Reset();
         _timer.Tick += (_, _) => Refresh();
         runtime.ClientChanged += _ =>
         {
-            if (!IsLoaded) return;
-            Reset();
-            _subscription.Restart();
+            if (IsLoaded) Restart();
         };
     }
 
-    private void Reset()
+    private void Restart()
     {
-        _subscription.Dispose();
+        ClearConnections(loading: true);
+        _subscription.Restart();
+    }
+
+    private void ClearConnections(bool loading)
+    {
         _store?.Dispose();
         _store = null;
-        _loaded = false;
+        _loading = loading;
         _timer.Stop();
         _hasActiveConnections = false;
         _contextConnection = null;
@@ -293,7 +301,7 @@ public sealed partial class ConnectionsPage : UserControl
         UpdateRows(page.Items);
         _hasActiveConnections = page.HasActive;
         CountHint.Visibility = page.Total > VisibleLimit ? Visibility.Visible : Visibility.Collapsed;
-        if (page.Total > VisibleLimit) CountHint.Text = $"Showing the first {VisibleLimit} of {page.Total} connections";
+        if (page.Total > VisibleLimit) CountHint.Text = L.Format("VisibleConnectionLimit", VisibleLimit, page.Total);
         UpdateStatus();
     }
 
@@ -314,12 +322,12 @@ public sealed partial class ConnectionsPage : UserControl
     private void UpdateStatus()
     {
         Empty.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Empty.Text = !_loaded ? "Loading…"
-            : !string.IsNullOrWhiteSpace(Search.Text) ? "No matching connections" : _stateIndex switch
+        Empty.Text = _loading ? L.Get("Loading")
+            : !string.IsNullOrWhiteSpace(Search.Text) ? L.Get("NoMatchingConnections") : _stateIndex switch
         {
-            (int)Libbox.ConnectionStateActive => "No active connections",
-            (int)Libbox.ConnectionStateClosed => "No closed connections",
-            _ => "No connections",
+            (int)Libbox.ConnectionStateActive => L.Get("NoActiveConnections"),
+            (int)Libbox.ConnectionStateClosed => L.Get("NoClosedConnections"),
+            _ => L.Get("NoConnections"),
         };
     }
 
@@ -379,29 +387,30 @@ public sealed partial class ConnectionsPage : UserControl
         DetailCreatedValue.Text = DateTimeOffset.FromUnixTimeMilliseconds(item.CreatedAt).LocalDateTime.ToString("G");
 
         DetailMetadataGroup.Items.Clear();
-        AddDetailCard(DetailMetadataGroup, "Inbound", item.Inbound, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "Inbound type", item.InboundType, monospace: true);
-        if (item.IPVersion > 0) AddDetailCard(DetailMetadataGroup, "IP version", $"IPv{item.IPVersion}", monospace: false);
-        AddDetailCard(DetailMetadataGroup, "Network", item.Network.ToUpperInvariant(), monospace: false);
-        AddDetailCard(DetailMetadataGroup, "Source", item.Source, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "Destination", item.Destination, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "Domain", item.Domain, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "Protocol", item.Protocol, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "User", item.User, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "From outbound", item.FromOutbound, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "Match rule", item.Rule, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "Outbound", item.Outbound, monospace: true);
-        AddDetailCard(DetailMetadataGroup, "Outbound type", item.OutboundType, monospace: true);
-        if (item.Chain.Length > 1) AddDetailCard(DetailMetadataGroup, "Chain", string.Join(" / ", item.Chain.Reverse()), monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("ConnectionID"), item.ID, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("Inbound"), item.Inbound, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("InboundType"), item.InboundType, monospace: true);
+        if (item.IPVersion > 0) AddDetailCard(DetailMetadataGroup, L.Get("IPVersion"), $"IPv{item.IPVersion}", monospace: false);
+        AddDetailCard(DetailMetadataGroup, L.Get("Network"), item.Network.ToUpperInvariant(), monospace: false);
+        AddDetailCard(DetailMetadataGroup, L.Get("Source"), item.Source, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("Destination"), item.Destination, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("Domain"), item.Domain, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("Protocol"), item.Protocol, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("User"), item.User, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("FromOutbound"), item.FromOutbound, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("MatchRule"), item.Rule, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("Outbound"), item.Outbound, monospace: true);
+        AddDetailCard(DetailMetadataGroup, L.Get("OutboundType"), item.OutboundType, monospace: true);
+        if (item.Chain.Length > 1) AddDetailCard(DetailMetadataGroup, L.Get("Chain"), string.Join(" / ", item.Chain.Reverse()), monospace: true);
 
         DetailProcessGroup.Items.Clear();
         if (item.HasProcessInfo)
         {
-            if (item.ProcessInfo.ProcessID > 0) AddDetailCard(DetailProcessGroup, "Process ID", item.ProcessInfo.ProcessID.ToString(), monospace: true);
-            if (item.ProcessInfo.UserID > 0) AddDetailCard(DetailProcessGroup, "User ID", item.ProcessInfo.UserID.ToString(), monospace: true);
-            AddDetailCard(DetailProcessGroup, "User name", item.ProcessInfo.UserName, monospace: true);
-            AddDetailCard(DetailProcessGroup, "Process path", item.ProcessInfo.ProcessPath, monospace: true);
-            AddDetailCard(DetailProcessGroup, "Package name", string.Join(", ", item.ProcessInfo.PackageNames), monospace: true);
+            if (item.ProcessInfo.ProcessID > 0) AddDetailCard(DetailProcessGroup, L.Get("ProcessID"), item.ProcessInfo.ProcessID.ToString(), monospace: true);
+            if (item.ProcessInfo.UserID > 0) AddDetailCard(DetailProcessGroup, L.Get("UserID"), item.ProcessInfo.UserID.ToString(), monospace: true);
+            AddDetailCard(DetailProcessGroup, L.Get("UserNameDetail"), item.ProcessInfo.UserName, monospace: true);
+            AddDetailCard(DetailProcessGroup, L.Get("ProcessPath"), item.ProcessInfo.ProcessPath, monospace: true);
+            AddDetailCard(DetailProcessGroup, L.Get("PackageName"), string.Join(", ", item.ProcessInfo.PackageNames), monospace: true);
         }
         DetailProcessSection.Visibility = DetailProcessGroup.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 

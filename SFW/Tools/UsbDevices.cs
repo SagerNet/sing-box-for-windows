@@ -70,10 +70,10 @@ internal sealed partial class ToolsPage
 
     private static string? UsbSpeedLabel(int speed) => speed switch
     {
-        1 => "Low Speed",
-        2 => "Full Speed",
-        3 => "High Speed",
-        4 => "Wireless",
+        1 => L.Get("LowSpeed"),
+        2 => L.Get("FullSpeed"),
+        3 => L.Get("HighSpeed"),
+        4 => L.Get("Wireless"),
         5 => "SuperSpeed",
         6 => "SuperSpeed+",
         _ => null,
@@ -90,27 +90,27 @@ internal sealed partial class ToolsPage
 
     private static string UsbClassName(int code) => code switch
     {
-        0x01 => "Audio",
-        0x02 => "CDC Control",
-        0x03 => "HID",
-        0x05 => "Physical",
-        0x06 => "Image",
-        0x07 => "Printer",
-        0x08 => "Mass Storage",
-        0x09 => "Hub",
-        0x0A => "CDC Data",
-        0x0B => "Smart Card",
-        0x0D => "Content Security",
-        0x0E => "Video",
-        0x0F => "Personal Healthcare",
-        0x10 => "Audio/Video",
-        0x11 => "Billboard",
-        0x12 => "USB-C Bridge",
-        0xDC => "Diagnostic",
-        0xE0 => "Wireless",
-        0xEF => "Miscellaneous",
-        0xFE => "Application Specific",
-        0xFF => "Vendor Specific",
+        0x01 => L.Get("Audio"),
+        0x02 => L.Get("CDCControl"),
+        0x03 => L.Get("HID"),
+        0x05 => L.Get("Physical"),
+        0x06 => L.Get("Image"),
+        0x07 => L.Get("Printer"),
+        0x08 => L.Get("MassStorage"),
+        0x09 => L.Get("Hub"),
+        0x0A => L.Get("CDCData"),
+        0x0B => L.Get("SmartCard"),
+        0x0D => L.Get("ContentSecurity"),
+        0x0E => L.Get("Video"),
+        0x0F => L.Get("PersonalHealthcare"),
+        0x10 => L.Get("AudioVideo"),
+        0x11 => L.Get("Billboard"),
+        0x12 => L.Get("USBCBridge"),
+        0xDC => L.Get("Diagnostic"),
+        0xE0 => L.Get("Wireless"),
+        0xEF => L.Get("Miscellaneous"),
+        0xFE => L.Get("ApplicationSpecific"),
+        0xFF => L.Get("VendorSpecific"),
         _ => $"0x{code:x2}",
     };
 
@@ -124,10 +124,10 @@ internal sealed partial class ToolsPage
 
     private static (string Label, StatusTone Tone) UsbStateInfo(int state) => state switch
     {
-        Libbox.USBDeviceStateIdle => ("Idle", StatusTone.Good),
-        Libbox.USBDeviceStateAttached => ("Attached", StatusTone.Caution),
-        Libbox.USBDeviceStateUnavailable => ("Unavailable", StatusTone.Bad),
-        _ => ("Unknown", StatusTone.Neutral),
+        Libbox.USBDeviceStateIdle => (L.Get("Idle"), StatusTone.Good),
+        Libbox.USBDeviceStateAttached => (L.Get("Attached"), StatusTone.Caution),
+        Libbox.USBDeviceStateUnavailable => (L.Get("Unavailable"), StatusTone.Bad),
+        _ => (L.Get("Unknown"), StatusTone.Neutral),
     };
 
     private static string UsbLocalDeviceId(USBLocalDeviceInfo device) =>
@@ -179,19 +179,19 @@ internal sealed partial class ToolsPage
                     PopulateAddMenu();
                     _ = ReloadLocalDevicesAsync();
                 };
-                Actions = ToolUI.HeaderIconButton(AppIcons.Add, "Share USB device", flyout: _addMenu);
+                Actions = ToolUI.HeaderIconButton(AppIcons.Add, L.Get("ShareUSBDevice"), flyout: _addMenu);
                 _page.LocalUsbChanged += OnLocalUsbChanged;
                 _ = ReloadLocalDevicesAsync();
             }
 
             var root = ToolUI.PageStack();
-            root.Children.Add(ToolUI.SectionHeading("Devices", first: true));
+            root.Children.Add(ToolUI.SectionHeading(L.Get("Devices"), first: true));
             root.Children.Add(_devicesGroup);
             if (!readOnly)
             {
                 root.Children.Add(ToolUI.SectionFooter(_page._local
-                    ? "Use the + button to share a local USB device from this PC."
-                    : "To provide devices, use a Chromium-based browser with the sing-box dashboard, or the sing-box graphical client on macOS, Windows, or Android."));
+                    ? L.Get("LocalUSBSharingDescription")
+                    : L.Get("RemoteUSBSharingDescription")));
             }
             _scroll = ToolUI.PageScroll(root);
 
@@ -264,7 +264,7 @@ internal sealed partial class ToolsPage
             _addMenu.Items.Clear();
             if (!_localDevicesLoaded)
             {
-                _addMenu.Items.Add(new MenuFlyoutItem { Text = "Loading…", IsEnabled = false });
+                _addMenu.Items.Add(new MenuFlyoutItem { Text = L.Get("Loading"), IsEnabled = false });
                 return;
             }
             var server = _page.FindUsbServer(_tag);
@@ -278,7 +278,7 @@ internal sealed partial class ToolsPage
 
             if (available.Length == 0)
             {
-                _addMenu.Items.Add(new MenuFlyoutItem { Text = "No local devices available", IsEnabled = false });
+                _addMenu.Items.Add(new MenuFlyoutItem { Text = L.Get("NoLocalDevicesAvailable"), IsEnabled = false });
                 return;
             }
             foreach (var device in available)
@@ -376,7 +376,7 @@ internal sealed partial class ToolsPage
             _devicesGroup.Items.Clear();
             if (server.Devices.Length == 0 && _pending.Count == 0)
             {
-                _devicesGroup.Items.Add(ToolUI.EmptyCard("No devices shared yet."));
+                _devicesGroup.Items.Add(ToolUI.EmptyCard(L.Get("NoDevicesSharedYet")));
                 return;
             }
 
@@ -397,7 +397,7 @@ internal sealed partial class ToolsPage
 
                 if (_canShare && current.Backend == Libbox.USBBackendDynamic && _localDevices.Any(local => IsSameDevice(local, current)))
                 {
-                    card.TrailingContent = ToolUI.InlineIconButton(AppIcons.Dismiss, "Stop sharing", destructive: true, onClick: async () =>
+                    card.TrailingContent = ToolUI.InlineIconButton(AppIcons.Dismiss, L.Get("StopSharing"), destructive: true, onClick: async () =>
                     {
                         if (Session() is not { } session) return;
                         try
@@ -419,7 +419,7 @@ internal sealed partial class ToolsPage
                 _devicesGroup.Items.Add(new SettingsCard
                 {
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                    Content = BuildDeviceRowContent(pendingName, "Preparing", StatusTone.Neutral),
+                    Content = BuildDeviceRowContent(pendingName, L.Get("Preparing"), StatusTone.Neutral),
                 });
             }
         }
@@ -443,43 +443,43 @@ internal sealed partial class ToolsPage
         {
             var root = ToolUI.PageStack();
 
-            root.Children.Add(ToolUI.SectionHeading("Identity", first: true));
+            root.Children.Add(ToolUI.SectionHeading(L.Get("Identity"), first: true));
             var identity = new SettingsGroup();
-            if (device.Product.Length > 0) identity.Items.Add(ToolUI.KeyValueCard("Product", device.Product));
+            if (device.Product.Length > 0) identity.Items.Add(ToolUI.KeyValueCard(L.Get("Product"), device.Product));
             identity.Items.Add(ToolUI.KeyValueCard("VID:PID", UsbFormatVidPid(device.VendorID, device.ProductID), mono: true));
-            if (device.Serial.Length > 0) identity.Items.Add(ToolUI.KeyValueCard("Serial number", device.Serial, mono: true));
-            if (device.BCDDevice > 0) identity.Items.Add(ToolUI.KeyValueCard("Version", UsbBcdVersion(device.BCDDevice), mono: true));
+            if (device.Serial.Length > 0) identity.Items.Add(ToolUI.KeyValueCard(L.Get("SerialNumber"), device.Serial, mono: true));
+            if (device.BCDDevice > 0) identity.Items.Add(ToolUI.KeyValueCard(L.Get("Version"), UsbBcdVersion(device.BCDDevice), mono: true));
             root.Children.Add(identity);
 
             var connection = new SettingsGroup();
-            if (device.BusID.Length > 0) connection.Items.Add(ToolUI.KeyValueCard("Bus ID", device.BusID, mono: true));
-            if (UsbBackendLabel(device.Backend) is { } backend) connection.Items.Add(ToolUI.KeyValueCard("Backend", backend, mono: true));
-            if (UsbSpeedLabel(device.Speed) is { } speed) connection.Items.Add(ToolUI.KeyValueCard("Speed", speed));
+            if (device.BusID.Length > 0) connection.Items.Add(ToolUI.KeyValueCard(L.Get("BusID"), device.BusID, mono: true));
+            if (UsbBackendLabel(device.Backend) is { } backend) connection.Items.Add(ToolUI.KeyValueCard(L.Get("Backend"), backend, mono: true));
+            if (UsbSpeedLabel(device.Speed) is { } speed) connection.Items.Add(ToolUI.KeyValueCard(L.Get("Speed"), speed));
             if (device.BusNum > 0 || device.DevNum > 0)
-                connection.Items.Add(ToolUI.KeyValueCard("Bus / Device", $"{device.BusNum} · {device.DevNum}", mono: true));
+                connection.Items.Add(ToolUI.KeyValueCard(L.Get("BusDevice"), $"{device.BusNum} · {device.DevNum}", mono: true));
             if (connection.Items.Count > 0)
             {
-                root.Children.Add(ToolUI.SectionHeading("Connection"));
+                root.Children.Add(ToolUI.SectionHeading(L.Get("Connection")));
                 root.Children.Add(connection);
             }
 
-            root.Children.Add(ToolUI.SectionHeading("Class & interfaces"));
+            root.Children.Add(ToolUI.SectionHeading(L.Get("ClassInterfaces")));
             var classes = new SettingsGroup();
             var deviceClassText = device.DeviceClass == 0
-                ? "Defined at interface level"
+                ? L.Get("DefinedAtInterfaceLevel")
                 : UsbClassTriplet(device.DeviceClass, device.DeviceSubClass, device.DeviceProtocol);
-            classes.Items.Add(ToolUI.KeyValueCard("Device class", deviceClassText, mono: device.DeviceClass != 0));
+            classes.Items.Add(ToolUI.KeyValueCard(L.Get("DeviceClass"), deviceClassText, mono: device.DeviceClass != 0));
             if (device.NumConfigurations > 0)
             {
                 var configs = device.ConfigurationValue > 0
-                    ? $"{device.NumConfigurations} (active #{device.ConfigurationValue})"
+                    ? L.Format("ActiveUSBConfiguration", device.NumConfigurations, device.ConfigurationValue)
                     : device.NumConfigurations.ToString();
-                classes.Items.Add(ToolUI.KeyValueCard("Configurations", configs, mono: true));
+                classes.Items.Add(ToolUI.KeyValueCard(L.Get("Configurations"), configs, mono: true));
             }
             for (var i = 0; i < device.Interfaces.Length; i++)
             {
                 var iface = device.Interfaces[i];
-                classes.Items.Add(ToolUI.KeyValueCard($"Interface {i + 1}",
+                classes.Items.Add(ToolUI.KeyValueCard(L.Format("USBInterface", i + 1),
                     UsbClassTriplet(iface.InterfaceClass, iface.InterfaceSubClass, iface.InterfaceProtocol), mono: true));
             }
             root.Children.Add(classes);

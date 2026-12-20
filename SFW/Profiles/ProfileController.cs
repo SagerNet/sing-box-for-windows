@@ -35,13 +35,13 @@ internal sealed class ProfileController
             XamlRoot = _window.Content.XamlRoot,
         };
         await DialogQueue.ShowAsync(dialog);
-    }, "Couldn’t open profiles");
+    }, L.Get("CouldntOpenProfiles"));
 
     internal MenuFlyout CreateAddMenu()
     {
         var flyout = new MenuFlyout();
-        AddItem(flyout.Items, "Import from file", AppIcons.FolderOpen, "Couldn’t import profile", PickImportAsync);
-        AddItem(flyout.Items, "Create manually", AppIcons.Edit, "Couldn’t create profile", NewAsync);
+        AddItem(flyout.Items, L.Get("ImportFromFile"), AppIcons.FolderOpen, L.Get("CouldntImportProfile"), PickImportAsync);
+        AddItem(flyout.Items, L.Get("CreateManually"), AppIcons.Edit, L.Get("CouldntCreateProfile"), NewAsync);
         return flyout;
     }
 
@@ -54,36 +54,36 @@ internal sealed class ProfileController
 
     internal void PopulateShareItems(IList<MenuFlyoutItemBase> items, Profile profile)
     {
-        AddItem(items, "Save file", AppIcons.Save, "Couldn’t save profile", () => ExportAsync(profile, binary: true));
-        AddItem(items, "Share file", AppIcons.Share, "Couldn’t share profile", () => ShareAsync(profile, binary: true));
-        AddItem(items, "Save JSON", AppIcons.Save, "Couldn’t save configuration", () => ExportAsync(profile, binary: false));
-        AddItem(items, "Share JSON", AppIcons.Share, "Couldn’t share configuration", () => ShareAsync(profile, binary: false));
+        AddItem(items, L.Get("SaveFile"), AppIcons.Save, L.Get("CouldntSaveProfile"), () => ExportAsync(profile, binary: true));
+        AddItem(items, L.Get("ShareFile"), AppIcons.Share, L.Get("CouldntShareProfile"), () => ShareAsync(profile, binary: true));
+        AddItem(items, L.Get("SaveJSON"), AppIcons.Save, L.Get("CouldntSaveConfiguration"), () => ExportAsync(profile, binary: false));
+        AddItem(items, L.Get("ShareJSON"), AppIcons.Share, L.Get("CouldntShareConfiguration"), () => ShareAsync(profile, binary: false));
         if (profile.CanRefresh)
         {
             var link = Libbox.GenerateRemoteProfileImportLink(profile.Name, profile.RemoteUrl!);
-            AddItem(items, "URL as QR code", AppIcons.QrCode, "Couldn’t show QR code", () => ProfileShare.ShowLinkAsync(_window.Content.XamlRoot, link));
+            AddItem(items, L.Get("URLAsQRCode"), AppIcons.QrCode, L.Get("CouldntShowQRCode"), () => ProfileShare.ShowLinkAsync(_window.Content.XamlRoot, link));
         }
-        AddItem(items, "QRS code", AppIcons.QrCode, "Couldn’t show QRS code", async () =>
+        AddItem(items, L.Get("QRSCode"), AppIcons.QrCode, L.Get("CouldntShowQRSCode"), async () =>
             await ProfileShare.ShowFileAsync(_window.Content.XamlRoot, FileName(profile) + ".bpf", await EncodeAsync(profile)));
     }
 
     internal Task NewAsync() => RunAsync(
         () => ShowFormAsync(new Profile(Guid.NewGuid().ToString(), "")),
-        "Couldn’t create profile");
+        L.Get("CouldntCreateProfile"));
 
     internal Task EditAsync(Profile profile) => RunAsync(
         () => ShowFormAsync(profile, editing: true),
-        "Couldn’t edit profile");
+        L.Get("CouldntEditProfile"));
 
     internal Task UpdateAsync(Profile profile) => RunAsync(
         () => _store.SaveAsync(profile, refresh: true),
-        "Couldn’t update profile");
+        L.Get("CouldntUpdateProfile"));
 
     internal Task DeleteAsync(Profile profile) => RunAsync(async () =>
     {
         if (_editors.TryGetValue(profile.Id, out var editor) && !await editor.TryCloseAsync()) return;
         await _store.DeleteAsync(profile);
-    }, "Couldn’t delete profile");
+    }, L.Get("CouldntDeleteProfile"));
 
     internal Task PickImportAsync() => RunAsync(async () =>
     {
@@ -92,11 +92,11 @@ internal sealed class ProfileController
         picker.FileTypeFilter.Add(".bpf");
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_window));
         if (await picker.PickSingleFileAsync() is { } file) await ImportSourceAsync(file.Path);
-    }, "Couldn’t import profile");
+    }, L.Get("CouldntImportProfile"));
 
     internal Task ImportAsync(string pathOrLink) => RunAsync(
         () => ImportSourceAsync(pathOrLink),
-        "Couldn’t import profile");
+        L.Get("CouldntImportProfile"));
 
     internal async Task OpenEditorAsync(Profile profile)
     {
@@ -192,9 +192,9 @@ internal sealed class ProfileController
                     var confirm = new ContentDialog
                     {
                         XamlRoot = _window.Content.XamlRoot,
-                        Title = $"Import “{profile.Name}”?",
-                        PrimaryButtonText = "Import",
-                        CloseButtonText = "Cancel",
+                        Title = L.Format("ImportProfilePrompt", profile.Name),
+                        PrimaryButtonText = L.Get("Import"),
+                        CloseButtonText = L.Get("Cancel"),
                         DefaultButton = ContentDialogButton.Primary,
                     };
                     if (await DialogQueue.ShowAsync(confirm) == ContentDialogResult.Primary)
@@ -206,17 +206,27 @@ internal sealed class ProfileController
                     await ShowFormAsync(new Profile(id, name), filePath: source, isImport: true);
                     break;
                 default:
-                    throw new InvalidDataException("Choose a JSON or BPF file.");
+                    throw new InvalidDataException(L.Get("ChooseAJSONOrBPFFile"));
             }
         }
         else if (Uri.TryCreate(source, UriKind.Absolute, out var uri) && uri.Scheme == "sing-box" && uri.Host == "import-remote-profile")
         {
             var link = Libbox.ParseRemoteProfileImportLink(source);
+            var confirm = new ContentDialog
+            {
+                XamlRoot = _window.Content.XamlRoot,
+                Title = L.Format("ImportProfilePrompt", link.Name),
+                Content = L.Format("ProfileDownloadHost", link.Host),
+                PrimaryButtonText = L.Get("Import"),
+                CloseButtonText = L.Get("Cancel"),
+                DefaultButton = ContentDialogButton.Primary,
+            };
+            if (await DialogQueue.ShowAsync(confirm) != ContentDialogResult.Primary) return;
             await ShowFormAsync(new Profile(id, link.Name, link.URL, true), isImport: true);
         }
         else
         {
-            throw new InvalidDataException("This profile link is invalid.");
+            throw new InvalidDataException(L.Get("ThisProfileLinkIsInvalid"));
         }
     }
 
@@ -246,7 +256,7 @@ internal sealed class ProfileController
             SuggestedStartLocation = PickerLocationId.Downloads,
             SuggestedFileName = FileName(profile),
         };
-        picker.FileTypeChoices.Add(binary ? "sing-box profile" : "JSON configuration", new List<string> { binary ? ".bpf" : ".json" });
+        picker.FileTypeChoices.Add(binary ? L.Get("SingBoxProfile") : L.Get("JSONConfiguration"), new List<string> { binary ? ".bpf" : ".json" });
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_window));
         if (await picker.PickSaveFileAsync() is not { } file) return;
         if (binary) await File.WriteAllBytesAsync(file.Path, await EncodeAsync(profile));

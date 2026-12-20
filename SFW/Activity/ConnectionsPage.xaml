@@ -9,24 +9,24 @@
     <Grid>
         <FlyoutBase.AttachedFlyout>
             <MenuFlyout x:Name="OptionsMenu" Placement="BottomEdgeAlignedRight" Opening="OptionsMenuOpening">
-                <MenuFlyoutSubItem Text="State">
+                <MenuFlyoutSubItem x:Uid="StateMenuFlyoutSubItem">
                     <MenuFlyoutSubItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Filter}"/>
                     </MenuFlyoutSubItem.Icon>
-                    <RadioMenuFlyoutItem x:Name="StateAll" GroupName="ConnectionState" Text="All" Click="StateMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="StateActive" GroupName="ConnectionState" Text="Active" Click="StateMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="StateClosed" GroupName="ConnectionState" Text="Closed" Click="StateMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="StateAll" GroupName="ConnectionState" x:Uid="AllRadioMenuFlyoutItem" Click="StateMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="StateActive" GroupName="ConnectionState" x:Uid="ActiveRadioMenuFlyoutItem" Click="StateMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="StateClosed" GroupName="ConnectionState" x:Uid="ClosedRadioMenuFlyoutItem" Click="StateMenuClick"/>
                 </MenuFlyoutSubItem>
-                <MenuFlyoutSubItem Text="Sort by">
+                <MenuFlyoutSubItem x:Uid="SortByMenuFlyoutSubItem">
                     <MenuFlyoutSubItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ArrowSort}"/>
                     </MenuFlyoutSubItem.Icon>
-                    <RadioMenuFlyoutItem x:Name="SortDate" GroupName="ConnectionSort" Text="Date" Click="SortMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="SortTraffic" GroupName="ConnectionSort" Text="Traffic" Click="SortMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="SortTotal" GroupName="ConnectionSort" Text="Total traffic" Click="SortMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="SortDate" GroupName="ConnectionSort" x:Uid="DateRadioMenuFlyoutItem" Click="SortMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="SortTraffic" GroupName="ConnectionSort" x:Uid="TrafficRadioMenuFlyoutItem" Click="SortMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="SortTotal" GroupName="ConnectionSort" x:Uid="TotalTrafficRadioMenuFlyoutItem" Click="SortMenuClick"/>
                 </MenuFlyoutSubItem>
                 <MenuFlyoutSeparator/>
-                <MenuFlyoutItem x:Name="CloseAllItem" Text="Close all" Click="CloseAllClick"
+                <MenuFlyoutItem x:Name="CloseAllItem" x:Uid="CloseAllMenuFlyoutItem" Click="CloseAllClick"
                                 Foreground="{ThemeResource SystemFillColorCriticalBrush}">
                     <MenuFlyoutItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}"
@@ -37,13 +37,13 @@
         </FlyoutBase.AttachedFlyout>
 
         <Grid x:Name="ListRoot" Padding="20,4,20,20" RowDefinitions="Auto,*,Auto">
-            <TextBox x:Name="Search" Margin="0,0,0,12" PlaceholderText="Search"
+            <TextBox x:Name="Search" Margin="0,0,0,12" x:Uid="SearchTextBox"
                      Visibility="Collapsed" TextChanged="OnSearch" KeyDown="SearchKeyDown"/>
 
             <ListView Grid.Row="1" x:Name="Rows" IsItemClickEnabled="True" ItemClick="Details" SelectionMode="None">
                 <FlyoutBase.AttachedFlyout>
                     <MenuFlyout x:Name="RowContextMenu">
-                        <MenuFlyoutItem Text="Close" Click="CloseRowClick"
+                        <MenuFlyoutItem x:Uid="CloseMenuFlyoutItem" Click="CloseRowClick"
                                         Foreground="{ThemeResource SystemFillColorCriticalBrush}">
                             <MenuFlyoutItem.Icon>
                                 <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}"
@@ -78,13 +78,13 @@
                                     <Border CornerRadius="4" Padding="6,1"
                                             Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
                                             Visibility="{x:Bind ActiveVisibility, Mode=OneWay}">
-                                        <TextBlock Text="Active" FontSize="11" FontWeight="SemiBold"
+                                        <TextBlock x:Uid="ActiveTextBlock" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
                                     </Border>
                                     <Border CornerRadius="4" Padding="6,1"
                                             Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                                             Visibility="{x:Bind ClosedVisibility, Mode=OneWay}">
-                                        <TextBlock Text="Closed" FontSize="11" FontWeight="SemiBold"
+                                        <TextBlock x:Uid="ClosedTextBlock" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
                                     </Border>
                                 </Grid>
@@ -129,7 +129,7 @@
 
             <TextBlock Grid.Row="2" x:Name="CountHint" Margin="0,8,0,0" HorizontalAlignment="Center"
                        Visibility="Collapsed" Style="{StaticResource DetailStyle}"/>
-            <TextBlock Grid.Row="1" x:Name="Empty" Text="No connections" TextWrapping="Wrap" TextAlignment="Center"
+            <TextBlock Grid.Row="1" x:Name="Empty" x:Uid="NoConnectionsTextBlock" TextWrapping="Wrap" TextAlignment="Center"
                        MaxWidth="390" HorizontalAlignment="Center" VerticalAlignment="Center"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
         </Grid>
@@ -137,41 +137,41 @@
         <ScrollViewer x:Name="DetailRoot" Visibility="Collapsed">
             <StackPanel Style="{StaticResource SettingsPageContentStyle}">
                 <settings:SettingsGroup>
-                    <settings:SettingsCard Header="State">
+                    <settings:SettingsCard x:Uid="StateSettingsCard">
                         <Grid VerticalAlignment="Center">
-                            <TextBlock x:Name="DetailStateActive" Text="Active"
+                            <TextBlock x:Name="DetailStateActive" x:Uid="ActiveTextBlock"
                                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
-                            <TextBlock x:Name="DetailStateClosed" Text="Closed" Visibility="Collapsed"
+                            <TextBlock x:Name="DetailStateClosed" x:Uid="ClosedTextBlock" Visibility="Collapsed"
                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
                         </Grid>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="Created at">
+                    <settings:SettingsCard x:Uid="CreatedAtSettingsCard">
                         <TextBlock x:Name="DetailCreatedValue" Style="{StaticResource SettingsValueTextStyle}"
                                    IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
                     </settings:SettingsCard>
-                    <settings:SettingsCard x:Name="DetailClosedCard" Header="Closed at" Visibility="Collapsed">
+                    <settings:SettingsCard x:Name="DetailClosedCard" x:Uid="ClosedAtSettingsCard" Visibility="Collapsed">
                         <TextBlock x:Name="DetailClosedValue" Style="{StaticResource SettingsValueTextStyle}"
                                    IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
                     </settings:SettingsCard>
-                    <settings:SettingsCard x:Name="DetailDurationCard" Header="Duration" Visibility="Collapsed">
+                    <settings:SettingsCard x:Name="DetailDurationCard" x:Uid="DurationSettingsCard" Visibility="Collapsed">
                         <TextBlock x:Name="DetailDurationValue" Style="{StaticResource SettingsValueTextStyle}"
                                    IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="Uplink">
+                    <settings:SettingsCard x:Uid="UplinkSettingsCard">
                         <TextBlock x:Name="DetailUplinkValue" Style="{StaticResource SettingsValueTextStyle}"
                                    IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="Downlink">
+                    <settings:SettingsCard x:Uid="DownlinkSettingsCard">
                         <TextBlock x:Name="DetailDownlinkValue" Style="{StaticResource SettingsValueTextStyle}"
                                    IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
                     </settings:SettingsCard>
                 </settings:SettingsGroup>
 
-                <TextBlock Text="Metadata" Style="{StaticResource SettingsSectionHeaderTextStyle}"/>
+                <TextBlock x:Uid="MetadataTextBlock" Style="{StaticResource SettingsSectionHeaderTextStyle}"/>
                 <settings:SettingsGroup x:Name="DetailMetadataGroup"/>
 
                 <StackPanel x:Name="DetailProcessSection" Visibility="Collapsed">
-                    <TextBlock Text="Process" Style="{StaticResource SettingsSectionHeaderTextStyle}"/>
+                    <TextBlock x:Uid="ProcessTextBlock" Style="{StaticResource SettingsSectionHeaderTextStyle}"/>
                     <settings:SettingsGroup x:Name="DetailProcessGroup"/>
                 </StackPanel>
             </StackPanel>

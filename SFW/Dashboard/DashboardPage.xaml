@@ -18,7 +18,7 @@
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Style="{StaticResource CardHeaderIconStyle}" Glyph="{x:Bind ui:AppIcons.ArrowCircleUp}"/>
-                            <TextBlock Text="Upload" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock x:Uid="UploadTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                         </StackPanel>
                         <TextBlock x:Name="Upload" Style="{StaticResource SubtitleTextBlockStyle}" Typography.NumeralAlignment="Tabular"/>
                         <TextBlock x:Name="UploadTotal" Style="{StaticResource DetailStyle}" Typography.NumeralAlignment="Tabular"/>
@@ -36,7 +36,7 @@
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Style="{StaticResource CardHeaderIconStyle}" Glyph="{x:Bind ui:AppIcons.ArrowCircleDown}"/>
-                            <TextBlock Text="Download" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock x:Uid="DownloadTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                         </StackPanel>
                         <TextBlock x:Name="Download" Style="{StaticResource SubtitleTextBlockStyle}" Typography.NumeralAlignment="Tabular"/>
                         <TextBlock x:Name="DownloadTotal" Style="{StaticResource DetailStyle}" Typography.NumeralAlignment="Tabular"/>
@@ -54,14 +54,14 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Style="{StaticResource CardHeaderIconStyle}" Glyph="{x:Bind ui:AppIcons.Info}"/>
-                            <TextBlock Text="Status" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock x:Uid="StatusTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                         </StackPanel>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <TextBlock Text="Memory" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Uid="MemoryTextBlock" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             <TextBlock Grid.Column="1" x:Name="Memory" Typography.NumeralAlignment="Tabular"/>
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <TextBlock Text="Goroutines" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Uid="GoroutinesTextBlock" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             <TextBlock Grid.Column="1" x:Name="Goroutines" Typography.NumeralAlignment="Tabular"/>
                         </Grid>
                     </StackPanel>
@@ -71,14 +71,14 @@
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Style="{StaticResource CardHeaderIconStyle}" Glyph="{x:Bind ui:AppIcons.Link}"/>
-                            <TextBlock Text="Connections" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock x:Uid="ConnectionsTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                         </StackPanel>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <TextBlock Text="Inbound" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Uid="InboundTextBlock" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             <TextBlock Grid.Column="1" x:Name="Inbound" Typography.NumeralAlignment="Tabular"/>
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <TextBlock Text="Outbound" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Uid="OutboundTextBlock" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             <TextBlock Grid.Column="1" x:Name="Outbound" Typography.NumeralAlignment="Tabular"/>
                         </Grid>
                     </StackPanel>
@@ -88,10 +88,10 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <FontIcon Style="{StaticResource CardHeaderIconStyle}" Glyph="{x:Bind ui:AppIcons.Globe}"/>
-                            <TextBlock Text="System HTTP proxy" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <TextBlock x:Uid="SystemHTTPProxyTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" x:Name="ProxySwitch" Style="{StaticResource SettingsToggleSwitchStyle}"
-                                      AutomationProperties.Name="System HTTP proxy" Toggled="ProxyToggled"/>
+                                      x:Uid="SystemHTTPProxyToggleSwitch" Toggled="ProxyToggled"/>
                     </Grid>
                 </Border>
 
@@ -99,7 +99,7 @@
                     <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Style="{StaticResource CardHeaderIconStyle}" Glyph="{x:Bind ui:AppIcons.Grid}"/>
-                            <TextBlock Text="Mode" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock x:Uid="ModeTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                         </StackPanel>
                         <Grid x:Name="ModeContainer" SizeChanged="ModeContainerSizeChanged">
                             <Border x:Name="ModeSegmentsFrame" CornerRadius="6" Padding="3"
@@ -108,7 +108,7 @@
                                 <Grid x:Name="ModeSegments" ColumnSpacing="3"/>
                             </Border>
                             <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch" Visibility="Collapsed"
-                                      AutomationProperties.Name="Mode" SelectionChanged="ModeChanged"/>
+                                      x:Uid="ModeComboBox" SelectionChanged="ModeChanged"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -118,17 +118,17 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <FontIcon Style="{StaticResource CardHeaderIconStyle}" Glyph="{x:Bind ui:AppIcons.DocumentText}"/>
-                                <TextBlock Text="Profile" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                <TextBlock x:Uid="ProfileTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                             </StackPanel>
                             <Button Grid.Column="1" x:Name="AddProfile" Style="{StaticResource SubtleButtonStyle}"
                                     Width="32" Height="32" Padding="0"
-                                    ToolTipService.ToolTip="Add" AutomationProperties.Name="Add"
+                                    x:Uid="AddButton"
                                     Click="AddProfileClick">
                                 <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Add}"/>
                             </Button>
                         </Grid>
 
-                        <TextBlock x:Name="EmptyProfiles" Text="Empty profiles" Style="{StaticResource DetailStyle}" Visibility="Collapsed"/>
+                        <TextBlock x:Name="EmptyProfiles" x:Uid="EmptyProfilesTextBlock" Style="{StaticResource DetailStyle}" Visibility="Collapsed"/>
 
                         <StackPanel x:Name="ProfileBody" Spacing="8">
                             <Button x:Name="ProfileSelector" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
@@ -156,12 +156,12 @@
 
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Button x:Name="EditProfile" Width="44" Height="32" Padding="0"
-                                            ToolTipService.ToolTip="Edit" AutomationProperties.Name="Edit"
+                                            x:Uid="EditButton"
                                             Click="EditProfileClick">
                                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Edit}"/>
                                     </Button>
                                     <Button x:Name="UpdateProfile" Width="44" Height="32" Padding="0"
-                                            ToolTipService.ToolTip="Update" AutomationProperties.Name="Update"
+                                            x:Uid="UpdateButton"
                                             Click="UpdateProfileClick">
                                         <Grid>
                                             <FontIcon x:Name="UpdateProfileGlyph" FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ArrowClockwise}"/>
@@ -169,7 +169,7 @@
                                         </Grid>
                                     </Button>
                                     <Button x:Name="ShareProfile" Width="44" Height="32" Padding="0"
-                                            ToolTipService.ToolTip="Share" AutomationProperties.Name="Share"
+                                            x:Uid="ShareButton"
                                             Click="ShareProfileClick">
                                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Share}"/>
                                     </Button>

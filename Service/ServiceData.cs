@@ -11,11 +11,15 @@ internal static class ServiceData
     private const string LegacyDaemonSid = "S-1-5-80-1312116681-498703960-1663472398-2001210730-4218040922";
     private const string SettingsFile = "settings.json";
     private const string LegacySettingsFile = "security.json";
-    private static string InstalledRoot =>
-        Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\SagerNet\sing-box", "DaemonDataDirectory", null)
+    private const string InstallKey = @"HKEY_LOCAL_MACHINE\SOFTWARE\SagerNet\sing-box";
+    internal static string InstalledRoot
+    {
+        get => Registry.GetValue(InstallKey, "DaemonDataDirectory", null)
             as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), WindowsService.Name);
+        set => Registry.SetValue(InstallKey, "DaemonDataDirectory", value);
+    }
 
-    internal static void EnableInsecureMode()
+    internal static void SetInsecureMode(bool enabled)
     {
         using var identity = WindowsIdentity.GetCurrent();
         if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator) || !WindowsService.IsInstalled)
@@ -29,7 +33,7 @@ internal static class ServiceData
         {
             using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                file.Write("""{"insecure_mode_enabled":true}"""u8);
+                file.Write(enabled ? """{"insecure_mode_enabled":true}"""u8 : """{"insecure_mode_enabled":false}"""u8);
             }
             File.Move(temporary, Path.Combine(root.FullName, SettingsFile), overwrite: true);
         }

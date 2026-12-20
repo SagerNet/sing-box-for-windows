@@ -17,7 +17,7 @@ internal static class ProfileShare
 {
     private static readonly Uri QrsInfoUri = new("https://github.com/qifi-dev/qrs");
 
-    public static async Task ShowLinkAsync(XamlRoot root, string link, string title = "QR code")
+    public static async Task ShowLinkAsync(XamlRoot root, string link, string? title = null, bool showAddress = false)
     {
         var image = new Image { Width = 300, Height = 300, Stretch = Stretch.Uniform };
         var frame = WrapQrImage(image);
@@ -25,13 +25,28 @@ internal static class ProfileShare
         var dialog = new ContentDialog
         {
             XamlRoot = root,
-            Title = title,
-            Content = frame,
-            CloseButtonText = "Close",
+            Title = title ?? L.Get("QRCode"),
+            CloseButtonText = L.Get("Close"),
         };
+        if (showAddress)
+        {
+            var address = new TextBox { Text = link, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 92 };
+            ScrollViewer.SetVerticalScrollBarVisibility(address, ScrollBarVisibility.Auto);
+            dialog.Content = new StackPanel { Spacing = 12, Children = { frame, address } };
+            dialog.SecondaryButtonText = L.Get("Copy");
+            dialog.SecondaryButtonClick += (_, args) =>
+            {
+                args.Cancel = true;
+                AlertState.CopyToClipboard(link);
+            };
+        }
+        else
+        {
+            dialog.Content = frame;
+        }
         DialogQueue.TrackRootSize(dialog, size =>
         {
-            var side = Math.Clamp(Math.Min(size.Width - 120, size.Height - 200), 180, 320);
+            var side = Math.Clamp(Math.Min(size.Width - 120, size.Height - (showAddress ? 304 : 200)), 180, 320);
             image.Width = side;
             image.Height = side;
         });
@@ -50,7 +65,7 @@ internal static class ProfileShare
 
         var sizeValue = new TextBlock { Text = "500", Style = (Style)Application.Current.Resources["DetailStyle"], VerticalAlignment = VerticalAlignment.Center };
         var size = new Slider { Minimum = 100, Maximum = 1500, StepFrequency = 100, Value = 500 };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(size, "Slice size");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(size, L.Get("SliceSize"));
 
         var sliceChanged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         speed.ValueChanged += (_, _) => speedValue.Text = ((int)speed.Value).ToString();
@@ -67,7 +82,7 @@ internal static class ProfileShare
             {
                 frame,
                 BuildSliderField("FPS", speedValue, speed),
-                BuildSliderField("Slice size", sizeValue, size),
+                BuildSliderField(L.Get("SliceSize"), sizeValue, size),
             },
         };
         var scroll = new ScrollViewer
@@ -80,10 +95,10 @@ internal static class ProfileShare
         var dialog = new ContentDialog
         {
             XamlRoot = root,
-            Title = "QRS code",
+            Title = L.Get("QRSCode"),
             Content = scroll,
-            SecondaryButtonText = "What is QRS",
-            CloseButtonText = "Close",
+            SecondaryButtonText = L.Get("WhatIsQRS"),
+            CloseButtonText = L.Get("Close"),
         };
         dialog.SecondaryButtonClick += async (_, args) =>
         {

@@ -18,6 +18,27 @@ internal sealed class BoxService : ServiceBase, IWindowsPlatformInterface
         CanHandleSessionChangeEvent = true;
     }
 
+    internal void RunConsole(string[] args)
+    {
+        using var stopped = new ManualResetEventSlim();
+        void Cancel(object? sender, ConsoleCancelEventArgs e)
+        {
+            e.Cancel = true;
+            stopped.Set();
+        }
+        Console.CancelKeyPress += Cancel;
+        try
+        {
+            OnStart(args);
+            stopped.Wait();
+        }
+        finally
+        {
+            Console.CancelKeyPress -= Cancel;
+            OnStop();
+        }
+    }
+
     protected override void OnStart(string[] args)
     {
         try

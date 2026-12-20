@@ -41,7 +41,7 @@ public sealed partial class SettingsPage
         {
             ClearCacheCard.Visibility = Visibility.Collapsed;
             CacheSize.Text = "";
-            await ErrorDialog.ShowAsync(XamlRoot, "Failed to read cache size", error);
+            await ErrorDialog.ShowAsync(XamlRoot, L.Get("FailedToReadCacheSize"), error);
         }
     }
 
@@ -59,19 +59,20 @@ public sealed partial class SettingsPage
     {
         SecuritySection.Visibility = Visibility.Collapsed;
         WorkingSize.Text = "";
-        ClearWorkingCard.IsEnabled = false;
+        ClearWorkingCard.IsEnabled = _runtime.LocalServiceAvailable;
         if (!_runtime.LocalServiceAvailable) return;
-        WorkingSizeSpinner.IsActive = true;
-        WorkingSizeSpinner.Visibility = Visibility.Visible;
+        await Task.WhenAll(RefreshSecurityAsync(), RefreshWorkingSizeAsync());
+    }
+
+    private async Task RefreshSecurityAsync()
+    {
         try
         {
-            var (working, security) = await Task.Run(() =>
+            var security = await Task.Run(() =>
             {
                 using var client = Libbox.NewStandaloneCommandClient()!;
-                return (client.GetWorkingDirectory(), client.GetSecuritySettings());
+                return client.GetSecuritySettings();
             });
-            WorkingSize.Text = Libbox.FormatMemoryBytes(working.Size);
-            ClearWorkingCard.IsEnabled = true;
             SecuritySection.Visibility = security.Available ? Visibility.Visible : Visibility.Collapsed;
             _loadingSecurity = true;
             InsecureMode.IsOn = _securityEnabled = security.InsecureModeEnabled;
@@ -79,7 +80,26 @@ public sealed partial class SettingsPage
         }
         catch (Exception error)
         {
-            await ErrorDialog.ShowAsync(XamlRoot, "Failed to load core settings", error);
+            await ErrorDialog.ShowAsync(XamlRoot, L.Get("FailedToLoadCoreSettings"), error);
+        }
+    }
+
+    private async Task RefreshWorkingSizeAsync()
+    {
+        WorkingSizeSpinner.IsActive = true;
+        WorkingSizeSpinner.Visibility = Visibility.Visible;
+        try
+        {
+            var working = await Task.Run(() =>
+            {
+                using var client = Libbox.NewStandaloneCommandClient()!;
+                return client.GetWorkingDirectory();
+            });
+            WorkingSize.Text = Libbox.FormatMemoryBytes(working.Size);
+        }
+        catch (Exception)
+        {
+            WorkingSize.Text = L.Get("Unavailable");
         }
         finally
         {
@@ -108,7 +128,7 @@ public sealed partial class SettingsPage
         }
         finally
         {
-            await RefreshStorageAsync();
+            await RefreshSecurityAsync();
             InsecureMode.IsEnabled = true;
         }
     }
@@ -120,12 +140,12 @@ public sealed partial class SettingsPage
         {
             var confirmed = false;
             await DialogQueue.ShowAlertAsync(new AlertState(
-                Title: "Service is running",
-                Message: "The service must be stopped before destroying the working directory.",
+                Title: L.Get("ServiceRunningTitle"),
+                Message: L.Get("DestroyWorkingDirectoryPrompt"),
                 Actions:
                 [
-                    new AlertAction("Stop service and continue", AlertRole.Destructive, IsDefault: true, Perform: () => confirmed = true),
-                    new AlertAction("Cancel", AlertRole.Cancel),
+                    new AlertAction(L.Get("StopServiceAndContinue"), AlertRole.Destructive, IsDefault: true, Perform: () => confirmed = true),
+                    new AlertAction(L.Get("Cancel"), AlertRole.Cancel),
                 ]), XamlRoot);
             if (!confirmed) return;
         }

@@ -7,39 +7,39 @@
     <Grid RowDefinitions="Auto,*" Padding="20,4,20,20">
         <FlyoutBase.AttachedFlyout>
             <MenuFlyout x:Name="OptionsMenu" Placement="BottomEdgeAlignedRight" Opening="OptionsMenuOpening">
-                <MenuFlyoutSubItem Text="Log level">
+                <MenuFlyoutSubItem x:Uid="LogLevelMenuFlyoutSubItem">
                     <MenuFlyoutSubItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Filter}"/>
                     </MenuFlyoutSubItem.Icon>
-                    <RadioMenuFlyoutItem x:Name="LevelDefault" GroupName="LogLevel" Text="Default" Click="LevelMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="LevelError" GroupName="LogLevel" Text="Error" Click="LevelMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="LevelWarning" GroupName="LogLevel" Text="Warning" Click="LevelMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="LevelInfo" GroupName="LogLevel" Text="Info" Click="LevelMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="LevelDebug" GroupName="LogLevel" Text="Debug" Click="LevelMenuClick"/>
-                    <RadioMenuFlyoutItem x:Name="LevelTrace" GroupName="LogLevel" Text="Trace" Click="LevelMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="LevelDefault" GroupName="LogLevel" x:Uid="DefaultRadioMenuFlyoutItem" Click="LevelMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="LevelError" GroupName="LogLevel" x:Uid="ErrorRadioMenuFlyoutItem" Click="LevelMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="LevelWarning" GroupName="LogLevel" x:Uid="WarningRadioMenuFlyoutItem" Click="LevelMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="LevelInfo" GroupName="LogLevel" x:Uid="InfoRadioMenuFlyoutItem" Click="LevelMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="LevelDebug" GroupName="LogLevel" x:Uid="DebugRadioMenuFlyoutItem" Click="LevelMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="LevelTrace" GroupName="LogLevel" x:Uid="TraceRadioMenuFlyoutItem" Click="LevelMenuClick"/>
                 </MenuFlyoutSubItem>
-                <MenuFlyoutSubItem Text="Save">
+                <MenuFlyoutSubItem x:Uid="SaveMenuFlyoutSubItem">
                     <MenuFlyoutSubItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Save}"/>
                     </MenuFlyoutSubItem.Icon>
-                    <MenuFlyoutItem x:Name="CopyItem" Text="To clipboard" Click="CopyClick">
+                    <MenuFlyoutItem x:Name="CopyItem" x:Uid="ToClipboardMenuFlyoutItem" Click="CopyClick">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Copy}"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
-                    <MenuFlyoutItem x:Name="SaveItem" Text="To file…" Click="SaveClick">
+                    <MenuFlyoutItem x:Name="SaveItem" x:Uid="ToFileMenuFlyoutItem" Click="SaveClick">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Save}"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
-                    <MenuFlyoutItem x:Name="ShareItem" Text="Share" Click="ShareClick">
+                    <MenuFlyoutItem x:Name="ShareItem" x:Uid="ShareMenuFlyoutItem" Click="ShareClick">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Share}"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
                 </MenuFlyoutSubItem>
                 <MenuFlyoutSeparator/>
-                <MenuFlyoutItem x:Name="ClearItem" Text="Clear" Click="ClearClick"
+                <MenuFlyoutItem x:Name="ClearItem" x:Uid="ClearMenuFlyoutItem" Click="ClearClick"
                                 Foreground="{ThemeResource SystemFillColorCriticalBrush}">
                     <MenuFlyoutItem.Icon>
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Delete}"
@@ -49,7 +49,7 @@
             </MenuFlyout>
         </FlyoutBase.AttachedFlyout>
 
-        <TextBox x:Name="Search" Margin="0,0,0,12" PlaceholderText="Search"
+        <TextBox x:Name="Search" Margin="0,0,0,12" x:Uid="SearchTextBox"
                  Visibility="Collapsed" TextChanged="Filter" KeyDown="SearchKeyDown"/>
         <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="0">
             <Grid>

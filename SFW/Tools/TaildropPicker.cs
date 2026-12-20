@@ -39,7 +39,7 @@ internal sealed partial class ToolsPage
         public void Add(IEnumerable<string> paths)
         {
             if (!_batch.IsEnabled && _dialog == null) _paths.Clear();
-            _paths.UnionWith(paths.Where(Path.IsPathFullyQualified));
+            _paths.UnionWith(paths);
             if (_paths.Count == 0) return;
             _batch.Stop();
             _batch.Start();
@@ -92,7 +92,7 @@ internal sealed partial class ToolsPage
                 XamlRoot = root,
                 Title = "Taildrop",
                 Content = scroll,
-                CloseButtonText = "Cancel",
+                CloseButtonText = L.Get("Cancel"),
             };
             _dialog = dialog;
             Render();
@@ -119,7 +119,7 @@ internal sealed partial class ToolsPage
             {
                 _body.Children.Add(new TextBlock
                 {
-                    Text = "The sing-box service is not running",
+                    Text = L.Get("ServiceNotRunning"),
                     Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
                     TextWrapping = TextWrapping.Wrap,
                 });
@@ -141,7 +141,7 @@ internal sealed partial class ToolsPage
             {
                 _body.Children.Add(new TextBlock
                 {
-                    Text = "This server does not support Taildrop",
+                    Text = L.Get("ThisServerDoesNotSupportTaildrop"),
                     Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
                     TextWrapping = TextWrapping.Wrap,
                 });
@@ -164,7 +164,7 @@ internal sealed partial class ToolsPage
             {
                 _body.Children.Add(new TextBlock
                 {
-                    Text = "No devices can receive files",
+                    Text = L.Get("NoDevicesCanReceiveFiles"),
                     Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
                     TextWrapping = TextWrapping.Wrap,
                 });

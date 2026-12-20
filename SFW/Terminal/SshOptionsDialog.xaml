@@ -9,30 +9,30 @@
     </ContentDialog.Resources>
     <Grid RowDefinitions="Auto,Auto">
         <settings:SettingsGroup Width="420">
-            <settings:SettingsCard Header="Username">
+            <settings:SettingsCard x:Uid="UsernameLabelSettingsCard">
                 <TextBox
                     x:Name="UsernameBox"
-                    AutomationProperties.Name="Username"
+                    x:Uid="UsernameLabelTextBox"
                     IsSpellCheckEnabled="False"
                     IsTextPredictionEnabled="False"
                     KeyDown="OnFieldKeyDown"
                     Style="{StaticResource SettingsTextBoxStyle}"
                     TextChanged="OnUsernameChanged" />
             </settings:SettingsCard>
-            <settings:SettingsCard Header="Terminal type">
+            <settings:SettingsCard x:Uid="TerminalTypeSettingsCard">
                 <TextBox
                     x:Name="TerminalTypeBox"
-                    AutomationProperties.Name="Terminal type"
+                    x:Uid="TerminalTypeTextBox"
                     IsSpellCheckEnabled="False"
                     IsTextPredictionEnabled="False"
                     KeyDown="OnFieldKeyDown"
                     PlaceholderText="xterm-256color"
                     Style="{StaticResource SettingsTextBoxStyle}" />
             </settings:SettingsCard>
-            <settings:SettingsCard Header="Remember options">
+            <settings:SettingsCard x:Uid="RememberOptionsSettingsCard">
                 <ToggleSwitch
                     x:Name="RememberSwitch"
-                    AutomationProperties.Name="Remember options"
+                    x:Uid="RememberOptionsToggleSwitch"
                     Style="{StaticResource SettingsToggleSwitchStyle}" />
             </settings:SettingsCard>
         </settings:SettingsGroup>
@@ -42,9 +42,9 @@
                     x:Name="ConnectButton"
                     MinWidth="96"
                     Click="OnConnectClick"
-                    Content="Connect"
+                    x:Uid="ConnectButton"
                     Style="{StaticResource AccentButtonStyle}" />
-                <Button MinWidth="96" Click="OnCancelClick" Content="Cancel" />
+                <Button MinWidth="96" Click="OnCancelClick" x:Uid="CancelButton" />
             </StackPanel>
         </Grid>
     </Grid>

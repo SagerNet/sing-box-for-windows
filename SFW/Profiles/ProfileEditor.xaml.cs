@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -40,12 +41,14 @@ public sealed partial class ProfileEditor : Window
     private bool _saving;
     private bool _confirming;
     private bool _closed;
+    private int _emptyMatch = -1;
 
     internal ProfileEditor(ProfileStore store, Profile profile, string content)
     {
         _store = store;
         _profile = profile;
         InitializeComponent();
+        Panel.FlowDirection = L.Direction;
         AppTheme.SetTitleBar(this, EditorTitle);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"));
         var scale = DpiScale();
@@ -174,7 +177,7 @@ public sealed partial class ProfileEditor : Window
     {
         var current = CurrentProfile();
         EditorTitle.Title = (Save.IsEnabled ? "• " : "") + current.Name;
-        EditorTitle.Subtitle = current.IsRemote ? "Read only" : "";
+        EditorTitle.Subtitle = current.IsRemote ? L.Get("ReadOnly") : "";
         Title = EditorTitle.Title;
     }
 
@@ -210,17 +213,17 @@ public sealed partial class ProfileEditor : Window
         var menu = new MenuFlyout();
         if (!_profile.IsRemote)
         {
-            var undo = new MenuFlyoutItem { Text = "Undo", Icon = AppIcons.Create(AppIcons.ArrowUndo) };
+            var undo = new MenuFlyoutItem { Text = L.Get("Undo"), Icon = AppIcons.Create(AppIcons.ArrowUndo) };
             undo.Click += OnUndo;
-            var redo = new MenuFlyoutItem { Text = "Redo", Icon = AppIcons.Create(AppIcons.ArrowRedo) };
+            var redo = new MenuFlyoutItem { Text = L.Get("Redo"), Icon = AppIcons.Create(AppIcons.ArrowRedo) };
             redo.Click += OnRedo;
-            var cut = new MenuFlyoutItem { Text = "Cut", Icon = AppIcons.Create(AppIcons.Cut) };
+            var cut = new MenuFlyoutItem { Text = L.Get("Cut"), Icon = AppIcons.Create(AppIcons.Cut) };
             cut.Click += async (_, _) => await CopySelectionAsync(cut: true);
-            var copy = new MenuFlyoutItem { Text = "Copy", Icon = AppIcons.Create(AppIcons.Copy) };
+            var copy = new MenuFlyoutItem { Text = L.Get("Copy"), Icon = AppIcons.Create(AppIcons.Copy) };
             copy.Click += async (_, _) => await CopySelectionAsync(cut: false);
-            var paste = new MenuFlyoutItem { Text = "Paste", Icon = AppIcons.Create(AppIcons.ClipboardPaste) };
+            var paste = new MenuFlyoutItem { Text = L.Get("Paste"), Icon = AppIcons.Create(AppIcons.ClipboardPaste) };
             paste.Click += async (_, _) => await PastePlainTextAsync();
-            var selectAll = new MenuFlyoutItem { Text = "Select all", Icon = AppIcons.Create(AppIcons.SelectAllOn) };
+            var selectAll = new MenuFlyoutItem { Text = L.Get("SelectAll"), Icon = AppIcons.Create(AppIcons.SelectAllOn) };
             selectAll.Click += (_, _) => _document.SelectAll();
             menu.Items.Add(undo);
             menu.Items.Add(redo);
@@ -245,9 +248,9 @@ public sealed partial class ProfileEditor : Window
         }
         else
         {
-            var copy = new MenuFlyoutItem { Text = "Copy", Icon = AppIcons.Create(AppIcons.Copy) };
+            var copy = new MenuFlyoutItem { Text = L.Get("Copy"), Icon = AppIcons.Create(AppIcons.Copy) };
             copy.Click += async (_, _) => await CopySelectionAsync(cut: false);
-            var selectAll = new MenuFlyoutItem { Text = "Select all", Icon = AppIcons.Create(AppIcons.SelectAllOn) };
+            var selectAll = new MenuFlyoutItem { Text = L.Get("SelectAll"), Icon = AppIcons.Create(AppIcons.SelectAllOn) };
             selectAll.Click += (_, _) => _document.SelectAll();
             menu.Items.Add(copy);
             menu.Items.Add(selectAll);
@@ -273,7 +276,7 @@ public sealed partial class ProfileEditor : Window
         }
         catch (Exception error)
         {
-            if (!_closed) await ErrorDialog.ShowAsync(Panel.XamlRoot, cut ? "Couldn’t cut" : "Couldn’t copy", error);
+            if (!_closed) await ErrorDialog.ShowAsync(Panel.XamlRoot, cut ? L.Get("CouldntCut") : L.Get("CouldntCopy"), error);
         }
     }
 
@@ -289,7 +292,7 @@ public sealed partial class ProfileEditor : Window
         }
         catch (Exception error)
         {
-            if (!_closed) await ErrorDialog.ShowAsync(Panel.XamlRoot, "Couldn’t paste", error);
+            if (!_closed) await ErrorDialog.ShowAsync(Panel.XamlRoot, L.Get("CouldntPaste"), error);
         }
     }
 
@@ -306,11 +309,11 @@ public sealed partial class ProfileEditor : Window
                 var dialog = new ContentDialog
                 {
                     XamlRoot = Panel.XamlRoot,
-                    Title = $"Save changes to “{CurrentProfile().Name}”?",
-                    PrimaryButtonText = "Save",
-                    SecondaryButtonText = "Don’t save",
+                    Title = L.Format("SaveProfileChangesPrompt", CurrentProfile().Name),
+                    PrimaryButtonText = L.Get("Save"),
+                    SecondaryButtonText = L.Get("DontSave"),
                     SecondaryButtonStyle = AppTheme.Style("DestructiveButtonStyle"),
-                    CloseButtonText = "Cancel",
+                    CloseButtonText = L.Get("Cancel"),
                     DefaultButton = ContentDialogButton.Primary,
                 };
                 var result = await DialogQueue.ShowAsync(dialog);
@@ -536,14 +539,14 @@ public sealed partial class ProfileEditor : Window
 
     private void OnCloseFind(object sender, RoutedEventArgs args) => CloseFind();
 
-    private void OnFindTextChanged(object sender, TextChangedEventArgs args)
-    {
-        FindStatus.Visibility = Visibility.Collapsed;
-        UpdateFindControls();
-    }
+    private void OnFindTextChanged(object sender, TextChangedEventArgs args) => UpdateFindControls();
+
+    private void OnFindOptionClick(object sender, RoutedEventArgs args) => UpdateFindControls();
 
     private void UpdateFindControls()
     {
+        _emptyMatch = -1;
+        FindStatus.Visibility = Visibility.Collapsed;
         var hasQuery = Find.Text.Length > 0;
         FindPrevious.IsEnabled = FindNext.IsEnabled = hasQuery;
         ReplaceOne.IsEnabled = ReplaceAll.IsEnabled = hasQuery;
@@ -575,39 +578,20 @@ public sealed partial class ProfileEditor : Window
         ReplaceGlyph.Glyph = show ? AppIcons.ChevronDown : AppIcons.ChevronRight;
     }
 
-    private void OnReplace(object sender, RoutedEventArgs args)
-    {
-        if (_saving || Find.Text.Length == 0) return;
-        if (_document.SelectedText.Equals(Find.Text, StringComparison.OrdinalIgnoreCase)) Insert(Replacement.Text);
-        FindMatch(forward: true);
-    }
+    private void OnReplace(object sender, RoutedEventArgs args) => Search(SearchAction.Replace);
 
-    private void OnReplaceAll(object sender, RoutedEventArgs args)
-    {
-        if (_saving || Find.Text.Length == 0) return;
-        var next = _document.Text.Replace(Find.Text, Replacement.Text, StringComparison.OrdinalIgnoreCase);
-        if (next == _document.Text)
-        {
-            FindStatus.Visibility = Visibility.Visible;
-            return;
-        }
-        FindStatus.Visibility = Visibility.Collapsed;
-        _document.SelectAll();
-        _document.SelectedText = next;
-        _document.Select(0, 0);
-        Editor.Focus(FocusState.Programmatic);
-    }
+    private void OnReplaceAll(object sender, RoutedEventArgs args) => Search(SearchAction.ReplaceAll);
 
     private void OnFindNextShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
-        FindMatch(forward: true);
+        Search(SearchAction.Next);
     }
 
     private void OnFindPreviousShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
-        FindMatch(forward: false);
+        Search(SearchAction.Previous);
     }
 
     private void OnFindKeyDown(object sender, KeyRoutedEventArgs args)
@@ -622,7 +606,7 @@ public sealed partial class ProfileEditor : Window
         args.Handled = true;
         var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
             .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
-        FindMatch(forward: !shift);
+        Search(shift ? SearchAction.Previous : SearchAction.Next);
     }
 
     private void OnReplaceKeyDown(object sender, KeyRoutedEventArgs args)
@@ -639,41 +623,85 @@ public sealed partial class ProfileEditor : Window
         }
     }
 
-    private void OnFindNext(object sender, RoutedEventArgs args) => FindMatch(forward: true);
+    private void OnFindNext(object sender, RoutedEventArgs args) => Search(SearchAction.Next);
 
-    private void OnFindPrevious(object sender, RoutedEventArgs args) => FindMatch(forward: false);
+    private void OnFindPrevious(object sender, RoutedEventArgs args) => Search(SearchAction.Previous);
 
-    private void FindMatch(bool forward)
+    private enum SearchAction { Next, Previous, Replace, ReplaceAll }
+
+    private static string Unquote(string value) =>
+        Regex.Replace(value, @"\\[nrt\\]", match => Regex.Unescape(match.Value));
+
+    private void Search(SearchAction action)
     {
-        var query = Find.Text;
-        if (query.Length == 0) return;
-        var text = _document.Text;
-        int index;
-        if (forward)
-        {
-            var start = Math.Min(text.Length, _document.SelectionStart + _document.SelectionLength);
-            index = text.IndexOf(query, start, StringComparison.OrdinalIgnoreCase);
-            if (index < 0) index = text.IndexOf(query, StringComparison.OrdinalIgnoreCase);
-        }
-        else
-        {
-            var start = _document.SelectionStart - 1;
-            index = start >= 0 ? text.LastIndexOf(query, start, StringComparison.OrdinalIgnoreCase) : -1;
-            if (index < 0) index = text.LastIndexOf(query, StringComparison.OrdinalIgnoreCase);
-        }
-        if (index < 0)
-        {
-            FindStatus.Visibility = Visibility.Visible;
-            return;
-        }
+        if (Find.Text.Length == 0 || _saving) return;
         FindStatus.Visibility = Visibility.Collapsed;
-        _document.Select(index, query.Length);
-        if (FindBar.Visibility != Visibility.Visible) return;
-        var startRect = _document.GetRectFromCharacterIndex(index, false);
-        var endRect = _document.GetRectFromCharacterIndex(index + query.Length, false);
-        var overlaps = startRect.Top < FindBar.ActualHeight + FindBar.Margin.Top &&
-            endRect.Right > Editor.ActualWidth - FindBar.Margin.Right - FindBar.ActualWidth;
-        FindBar.VerticalAlignment = overlaps ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        var backward = action == SearchAction.Previous;
+        var options = RegexOptions.Multiline | RegexOptions.CultureInvariant;
+        if (!MatchCase.IsChecked) options |= RegexOptions.IgnoreCase;
+        if (backward) options |= RegexOptions.RightToLeft;
+        var pattern = UseRegex.IsChecked ? Find.Text : Regex.Escape(Unquote(Find.Text));
+        if (MatchWord.IsChecked) pattern = $@"(?<!\w)(?:{pattern})(?!\w)";
+        try
+        {
+            var query = new Regex(pattern, options);
+            var text = _document.Text.Replace('\r', '\n');
+            var start = _document.SelectionStart;
+            var end = start + _document.SelectionLength;
+            var cursor = backward ? start : end;
+            if (action is SearchAction.Replace or SearchAction.ReplaceAll)
+            {
+                var replacement = Unquote(Replacement.Text);
+                if (!UseRegex.IsChecked) replacement = replacement.Replace("$", "$$");
+                if (action == SearchAction.ReplaceAll)
+                {
+                    var result = query.Replace(text, replacement);
+                    if (ReferenceEquals(result, text)) ShowSearchStatus(L.Get("NoMatches"));
+                    else
+                    {
+                        _document.SelectAll();
+                        _document.SelectedText = result;
+                        _document.Select(0, 0);
+                        Editor.Focus(FocusState.Programmatic);
+                    }
+                    return;
+                }
+                var selected = query.Match(text, start);
+                if (selected.Success && selected.Index == start && selected.Length == end - start)
+                {
+                    Insert(selected.Result(replacement));
+                    text = _document.Text.Replace('\r', '\n');
+                    cursor = _document.SelectionStart;
+                }
+            }
+            if (start == end && start == _emptyMatch) cursor += backward ? -1 : 1;
+            var match = cursor >= 0 && cursor <= text.Length ? query.Match(text, cursor) : Match.Empty;
+            if (!match.Success) match = query.Match(text);
+            if (!match.Success)
+            {
+                ShowSearchStatus(L.Get("NoMatches"));
+                return;
+            }
+            _emptyMatch = match.Length == 0 ? match.Index : -1;
+            _document.Select(match.Index, match.Length);
+            if (FindBar.Visibility != Visibility.Visible) return;
+            var startRect = _document.GetRectFromCharacterIndex(match.Index, false);
+            var endRect = _document.GetRectFromCharacterIndex(match.Index + match.Length, false);
+            var overlaps = startRect.Top < FindBar.ActualHeight + FindBar.Margin.Top &&
+                endRect.Right > Editor.ActualWidth - FindBar.Margin.Right - FindBar.ActualWidth;
+            FindBar.VerticalAlignment = overlaps ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        }
+        catch (RegexParseException error)
+        {
+            ShowSearchStatus(L.Get("InvalidPattern"), error.Message);
+        }
+    }
+
+    private void ShowSearchStatus(string message, string? detail = null)
+    {
+        FindStatus.Text = message;
+        ToolTipService.SetToolTip(FindStatus, detail ?? message);
+        FindStatus.Visibility = Visibility.Visible;
     }
 
     private async void OnCompleteShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -718,7 +746,7 @@ public sealed partial class ProfileEditor : Window
         {
             if (_closed || request != _completionRequest) return;
             HideCompletion();
-            if (requested) await ErrorDialog.ShowAsync(Panel.XamlRoot, "Couldn’t load suggestions", error);
+            if (requested) await ErrorDialog.ShowAsync(Panel.XamlRoot, L.Get("CouldntLoadSuggestions"), error);
             else System.Diagnostics.Trace.TraceWarning($"Profile suggestions: {error.Message}");
         }
     }
@@ -881,7 +909,7 @@ public sealed partial class ProfileEditor : Window
             Clipboard.SetContent(data);
             Clipboard.Flush();
         }
-        catch (Exception error) { await ErrorDialog.ShowAsync(Panel.XamlRoot, "Couldn’t copy", error); }
+        catch (Exception error) { await ErrorDialog.ShowAsync(Panel.XamlRoot, L.Get("CouldntCopy"), error); }
     }
 
     private async void OnFormat(object sender, RoutedEventArgs args)
@@ -927,7 +955,7 @@ public sealed partial class ProfileEditor : Window
         try
         {
             var current = _store.Items.FirstOrDefault(p => p.Id == _profile.Id)
-                ?? throw new InvalidOperationException("Profile not found.");
+                ?? throw new InvalidOperationException(L.Get("ProfileNotFound"));
             await _store.SaveAsync(current, _document.Text.ReplaceLineEndings("\n"));
             _original = _document.Text;
             Undo.IsEnabled = _document.CanUndo;
@@ -938,7 +966,7 @@ public sealed partial class ProfileEditor : Window
         catch (Exception error)
         {
             Save.IsEnabled = true;
-            await ErrorDialog.ShowAsync(Panel.XamlRoot, "Couldn’t save profile", error);
+            await ErrorDialog.ShowAsync(Panel.XamlRoot, L.Get("CouldntSaveProfile"), error);
             return false;
         }
         finally

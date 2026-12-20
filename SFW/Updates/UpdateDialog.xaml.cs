@@ -23,8 +23,8 @@ public sealed partial class UpdateDialog : ContentDialog
         _runtime = runtime;
         _closing = closing;
         InitializeComponent();
-        Title = info.IsPrerelease ? "A new beta release is available" : "A new release is available";
-        VersionText.Text = $"Version {info.VersionName}" +
+        Title = info.IsPrerelease ? L.Get("ANewBetaReleaseIsAvailable") : L.Get("ANewReleaseIsAvailable");
+        VersionText.Text = L.Format("VersionLabel", info.VersionName) +
             (info.FileSize > 0 ? $" ({Libbox.FormatBytes(info.FileSize)})" : "");
         if (string.IsNullOrWhiteSpace(info.ReleaseNotes))
         {
@@ -70,7 +70,7 @@ public sealed partial class UpdateDialog : ContentDialog
     private async void OnUpdateClick(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
-        SetBusy(true, "Downloading…", indeterminate: true);
+        SetBusy(true, L.Get("Downloading"), indeterminate: true);
         FileStream? installer = null;
         try
         {
@@ -84,7 +84,7 @@ public sealed partial class UpdateDialog : ContentDialog
             _closing.ThrowIfCancellationRequested();
             var path = installer.Name;
 
-            AutomationProperties.SetName(ProgressBar, "Installing…");
+            AutomationProperties.SetName(ProgressBar, L.Get("Installing"));
             ProgressBar.IsIndeterminate = true;
             if (_runtime.LocalServiceAvailable)
             {
@@ -100,21 +100,21 @@ public sealed partial class UpdateDialog : ContentDialog
                     await DialogQueue.ShowAlertAsync(new AlertState(
                         Title: result switch
                         {
-                            Libbox.UpdateSignerMismatch => "Signature mismatch",
-                            Libbox.UpdateNotNewer => "Not a newer version",
-                            _ => throw new InvalidOperationException("The Windows service returned an unknown update result."),
+                            Libbox.UpdateSignerMismatch => L.Get("SignatureMismatch"),
+                            Libbox.UpdateNotNewer => L.Get("NotANewerVersion"),
+                            _ => throw new InvalidOperationException(L.Get("UnknownUpdateResult")),
                         },
-                        Message: "Continue installation?",
+                        Message: L.Get("ContinueInstallation"),
                         Actions:
                         [
-                            new AlertAction("Continue", AlertRole.Destructive, IsDefault: true, Perform: () => confirmed = true),
-                            new AlertAction("Cancel", AlertRole.Cancel),
+                            new AlertAction(L.Get("Continue"), AlertRole.Destructive, IsDefault: true, Perform: () => confirmed = true),
+                            new AlertAction(L.Get("Cancel"), AlertRole.Cancel),
                         ]), XamlRoot);
                     if (!confirmed || _closing.IsCancellationRequested)
                     {
                         return;
                     }
-                    SetBusy(true, "Installing…", indeterminate: true);
+                    SetBusy(true, L.Get("Installing"), indeterminate: true);
                     RunInstaller(path);
                 }
             }
@@ -135,7 +135,7 @@ public sealed partial class UpdateDialog : ContentDialog
             SetBusy(false);
             if (!_closing.IsCancellationRequested)
             {
-                await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t update sing-box", error);
+                await ErrorDialog.ShowAsync(XamlRoot, L.Get("CouldntUpdateSingBox"), error);
             }
         }
         finally
@@ -152,7 +152,7 @@ public sealed partial class UpdateDialog : ContentDialog
             Verb = "runas",
             Arguments = "--updated --force-run",
             WorkingDirectory = Path.GetDirectoryName(path)!,
-        }) ?? throw new InvalidOperationException("Could not start the installer.");
+        }) ?? throw new InvalidOperationException(L.Get("CouldNotStartTheInstaller"));
     }
 
     private void SetBusy(bool busy, string stage = "", bool indeterminate = false)

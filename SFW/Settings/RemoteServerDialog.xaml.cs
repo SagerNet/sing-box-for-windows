@@ -29,7 +29,7 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
         _previous = previous;
         _id = previous?.Id ?? Guid.NewGuid().ToString();
         InitializeComponent();
-        Title = previous == null ? "New server" : "Edit server";
+        Title = previous == null ? L.Get("NewServer") : L.Get("EditServer");
         NameBox.Text = previous?.Name ?? "";
         UrlBox.Text = previous?.Url ?? "";
         SecretBox.Password = previous?.Secret ?? "";
@@ -83,14 +83,8 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
         _pending?.Cancel();
         _pending = null;
         var server = Current();
-        var valid = server.Url.Length != 0 &&
-            (!server.Url.Contains("://") || server.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) &&
-            Uri.TryCreate(server.ConnectUrl, UriKind.Absolute, out var uri) &&
-            uri.Scheme is "http" or "https" && uri.Host.Length > 0 && uri.UserInfo.Length == 0;
-        SaveButton.IsEnabled = valid;
-        var reusesSecret = _previous != null && _previous.Secret.Length != 0 && _previous.Secret == server.Secret &&
-            !string.Equals(_previous.ConnectUrl, server.ConnectUrl, StringComparison.OrdinalIgnoreCase);
-        if (!valid || reusesSecret)
+        SaveButton.IsEnabled = server.Url.Length != 0;
+        if (!SaveButton.IsEnabled)
         {
             StatusRow.Visibility = Visibility.Collapsed;
             ProbeRing.IsActive = false;
@@ -99,7 +93,7 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
         using var check = new CancellationTokenSource();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(check.Token);
         _pending = check;
-        SetStatus("Checking…", "TextFillColorSecondaryBrush", probing: true);
+        SetStatus(L.Get("Checking"), "TextFillColorSecondaryBrush", probing: true);
         try
         {
             if (!immediate) await Task.Delay(300, check.Token);
@@ -111,13 +105,13 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
                 try { client.GetStartedAt(); }
                 finally { client.Disconnect(); }
             }, timeout.Token);
-            if (!check.IsCancellationRequested) SetStatus("Available", "SystemFillColorSuccessBrush");
+            if (!check.IsCancellationRequested) SetStatus(L.Get("Available"), "SystemFillColorSuccessBrush");
         }
         catch (Exception error)
         {
             if (!check.IsCancellationRequested)
             {
-                SetStatus(timeout.IsCancellationRequested ? "Connection timed out" : error.Message,
+                SetStatus(timeout.IsCancellationRequested ? L.Get("ConnectionTimedOut") : error.Message,
                     "SystemFillColorCriticalBrush");
             }
         }

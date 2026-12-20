@@ -96,7 +96,7 @@ public sealed partial class ProfilePickerDialog : ContentDialog
 
     private async void OnItemClick(object sender, ItemClickEventArgs args)
     {
-        if (_editing || args.ClickedItem is not ProfilePickerRow row || row.IsUpdating) return;
+        if (_editing || args.ClickedItem is not ProfilePickerRow row) return;
         try
         {
             _store.Select(row.Profile.Id);
@@ -105,7 +105,7 @@ public sealed partial class ProfilePickerDialog : ContentDialog
         catch (Exception error)
         {
             Render();
-            await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t select profile", error);
+            await ErrorDialog.ShowAsync(XamlRoot, L.Get("CouldntSelectProfile"), error);
         }
     }
 
@@ -127,7 +127,7 @@ public sealed partial class ProfilePickerDialog : ContentDialog
         }
         catch (Exception error)
         {
-            await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t reorder profiles", error);
+            await ErrorDialog.ShowAsync(XamlRoot, L.Get("CouldntReorderProfiles"), error);
         }
         Render();
     }
@@ -160,18 +160,18 @@ public sealed partial class ProfilePickerDialog : ContentDialog
     {
         var flyout = new MenuFlyout();
 
-        var edit = new MenuFlyoutItem { Text = "Edit", Icon = AppIcons.Create(AppIcons.Edit) };
+        var edit = new MenuFlyoutItem { Text = L.Get("Edit"), Icon = AppIcons.Create(AppIcons.Edit) };
         edit.Click += async (_, _) => await _controller.EditAsync(profile);
         flyout.Items.Add(edit);
 
         if (profile.CanRefresh)
         {
-            var update = new MenuFlyoutItem { Text = "Update", Icon = AppIcons.Create(AppIcons.ArrowClockwise) };
+            var update = new MenuFlyoutItem { Text = L.Get("Update"), Icon = AppIcons.Create(AppIcons.ArrowClockwise) };
             update.Click += async (_, _) => await _controller.UpdateAsync(profile);
             flyout.Items.Add(update);
         }
 
-        var share = new MenuFlyoutSubItem { Text = "Share", Icon = AppIcons.Create(AppIcons.Share) };
+        var share = new MenuFlyoutSubItem { Text = L.Get("Share"), Icon = AppIcons.Create(AppIcons.Share) };
         _controller.PopulateShareItems(share.Items, profile);
         flyout.Items.Add(share);
 

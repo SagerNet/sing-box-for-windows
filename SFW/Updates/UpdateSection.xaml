@@ -5,38 +5,38 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:settings="using:SFW.Settings">
     <settings:SettingsGroup>
-        <settings:SettingsCard Header="Check for updates automatically" Glyph="{x:Bind ui:AppIcons.Clock}">
+        <settings:SettingsCard x:Uid="CheckForUpdatesAutomaticallySettingsCard" Glyph="{x:Bind ui:AppIcons.Clock}">
             <ToggleSwitch x:Name="Automatic"
-                          AutomationProperties.Name="Check for updates automatically"
+                          x:Uid="CheckForUpdatesAutomaticallyToggleSwitch"
                           Style="{StaticResource SettingsToggleSwitchStyle}" />
         </settings:SettingsCard>
-        <settings:SettingsCard Header="Update track" Glyph="{x:Bind ui:AppIcons.Branch}">
+        <settings:SettingsCard x:Uid="UpdateTrackSettingsCard" Glyph="{x:Bind ui:AppIcons.Branch}">
             <ComboBox x:Name="Channel"
-                      AutomationProperties.Name="Update track"
+                      x:Uid="UpdateTrackComboBox"
                       Style="{StaticResource SettingsComboBoxStyle}">
-                <x:String>Stable</x:String>
-                <x:String>Beta</x:String>
+                <ComboBoxItem x:Uid="StableComboBoxItem" />
+                <ComboBoxItem x:Uid="BetaComboBoxItem" />
             </ComboBox>
         </settings:SettingsCard>
         <settings:SettingsCard x:Name="TokenCard"
                                Style="{StaticResource SettingsNavigationCardStyle}"
-                               Header="GitHub token"
+                               x:Uid="GitHubTokenSettingsCard"
                                Glyph="{x:Bind ui:AppIcons.Key}"
                                Click="EditTokenClick" />
         <settings:SettingsCard x:Name="CheckCard"
                                Style="{StaticResource SettingsActionCardStyle}"
-                               Header="Check for updates"
+                               x:Uid="CheckForUpdatesSettingsCard"
                                Glyph="{x:Bind ui:AppIcons.ArrowClockwise}"
                                Click="CheckClick">
             <settings:SettingsCard.ContextFlyout>
                 <MenuFlyout>
-                    <MenuFlyoutItem x:Name="ForceCheckItem" Text="Force show latest version as update" Click="ForceCheckClick" />
+                    <MenuFlyoutItem x:Name="ForceCheckItem" x:Uid="ForceShowLatestVersionAsUpdateMenuFlyoutItem" Click="ForceCheckClick" />
                 </MenuFlyout>
             </settings:SettingsCard.ContextFlyout>
         </settings:SettingsCard>
         <settings:SettingsCard x:Name="Available"
                                Style="{StaticResource SettingsActionCardStyle}"
-                               Header="Update"
+                               x:Uid="UpdateSettingsCard"
                                Glyph="{x:Bind ui:AppIcons.ArrowDownload}"
                                Visibility="Collapsed"
                                Click="ViewClick">

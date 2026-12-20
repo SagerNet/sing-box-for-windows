@@ -28,7 +28,7 @@ public sealed partial class LogsPage : UserControl
     private readonly FontIcon _pauseGlyph = AppIcons.Create(AppIcons.Pause);
     private readonly List<LogLine> _filtered = [];
     private long _read;
-    private bool _paused;
+    private List<LogLine>? _snapshot;
     private int _levelIndex;
     private int _threshold;
     private string _query = "";
@@ -37,6 +37,7 @@ public sealed partial class LogsPage : UserControl
     private int _highlightOffset;
     private TextHighlighter? _highlighter;
 
+    private bool Paused => _snapshot != null;
     internal FrameworkElement Actions { get; }
 
     internal LogsPage(Window window, RuntimeController runtime)
@@ -52,8 +53,8 @@ public sealed partial class LogsPage : UserControl
             Padding = new Thickness(0),
             Content = AppIcons.Create(AppIcons.Search),
         };
-        ToolTipService.SetToolTip(_searchToggle, "Search");
-        AutomationProperties.SetName(_searchToggle, "Search");
+        ToolTipService.SetToolTip(_searchToggle, L.Get("Search"));
+        AutomationProperties.SetName(_searchToggle, L.Get("Search"));
         _searchToggle.Checked += (_, _) =>
         {
             Search.Visibility = Visibility.Visible;
@@ -84,8 +85,8 @@ public sealed partial class LogsPage : UserControl
             Content = AppIcons.Create(AppIcons.MoreHorizontal),
         };
         more.Click += (_, _) => OptionsMenu.ShowAt(more);
-        ToolTipService.SetToolTip(more, "More options");
-        AutomationProperties.SetName(more, "More options");
+        ToolTipService.SetToolTip(more, L.Get("MoreOptions"));
+        AutomationProperties.SetName(more, L.Get("MoreOptions"));
 
         Actions = new StackPanel
         {
@@ -98,7 +99,7 @@ public sealed partial class LogsPage : UserControl
         _timer.Tick += (_, _) => Refresh(forceScroll: false);
         runtime.LogsUpdated += () =>
         {
-            if (IsLoaded && !_paused && !_timer.IsEnabled) _timer.Start();
+            if (IsLoaded && !Paused && !_timer.IsEnabled) _timer.Start();
         };
         runtime.Changed += () =>
         {
@@ -141,22 +142,22 @@ public sealed partial class LogsPage : UserControl
         Refresh(forceScroll: true);
     }
 
-    private void PauseClick(object sender, RoutedEventArgs e) => SetPaused(!_paused);
+    private void PauseClick(object sender, RoutedEventArgs e) => SetPaused(!Paused);
 
     private void SetPaused(bool pause)
     {
-        if (pause == _paused) return;
+        if (pause == Paused) return;
         if (pause) Refresh(forceScroll: false);
-        _paused = pause;
+        _snapshot = pause ? [.. _runtime.Logs] : null;
         UpdatePauseButton();
         if (!pause) Refresh(forceScroll: true);
     }
 
     private void UpdatePauseButton()
     {
-        var label = _paused ? "Resume" : "Pause";
-        _pauseGlyph.Glyph = _paused ? AppIcons.Play : AppIcons.Pause;
-        _pauseButton.Style = (Style)Application.Current.Resources[_paused ? "AccentButtonStyle" : "DefaultButtonStyle"];
+        var label = Paused ? L.Get("Resume") : L.Get("Pause");
+        _pauseGlyph.Glyph = Paused ? AppIcons.Play : AppIcons.Pause;
+        _pauseButton.Style = (Style)Application.Current.Resources[Paused ? "AccentButtonStyle" : "DefaultButtonStyle"];
         ToolTipService.SetToolTip(_pauseButton, label);
         AutomationProperties.SetName(_pauseButton, label);
     }
@@ -186,20 +187,20 @@ public sealed partial class LogsPage : UserControl
             {
                 var picker = new FileSavePicker { SuggestedFileName = name };
                 InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_window));
-                picker.FileTypeChoices.Add("Text", new List<string> { ".txt", ".log" });
+                picker.FileTypeChoices.Add(L.Get("Text"), new List<string> { ".txt", ".log" });
                 if (await picker.PickSaveFileAsync() is { } file) await File.WriteAllTextAsync(file.Path, text);
             }
         }
         catch (Exception error)
         {
-            await ErrorDialog.ShowAsync(_window.Content.XamlRoot, "Export failed", error);
+            await ErrorDialog.ShowAsync(_window.Content.XamlRoot, L.Get("ExportFailed"), error);
         }
     }
 
     private async void ClearClick(object sender, RoutedEventArgs e)
     {
         if (!await _runtime.ClearLogsAsync()) return;
-        if (_paused) SetPaused(false);
+        if (Paused) SetPaused(false);
         else Refresh(forceScroll: true);
     }
 
@@ -235,22 +236,21 @@ public sealed partial class LogsPage : UserControl
 
     private bool FilterLogs(string query, int threshold, out int expired)
     {
-        var logs = _runtime.Logs;
+        var logs = _snapshot ?? _runtime.Logs;
         expired = 0;
         if (_query != query || _threshold != threshold)
         {
             _query = query;
             _threshold = threshold;
-            if (!_paused) _read = _runtime.LogsWritten;
+            if (!Paused) _read = _runtime.LogsWritten;
             _filtered.Clear();
             foreach (var line in logs)
             {
-                if (line.Sequence >= _read) break;
                 if (Matches(line)) _filtered.Add(line);
             }
             return true;
         }
-        if (_paused) return false;
+        if (Paused) return false;
         var first = _runtime.LogsWritten - logs.Count;
         while (expired < _filtered.Count && _filtered[expired].Sequence < first) expired++;
         _filtered.RemoveRange(0, expired);
@@ -298,7 +298,7 @@ public sealed partial class LogsPage : UserControl
         }
 
         var wasEmpty = _rendered == 0;
-        var scroll = !_paused && (forceScroll || rebuilt || wasEmpty
+        var scroll = !Paused && (forceScroll || rebuilt || wasEmpty
             || Scroller.VerticalOffset >= Scroller.ScrollableHeight - 44);
         var inlines = LogText.Inlines;
         if (drop == _rendered) inlines.Clear();
@@ -335,22 +335,22 @@ public sealed partial class LogsPage : UserControl
     private void ScrollToEnd(object? sender, object args)
     {
         Scroller.LayoutUpdated -= ScrollToEnd;
-        if (!_paused && IsLoaded) Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
+        if (!Paused && IsLoaded) Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
     }
 
     private void UpdateEmptyState()
     {
-        var empty = _rendered == 0 && _runtime.Logs.Count == 0;
+        var empty = _rendered == 0 && (_snapshot ?? _runtime.Logs).Count == 0;
         var connecting = empty && _runtime.Phase == ServicePhase.Connecting;
         EmptySpinner.IsActive = connecting;
         EmptySpinner.Visibility = connecting ? Visibility.Visible : Visibility.Collapsed;
         EmptyText.Text = _rendered > 0 ? "" : _runtime.Phase switch
         {
-            ServicePhase.NotInstalled => "Service not installed",
-            ServicePhase.NotRunning => "Service not running",
-            ServicePhase.OwnedByOtherUser => "Service in use by another user",
-            ServicePhase.Unavailable => "Service unavailable",
-            ServicePhase.Connected when empty => "Empty logs",
+            ServicePhase.NotInstalled => L.Get("ServiceNotInstalled"),
+            ServicePhase.NotRunning => L.Get("ServiceNotRunningStatus"),
+            ServicePhase.OwnedByOtherUser => L.Get("ServiceInUseByAnotherUser"),
+            ServicePhase.Unavailable => L.Get("ServiceUnavailable"),
+            ServicePhase.Connected when empty => L.Get("EmptyLogs"),
             _ => "",
         };
         EmptyText.Visibility = EmptyText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;

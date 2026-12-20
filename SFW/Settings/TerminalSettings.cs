@@ -16,7 +16,7 @@ namespace SFW.Settings;
 
 public sealed record GhosttyPickerRow(string Value, bool IsFont, bool IsSelected)
 {
-    public string Label => IsFont && Value.Length == 0 ? "Follow theme" : Value;
+    public string Label => IsFont && Value.Length == 0 ? L.Get("FollowTheme") : Value;
     public FontFamily LabelFont => IsFont && Value.Length > 0 ? new FontFamily(Value) : FontFamily.XamlAutoFontFamily;
 }
 
@@ -39,7 +39,7 @@ public sealed partial class SettingsPage
     {
         var importItem = new MenuFlyoutItem
         {
-            Text = "Import from file",
+            Text = L.Get("ImportFromFile"),
             Icon = AppIcons.Create(AppIcons.FolderOpen),
         };
         importItem.Click += ImportGhosttyCustomFile;
@@ -58,8 +58,8 @@ public sealed partial class SettingsPage
             Content = AppIcons.Create(AppIcons.MoreHorizontal),
             Flyout = menu,
         };
-        ToolTipService.SetToolTip(_ghosttyCustomActions, "Others");
-        AutomationProperties.SetName(_ghosttyCustomActions, "Others");
+        ToolTipService.SetToolTip(_ghosttyCustomActions, L.Get("Others"));
+        AutomationProperties.SetName(_ghosttyCustomActions, L.Get("Others"));
 
         _ghosttyCustomSaveTimer = DispatcherQueue.CreateTimer();
         _ghosttyCustomSaveTimer.IsRepeating = false;
@@ -102,7 +102,7 @@ public sealed partial class SettingsPage
             var fontDetailsVisibility = _terminalConfig.FontFollowTheme ? Visibility.Collapsed : Visibility.Visible;
             GhosttyFontFamilyCard.Visibility = fontDetailsVisibility;
             GhosttyFontSizeCard.Visibility = fontDetailsVisibility;
-            GhosttyFontFamilyValue.Text = _terminalConfig.FontFamily.Length == 0 ? "Follow theme" : _terminalConfig.FontFamily;
+            GhosttyFontFamilyValue.Text = _terminalConfig.FontFamily.Length == 0 ? L.Get("FollowTheme") : _terminalConfig.FontFamily;
             GhosttyFontSizeBox.Value = _terminalConfig.FontSize;
         }
         finally
@@ -184,8 +184,8 @@ public sealed partial class SettingsPage
             if (_terminalConfig.FontFamily.Length > 0 && !monospaced.Contains(_terminalConfig.FontFamily, StringComparer.OrdinalIgnoreCase))
                 families.Insert(1, _terminalConfig.FontFamily);
             values = families;
-            GhosttyPickerSearch.PlaceholderText = "Search fonts";
-            AutomationProperties.SetName(GhosttyPickerSearch, "Search fonts");
+            GhosttyPickerSearch.PlaceholderText = L.Get("SearchFonts");
+            AutomationProperties.SetName(GhosttyPickerSearch, L.Get("SearchFonts"));
         }
         else
         {
@@ -194,8 +194,8 @@ public sealed partial class SettingsPage
                 .Where(theme => theme.IsDark == dark)
                 .OrderBy(theme => theme.Name, StringComparer.OrdinalIgnoreCase)
                 .Select(theme => theme.Name);
-            GhosttyPickerSearch.PlaceholderText = "Search themes";
-            AutomationProperties.SetName(GhosttyPickerSearch, "Search themes");
+            GhosttyPickerSearch.PlaceholderText = L.Get("SearchThemes");
+            AutomationProperties.SetName(GhosttyPickerSearch, L.Get("SearchThemes"));
         }
 
         var current = CurrentPickerSelection();
@@ -258,7 +258,7 @@ public sealed partial class SettingsPage
         try
         {
             GhosttyCustomEditor.Text = dark ? _terminalConfig.DarkGhostty : _terminalConfig.LightGhostty;
-            AutomationProperties.SetName(GhosttyCustomEditor, dark ? "Dark custom configuration" : "Light custom configuration");
+            AutomationProperties.SetName(GhosttyCustomEditor, dark ? L.Get("DarkCustomConfiguration") : L.Get("LightCustomConfiguration"));
         }
         finally
         {
@@ -297,7 +297,7 @@ public sealed partial class SettingsPage
         }
         catch (Exception error)
         {
-            await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t import configuration", error);
+            await ErrorDialog.ShowAsync(XamlRoot, L.Get("CouldntImportConfiguration"), error);
         }
     }
 
@@ -305,7 +305,7 @@ public sealed partial class SettingsPage
     {
         if (!args.DataView.Contains(StandardDataFormats.StorageItems)) return;
         args.AcceptedOperation = DataPackageOperation.Copy;
-        if (args.DragUIOverride != null) args.DragUIOverride.Caption = "Import";
+        if (args.DragUIOverride != null) args.DragUIOverride.Caption = L.Get("Import");
         GhosttyCustomDropBorder.BorderBrush = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
         args.Handled = true;
     }
@@ -323,12 +323,12 @@ public sealed partial class SettingsPage
         {
             var items = await args.DataView.GetStorageItemsAsync();
             var file = items.OfType<IStorageFile>().FirstOrDefault()
-                ?? throw new InvalidDataException("Drop a configuration file.");
+                ?? throw new InvalidDataException(L.Get("DropAConfigurationFile"));
             await ApplyImportedGhosttyConfigAsync(file.Path);
         }
         catch (Exception error)
         {
-            await ErrorDialog.ShowAsync(XamlRoot, "Couldn’t import configuration", error);
+            await ErrorDialog.ShowAsync(XamlRoot, L.Get("CouldntImportConfiguration"), error);
         }
         finally
         {

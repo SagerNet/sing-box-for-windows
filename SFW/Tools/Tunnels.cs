@@ -40,7 +40,7 @@ internal sealed partial class ToolsPage
             Children =
             {
                 new ProgressRing { IsActive = true, Width = 16, Height = 16 },
-                new TextBlock { Text = "Verifying", VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = L.Get("Verifying"), VerticalAlignment = VerticalAlignment.Center },
             },
         },
     };
@@ -84,9 +84,9 @@ internal sealed partial class ToolsPage
             _page = page;
             _tag = endpoint.EndpointTag;
             var root = ToolUI.PageStack();
-            root.Children.Add(ToolUI.SectionHeading("Status", first: true));
+            root.Children.Add(ToolUI.SectionHeading(L.Get("Status"), first: true));
             root.Children.Add(_statusGroup);
-            _authSection.Children.Add(ToolUI.SectionHeading("Authentication"));
+            _authSection.Children.Add(ToolUI.SectionHeading(L.Get("Authentication")));
             _authSection.Children.Add(_authGroup);
             root.Children.Add(_authSection);
             _scroll = ToolUI.PageScroll(root);
@@ -132,25 +132,25 @@ internal sealed partial class ToolsPage
             var info = endpoint.TunnelInfo;
             Row[] rows = endpoint.HasTunnelInfo ?
             [
-                new("Server", info.Server),
-                new("Flavor", info.Flavor),
-                new("Transport", info.Transport),
-                new("Network", info.Network),
-                new("Cipher", info.Cipher),
-                new("Authentication", info.AuthMethod),
-                new("Local address", info.LocalAddress, true),
-                new("Remote address", info.RemoteAddress, true),
+                new(L.Get("Server"), info.Server),
+                new(L.Get("Flavor"), info.Flavor),
+                new(L.Get("Transport"), info.Transport),
+                new(L.Get("Network"), info.Network),
+                new(L.Get("Cipher"), info.Cipher),
+                new(L.Get("Authentication"), info.AuthMethod),
+                new(L.Get("LocalAddress"), info.LocalAddress, true),
+                new(L.Get("RemoteAddress"), info.RemoteAddress, true),
                 new("IPv4", string.Join(", ", info.IPv4), true),
                 new("IPv6", string.Join(", ", info.IPv6), true),
                 new("DNS", string.Join(", ", info.DNS), true),
                 new("MTU", info.MTU > 0 ? info.MTU.ToString() : "", true),
-                new("Connected", info.ConnectedSince > 0 ? ToolUI.FormatRelativeTime(info.ConnectedSince) : ""),
+                new(L.Get("Connected"), info.ConnectedSince > 0 ? ToolUI.FormatRelativeTime(info.ConnectedSince) : ""),
             ] : [];
             if (_state == state && _rows.SequenceEqual(rows)) return;
             _state = state;
             _rows = rows;
             _statusGroup.Items.Clear();
-            _statusGroup.Items.Add(ToolUI.KeyValueCard("State", "", customValue: StatePill(TunnelStateTone(endpoint.State), endpoint.StateText)));
+            _statusGroup.Items.Add(ToolUI.KeyValueCard(L.Get("State"), "", customValue: StatePill(TunnelStateTone(endpoint.State), endpoint.StateText)));
             foreach (var row in rows)
                 if (row.Value.Length > 0) _statusGroup.Items.Add(ToolUI.KeyValueCard(row.Label, row.Value, row.Mono));
         }
@@ -160,7 +160,7 @@ internal sealed partial class ToolsPage
             var challenge = endpoint.AuthChallenge;
             if (challenge.Banner.Length > 0) _authGroup.Items.Add(MessageCard(challenge.Banner, secondary: true));
             if (challenge.Message.Length > 0) _authGroup.Items.Add(MessageCard(challenge.Message));
-            if (challenge.Username.Length > 0) _authGroup.Items.Add(ToolUI.KeyValueCard("Username", challenge.Username));
+            if (challenge.Username.Length > 0) _authGroup.Items.Add(ToolUI.KeyValueCard(L.Get("UsernameLabel"), challenge.Username));
             if (challenge.Deadline > 0) ShowCountdown(challenge.Deadline);
             if (challenge.HasForm)
                 BuildForm(challenge);
@@ -168,21 +168,21 @@ internal sealed partial class ToolsPage
                 BuildBrowserAction(endpoint);
             else if (challenge.OpenURL.Length > 0)
             {
-                _authGroup.Items.Add(ToolUI.ActionCard("Open auth URL", AppIcons.Open, onClick: async () =>
+                _authGroup.Items.Add(ToolUI.ActionCard(L.Get("OpenAuthURL"), AppIcons.Open, onClick: async () =>
                 {
                     try { await OpenUrlAsync(challenge.OpenURL); }
                     catch (Exception error) { _page.ShowError(error.Message); }
                 }));
-                _authGroup.Items.Add(ToolUI.ActionCard("Show auth URL QR code", AppIcons.QrCode, onClick: async () =>
+                _authGroup.Items.Add(ToolUI.ActionCard(L.Get("ShowAuthURLQRCode"), AppIcons.QrCode, onClick: async () =>
                 {
-                    try { await ProfileShare.ShowLinkAsync(_page.XamlRoot, challenge.OpenURL, "Auth URL"); }
+                    try { await ProfileShare.ShowLinkAsync(_page.XamlRoot, challenge.OpenURL, L.Get("AuthURL"), showAddress: true); }
                     catch (Exception error) { _page.ShowError(error.Message); }
                 }));
             }
             else if (challenge.Message.Length == 0)
                 _authGroup.Items.Add(VerifyingCard());
 
-            var cancel = ToolUI.ActionCard("Cancel", destructive: true);
+            var cancel = ToolUI.ActionCard(L.Get("Cancel"), destructive: true);
             cancel.Click += async (_, _) =>
             {
                 if (_page._signIn?.Target == challenge.Target) _page.CloseSignIn();
@@ -194,7 +194,7 @@ internal sealed partial class ToolsPage
         private void ShowCountdown(long deadline)
         {
             var expires = ToolUI.ValueText();
-            _authGroup.Items.Add(ToolUI.KeyValueCard("Expires", "", customValue: expires));
+            _authGroup.Items.Add(ToolUI.KeyValueCard(L.Get("Expires"), "", customValue: expires));
 
             void Tick()
             {
@@ -228,7 +228,7 @@ internal sealed partial class ToolsPage
 
         private void BuildBrowserAction(VPNEndpointStatus endpoint)
         {
-            var signIn = ToolUI.ActionCard("Continue");
+            var signIn = ToolUI.ActionCard(L.Get("Continue"));
             signIn.Click += async (_, _) =>
             {
                 signIn.IsEnabled = false;
@@ -247,7 +247,7 @@ internal sealed partial class ToolsPage
         private void BuildForm(VPNAuthChallenge challenge)
         {
             var fields = challenge.Form.Fields;
-            var submit = ToolUI.ActionCard(fields.Length == 0 ? "Continue" : "Submit");
+            var submit = ToolUI.ActionCard(fields.Length == 0 ? L.Get("Continue") : L.Get("Submit"));
             var answers = new List<Func<VPNFormValue>>();
 
             var focused = false;

@@ -42,7 +42,6 @@ internal sealed class RuntimeController : IDisposable
     private bool _disposed;
     private bool _applying;
     private bool _pendingReload;
-    private string? _selectedId;
     private readonly Dictionary<string, (string Outbound, Task<bool> Request)> _pendingSelections = [];
     public RuntimeController Local => _local ?? this;
     public RemoteServer? Remote { get; private set; }
@@ -62,7 +61,7 @@ internal sealed class RuntimeController : IDisposable
     public int State { get; private set; }
     public bool LocalServiceAvailable => Local.Phase == ServicePhase.Connected;
     public bool NeedsServiceSetup => Remote == null &&
-        Phase is ServicePhase.NotInstalled or ServicePhase.NotRunning or ServicePhase.OwnedByOtherUser;
+        Phase is ServicePhase.NotInstalled or ServicePhase.NotRunning or ServicePhase.OwnedByOtherUser or ServicePhase.Unavailable;
     public bool Running => State == Libbox.ServiceStatusStarted;
     public bool Busy => _applying || State is Libbox.ServiceStatusStarting or Libbox.ServiceStatusStopping;
     public DateTimeOffset? StartedAt { get; private set; }
@@ -92,9 +91,7 @@ internal sealed class RuntimeController : IDisposable
         _profiles = profiles;
         _preferences = preferences;
         _main = main ?? this;
-        _selectedId = profiles.Selected?.Id;
-        _profiles.SelectedContentChanged += ProfileChanged;
-        _profiles.Changed += ProfilesChanged;
+        _profiles.ReloadRequested += ReloadProfile;
         _retry = _queue.CreateTimer();
         _retry.IsRepeating = false;
         _retry.Tick += (_, _) => Probe();
@@ -309,7 +306,7 @@ internal sealed class RuntimeController : IDisposable
     {
         if (Remote is { } server)
         {
-            var reason = Phase == ServicePhase.Connected ? $"Disconnected from {server.DisplayName}" : $"Failed to connect to {server.DisplayName}";
+            var reason = Phase == ServicePhase.Connected ? L.Format("RemoteDisconnected", server.DisplayName) : L.Format("RemoteConnectionFailed", server.DisplayName);
             Select(null);
             Error?.Invoke(message.Length == 0 ? reason : $"{reason}\n{message}");
             return;
@@ -507,18 +504,11 @@ internal sealed class RuntimeController : IDisposable
         if (await RunAsync(c => c.SetSystemProxyEnabled(enabled))) await RefreshProxyAsync(client, showErrors: true);
     }
 
-    private void ProfilesChanged()
-    {
-        var deleted = _selectedId != null && _profiles.Items.All(profile => profile.Id != _selectedId);
-        _selectedId = _profiles.Selected?.Id;
-        if (deleted) ProfileChanged();
-    }
-
-    private void ProfileChanged()
+    private void ReloadProfile()
     {
         if (Remote != null) return;
         if (_applying) _pendingReload = true;
-        else if (Running) _ = ApplyAsync(_profiles.Selected != null);
+        else if (Running) _ = ApplyAsync(true);
     }
 
     public async Task<bool> RepairAsync()
@@ -577,7 +567,7 @@ internal sealed class RuntimeController : IDisposable
                 {
                     if (!_disposed && Phase != ServicePhase.Connected)
                     {
-                        (onError ?? Error)?.Invoke(PhaseError ?? "Could not connect to the sing-box service.");
+                        (onError ?? Error)?.Invoke(PhaseError ?? L.Get("ConnectToServiceFailed"));
                     }
                     return;
                 }
@@ -617,8 +607,7 @@ internal sealed class RuntimeController : IDisposable
     public void Dispose()
     {
         _disposed = true;
-        _profiles.SelectedContentChanged -= ProfileChanged;
-        _profiles.Changed -= ProfilesChanged;
+        _profiles.ReloadRequested -= ReloadProfile;
         _retry.Stop();
         _streamRetry.Stop();
         _connected?.TrySetResult(false);

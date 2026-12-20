@@ -65,6 +65,7 @@ namespace Box.Installer
                 return 25;
             if (string.IsNullOrEmpty(userId))
             {
+                if (existingId == id) return 0;
                 using var identity = WindowsIdentity.GetCurrent();
                 userId = identity.User.Value;
             }
@@ -81,6 +82,7 @@ namespace Box.Installer
         private const uint GenericRead = 0x80000000;
         private const uint GenericWrite = 0x40000000;
         private const uint BackupSemantics = 0x02000000;
+        private const uint OpenReparsePoint = 0x00200000;
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern SafeFileHandle CreateFile(
@@ -92,6 +94,22 @@ namespace Box.Installer
             uint flagsAndAttributes,
             IntPtr templateFile
         );
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool SetKernelObjectSecurity(SafeFileHandle handle, SecurityInfos securityInformation,
+            byte[] securityDescriptor);
+
+        public static void SetDirectoryAccess(string path, RawSecurityDescriptor security)
+        {
+            using var handle = CreateFile(path, (uint)FileSystemRights.ChangePermissions,
+                ShareRead | ShareWrite | ShareDelete, IntPtr.Zero, OpenExisting, OpenReparsePoint | BackupSemantics,
+                IntPtr.Zero);
+            if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
+            var bytes = new byte[security.BinaryLength];
+            security.GetBinaryForm(bytes, 0);
+            if (!SetKernelObjectSecurity(handle, SecurityInfos.DiscretionaryAcl, bytes))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
 
         public static string ReadDirectoryMarker(string path)
         {

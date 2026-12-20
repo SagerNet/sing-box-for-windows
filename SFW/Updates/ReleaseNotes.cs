@@ -1,11 +1,12 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
 
 namespace SFW.Updates;
 
-internal static class ReleaseNotes
+internal static partial class ReleaseNotes
 {
     private static readonly Uri BaseUri = new("https://sing-box.sagernet.org/");
     private static readonly FontFamily CodeFont = new("Cascadia Mono, Consolas");
@@ -72,7 +73,10 @@ internal static class ReleaseNotes
         return count > 0 && count < line.Length && line[count] == ' ' ? line[(count + 1)..] : null;
     }
 
-    private static void AppendInlines(InlineCollection inlines, string text)
+    [GeneratedRegex("""\G\b(?:https?://|www\.)[^\s<>"'`]+""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WebLink();
+
+    private static void AppendInlines(InlineCollection inlines, string text, bool links = true)
     {
         var plain = new StringBuilder();
         void Flush()
@@ -117,7 +121,7 @@ internal static class ReleaseNotes
             {
                 Flush();
                 var bold = new Bold();
-                AppendInlines(bold.Inlines, text[(index + 2)..strongEnd]);
+                AppendInlines(bold.Inlines, text[(index + 2)..strongEnd], links);
                 inlines.Add(bold);
                 index = strongEnd + 2;
                 continue;
@@ -127,23 +131,37 @@ internal static class ReleaseNotes
             {
                 Flush();
                 var italic = new Italic();
-                AppendInlines(italic.Inlines, text[(index + 1)..emphasisEnd]);
+                AppendInlines(italic.Inlines, text[(index + 1)..emphasisEnd], links);
                 inlines.Add(italic);
                 index = emphasisEnd + 1;
                 continue;
             }
-            if (character == '[' &&
+            if (links && character == '[' &&
                 text.IndexOf("](", index + 1, StringComparison.Ordinal) is var labelEnd and > 0 &&
                 text.IndexOf(')', labelEnd + 2) is var targetEnd and > 0 &&
                 Uri.TryCreate(BaseUri, text[(labelEnd + 2)..targetEnd], out var target) &&
-                target.Scheme == Uri.UriSchemeHttps)
+                target.Scheme is "http" or "https")
             {
                 Flush();
                 var link = new Hyperlink { NavigateUri = target };
-                AppendInlines(link.Inlines, text[(index + 1)..labelEnd]);
+                AppendInlines(link.Inlines, text[(index + 1)..labelEnd], links: false);
                 inlines.Add(link);
                 index = targetEnd + 1;
                 continue;
+            }
+            if (links && character is 'h' or 'H' or 'w' or 'W' && WebLink().Match(text, index) is { Success: true } match)
+            {
+                var label = match.Value.TrimEnd('.', ',', ';', ':', '!', '?', ']', '*');
+                if (label.EndsWith(')') && label.Count(c => c == ')') > label.Count(c => c == '('))
+                    label = label[..^1];
+                var url = label.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? "http://" + label : label;
+                if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
+                {
+                    Flush();
+                    inlines.Add(new Hyperlink { NavigateUri = uri, Inlines = { new Run { Text = label } } });
+                    index += label.Length;
+                    continue;
+                }
             }
             plain.Append(character);
             index++;

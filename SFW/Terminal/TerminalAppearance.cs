@@ -160,6 +160,39 @@ internal static class TerminalAppearance
         return new ParsedGhosttyConfig(themeName, fontFamily, fontSize, colors);
     }
 
+    private static string? ImportColor(string input)
+    {
+        string value = input.Trim();
+        if (value.StartsWith('#') || value.Length == 6 && value.All(Uri.IsHexDigit))
+        {
+            string hex = value.TrimStart('#');
+            if (!hex.All(Uri.IsHexDigit)) return null;
+            return hex.Length switch
+            {
+                3 or 4 => $"{hex[0]}{hex[0]}{hex[1]}{hex[1]}{hex[2]}{hex[2]}",
+                6 or 8 => hex[..6],
+                _ => null,
+            };
+        }
+        if (value.EndsWith(')') && (value.StartsWith("rgb(", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("rgba(", StringComparison.OrdinalIgnoreCase)))
+        {
+            string[] parts = value[(value.IndexOf('(') + 1)..^1].Split([',', ' ', '/'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (parts.Length is not (3 or 4)) return null;
+            Span<byte> rgb = stackalloc byte[3];
+            for (int i = 0; i < rgb.Length; i++)
+            {
+                bool percent = parts[i].EndsWith('%');
+                if (!double.TryParse(percent ? parts[i][..^1] : parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double channel) ||
+                    !double.IsFinite(channel)) return null;
+                rgb[i] = (byte)Math.Round(Math.Clamp(percent ? channel * 255 / 100 : channel, 0, 255));
+            }
+            return Convert.ToHexString(rgb);
+        }
+        var color = System.Drawing.Color.FromName(value);
+        return color.IsKnownColor && !color.IsSystemColor ? $"{color.R:X2}{color.G:X2}{color.B:X2}" : null;
+    }
+
     private static string ImportColors(string json)
     {
         string[] palette = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
@@ -172,8 +205,7 @@ internal static class TerminalAppearance
         foreach (var entry in theme.EnumerateObject())
         {
             if (entry.Value.ValueKind != JsonValueKind.String) continue;
-            string value = entry.Value.GetString()!.Trim().TrimStart('#');
-            if (value.Length != 6 || !value.All(Uri.IsHexDigit)) continue;
+            if (ImportColor(entry.Value.GetString()!) is not { } value) continue;
             int index = Array.IndexOf(palette, entry.Name);
             if (index >= 0)
             {
@@ -316,7 +348,7 @@ internal static class TerminalAppearance
         try { text = StrictUtf8.GetString(bytes); }
         catch (DecoderFallbackException error)
         {
-            throw new InvalidDataException("File is not valid UTF-8 text.", error);
+            throw new InvalidDataException(L.Get("FileIsNotValidUTF8Text"), error);
         }
         if (text.Length > 0 && text[0] == '\uFEFF') text = text[1..];
         text = text.ReplaceLineEndings("\n");

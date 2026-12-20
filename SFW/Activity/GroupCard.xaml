@@ -27,7 +27,7 @@
             </Grid>
             <StackPanel Grid.Column="1" Margin="0,12,8,10" Orientation="Horizontal" Spacing="12">
                 <Button x:Name="Test" Style="{StaticResource SubtleButtonStyle}" Width="28" Height="28" Padding="0"
-                        Click="TestGroup" ToolTipService.ToolTip="URL test" AutomationProperties.Name="URL test">
+                        Click="TestGroup" x:Uid="URLTestButton">
                     <Grid>
                         <FontIcon x:Name="TestGlyph" FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.TopSpeed}"/>
                         <ProgressRing x:Name="Testing" IsActive="False" Width="16" Height="16" Visibility="Collapsed"/>

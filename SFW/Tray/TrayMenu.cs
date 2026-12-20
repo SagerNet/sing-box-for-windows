@@ -17,6 +17,7 @@ internal sealed partial class TrayMenu
     private readonly Action _toggleService;
     private readonly Action<RemoteServer?> _selectServer;
     private readonly Action _quit;
+    private RuntimeController? _local;
     private bool _refreshPending;
 
     internal TrayMenu(RuntimeController runtime, ProfileStore profiles, Preferences preferences, Action open,
@@ -45,31 +46,30 @@ internal sealed partial class TrayMenu
 
     private void MainMenu(Level level)
     {
-        var updateHeader = Header(level);
-        var section = new MenuFlyoutSeparator();
-        level.Items.Add(section);
-        var groups = Branch(level, "Groups", GroupsMenu, AppIcons.Layer);
-        var profiles = Branch(level, "Profiles", ProfilesMenu, AppIcons.Document);
+        Action? updateRemote = null;
+        if (_runtime.Remote != null)
+        {
+            updateRemote = DeviceSection(level, _runtime);
+            level.Items.Add(new MenuFlyoutSeparator());
+        }
+        var updateLocal = DeviceSection(level, _runtime.Local);
+        var profiles = Branch(level, L.Get("Profiles"), ProfilesMenu, AppIcons.Document);
         level.Items.Add(new MenuFlyoutSeparator());
-        level.Items.Add(Item("Open", AppIcons.Open, _open, closeOnInvoke: true));
-        level.Items.Add(Item("Quit", AppIcons.Power, _quit, closeOnInvoke: true));
+        level.Items.Add(Item(L.Get("Open"), AppIcons.Open, _open, closeOnInvoke: true));
+        level.Items.Add(Item(L.Get("Quit"), AppIcons.Power, _quit, closeOnInvoke: true));
         level.Update = () =>
         {
-            updateHeader();
-            var hasGroups = _runtime.Client != null && _runtime.Groups.Any(group => group.Selectable);
-            groups.Visibility = hasGroups || IsExpanded(groups) ? Visibility.Visible : Visibility.Collapsed;
-            groups.IsEnabled = hasGroups;
-            profiles.Visibility = _runtime.Remote == null ? Visibility.Visible : Visibility.Collapsed;
-            section.Visibility = groups.Visibility == Visibility.Visible || profiles.Visibility == Visibility.Visible
-                ? Visibility.Visible : Visibility.Collapsed;
+            updateRemote?.Invoke();
+            updateLocal();
+            profiles.KeyboardAcceleratorTextOverride = _profiles.Selected?.Name ?? "";
         };
     }
 
-    private Action Header(Level level)
+    private Action DeviceSection(Level level, RuntimeController runtime)
     {
         var updating = false;
         var service = new ToggleSwitch { Style = AppTheme.Style("SettingsToggleSwitchStyle"), HorizontalAlignment = HorizontalAlignment.Right };
-        AutomationProperties.SetName(service, "Service");
+        AutomationProperties.SetName(service, L.Get("Service"));
         service.Toggled += (_, _) =>
         {
             if (!updating) _toggleService();
@@ -88,8 +88,8 @@ internal sealed partial class TrayMenu
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
-        Button? device = null;
-        if (_runtime.Remote != null || _preferences.Servers.Count > 0)
+        var canSelectServer = runtime == _runtime && (runtime.Remote != null || _preferences.Servers.Count > 0);
+        if (canSelectServer)
         {
             var glyph = AppIcons.Create(AppIcons.ChevronUpDown, 12);
             glyph.Style = AppTheme.Style("TrayMenuDeviceGlyphStyle");
@@ -100,8 +100,8 @@ internal sealed partial class TrayMenu
                 ColumnSpacing = 6,
                 Children = { title, glyph },
             };
-            device = new Button { Style = AppTheme.Style("TrayMenuHeaderButtonStyle"), Content = label };
-            AutomationProperties.SetName(device, "Remote control");
+            var device = new Button { Style = AppTheme.Style("TrayMenuHeaderButtonStyle"), Content = label };
+            AutomationProperties.SetName(device, L.Get("RemoteControl"));
             device.Click += (_, _) => Expand(level, device, ServersMenu, device.FocusState == FocusState.Keyboard);
             content.Padding = new Thickness(4, 2, 4, 2);
             content.Children.Add(device);
@@ -110,7 +110,7 @@ internal sealed partial class TrayMenu
         }
         else
         {
-            title.Text = "sing-box";
+            title.Text = runtime == _runtime ? "sing-box" : L.Get("ThisPC");
             content.Children.Add(title);
             service.Margin = new Thickness(12, 0, -12, 0);
             connecting.Margin = new Thickness(12, 0, 0, 0);
@@ -120,24 +120,22 @@ internal sealed partial class TrayMenu
         content.Children.Add(service);
         content.Children.Add(connecting);
         level.Items.Add(new MenuFlyoutSeparator { Style = AppTheme.Style("TrayMenuHeaderStyle"), Tag = content });
+        var groups = Branch(level, L.Get("Groups"), child => GroupsMenu(child, runtime), AppIcons.Layer);
         return () =>
         {
-            var remote = _runtime.Remote;
-            var local = _runtime.Local;
-            var on = local.Running || local.Busy;
-            var waiting = _runtime.Phase == ServicePhase.Connecting;
-            if (device != null)
-            {
-                title.Text = remote?.DisplayName ?? "This PC";
-                device.IsEnabled = remote != null || !local.Busy;
-            }
+            var remote = runtime.Remote;
+            var waiting = runtime.Phase == ServicePhase.Connecting;
+            if (canSelectServer) title.Text = remote?.DisplayName ?? L.Get("ThisPC");
             updating = true;
-            service.IsOn = on;
+            service.IsOn = runtime.Running || runtime.Busy;
             updating = false;
-            service.IsEnabled = local.LocalServiceAvailable && !local.Busy && (on || _profiles.Selected != null);
+            service.IsEnabled = runtime.LocalServiceAvailable && !runtime.Busy && (runtime.Running || _profiles.Selected != null);
             service.Visibility = remote != null || waiting ? Visibility.Collapsed : Visibility.Visible;
             connecting.IsActive = waiting;
             connecting.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
+            var hasGroups = runtime.Client != null && runtime.Groups.Any(group => group.Selectable);
+            groups.Visibility = hasGroups || IsExpanded(groups) ? Visibility.Visible : Visibility.Collapsed;
+            groups.IsEnabled = hasGroups;
         };
     }
 
@@ -145,7 +143,7 @@ internal sealed partial class TrayMenu
     {
         var servers = _preferences.Servers.Prepend<RemoteServer?>(null).ToArray();
         foreach (var server in servers)
-            level.Items.Add(Radio(server?.DisplayName ?? "This PC", "tray-servers", _ => _selectServer(server)));
+            level.Items.Add(Radio(server?.DisplayName ?? L.Get("ThisPC"), "tray-servers", _ => _selectServer(server)));
         level.Update = () =>
         {
             for (var i = 0; i < servers.Length; i++)
@@ -164,60 +162,65 @@ internal sealed partial class TrayMenu
                 level.ResetRows(0);
                 foreach (var profile in profiles)
                     level.Items.Add(Radio(profile.Name, "tray-profiles", _ => _profiles.Select(profile.Id)));
-                if (profiles.Length == 0) level.Items.Add(new MenuFlyoutItem { Text = "Empty profiles", IsEnabled = false });
+                if (profiles.Length == 0) level.Items.Add(new MenuFlyoutItem { Text = L.Get("EmptyProfiles"), IsEnabled = false });
             }
             for (var i = 0; i < profiles.Length; i++)
                 ((RadioMenuFlyoutItem)level.Items[i]).IsChecked = profiles[i].Id == _profiles.Selected?.Id;
         };
     }
 
-    private void GroupsMenu(Level level)
+    private void GroupsMenu(Level level, RuntimeController runtime)
     {
-        level.Items.Add(Item("URLTest All", AppIcons.TopSpeed, () =>
+        level.Items.Add(Item(L.Get("URLTestAll"), AppIcons.TopSpeed, () =>
         {
-            foreach (var group in _runtime.Groups)
+            foreach (var group in runtime.Groups)
             {
-                if (group.Selectable) _ = _runtime.RunAsync(c => c.URLTest(group.Tag));
+                if (group.Selectable) _ = runtime.RunAsync(c => c.URLTest(group.Tag));
             }
         }));
-        level.Items.Add(Item("Close All Connections", AppIcons.Dismiss, () => _ = _runtime.RunAsync(c => c.CloseConnections())));
+        level.Items.Add(Item(L.Get("CloseAllConnections"), AppIcons.Dismiss, () => _ = runtime.RunAsync(c => c.CloseConnections())));
         level.Items.Add(new MenuFlyoutSeparator());
         string[] tags = [];
         level.Update = () =>
         {
-            var groups = _runtime.Groups.Where(group => group.Selectable).Select(group => group.Tag);
-            level.Presenter.IsEnabled = _runtime.Client != null && groups.Any();
-            if (!level.Presenter.IsEnabled || groups.SequenceEqual(tags)) return;
-            tags = groups.ToArray();
-            var active = level.Items.OfType<MenuFlyoutItem>().FirstOrDefault(IsExpanded);
-            if (active != null && !tags.Contains(active.Text)) CloseFrom(_levels.IndexOf(level) + 1);
-            level.ResetRows(3);
-            foreach (var tag in tags)
+            var groups = runtime.Groups.Where(group => group.Selectable).ToArray();
+            level.Presenter.IsEnabled = runtime.Client != null && groups.Length > 0;
+            if (!level.Presenter.IsEnabled) return;
+            if (!groups.Select(group => group.Tag).SequenceEqual(tags))
             {
-                if (active?.Text == tag) level.Items.Add(active);
-                else Branch(level, tag, child => GroupMenu(child, tag));
+                tags = groups.Select(group => group.Tag).ToArray();
+                var active = level.Items.OfType<MenuFlyoutItem>().FirstOrDefault(IsExpanded);
+                if (active != null && !tags.Contains(active.Text)) CloseFrom(_levels.IndexOf(level) + 1);
+                level.ResetRows(3);
+                foreach (var tag in tags)
+                {
+                    if (active?.Text == tag) level.Items.Add(active);
+                    else Branch(level, tag, child => GroupMenu(child, runtime, tag));
+                }
             }
+            for (var i = 0; i < groups.Length; i++)
+                ((MenuFlyoutItem)level.Items[i + 3]).KeyboardAcceleratorTextOverride = runtime.SelectedOutbound(groups[i]);
         };
     }
 
-    private void GroupMenu(Level level, string tag)
+    private void GroupMenu(Level level, RuntimeController runtime, string tag)
     {
         OutboundGroup group = default;
-        level.Items.Add(Item("URLTest", AppIcons.TopSpeed, () => _ = _runtime.RunAsync(c => c.URLTest(tag))));
+        level.Items.Add(Item(L.Get("URLTestAction"), AppIcons.TopSpeed, () => _ = runtime.RunAsync(c => c.URLTest(tag))));
         level.Items.Add(new MenuFlyoutSeparator());
         level.Update = () =>
         {
-            group = _runtime.Groups.FirstOrDefault(g => g.Tag == tag);
-            level.Presenter.IsEnabled = _runtime.Client != null && group.Selectable;
+            group = runtime.Groups.FirstOrDefault(g => g.Tag == tag);
+            level.Presenter.IsEnabled = runtime.Client != null && group.Selectable;
             if (!level.Presenter.IsEnabled) return;
             var items = group.Items ?? [];
             if (items.Length != level.Items.Count - 2)
             {
                 level.ResetRows(2);
                 foreach (var item in items)
-                    level.Items.Add(Radio(item.Tag, "tray-group:" + tag, outbound => _ = _runtime.SelectOutboundAsync(group, outbound)));
+                    level.Items.Add(Radio(item.Tag, "tray-group:" + tag, outbound => _ = runtime.SelectOutboundAsync(group, outbound)));
             }
-            var selected = _runtime.SelectedOutbound(group);
+            var selected = runtime.SelectedOutbound(group);
             for (var i = 0; i < items.Length; i++)
             {
                 var item = items[i];

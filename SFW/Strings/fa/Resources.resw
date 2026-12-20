@@ -1,0 +1,1869 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="ANewBetaReleaseIsAvailable" xml:space="preserve">
+    <value>نسخه بتای جدیدی در دسترس است</value>
+  </data>
+  <data name="ANewReleaseIsAvailable" xml:space="preserve">
+    <value>نسخه جدیدی در دسترس است</value>
+  </data>
+  <data name="AboutTextBlock.Text" xml:space="preserve">
+    <value>درباره</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>اقدام</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>فعال</value>
+  </data>
+  <data name="ActiveRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>فعال</value>
+  </data>
+  <data name="ActiveTextBlock.Text" xml:space="preserve">
+    <value>فعال</value>
+  </data>
+  <data name="ActiveUSBConfiguration" xml:space="preserve">
+    <value>{0} (فعال #{1})</value>
+  </data>
+  <data name="AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>افزودن</value>
+  </data>
+  <data name="AddButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>افزودن</value>
+  </data>
+  <data name="AllFiles" xml:space="preserve">
+    <value>همه فایل‌ها</value>
+  </data>
+  <data name="AllRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>همه</value>
+  </data>
+  <data name="App" xml:space="preserve">
+    <value>برنامه</value>
+  </data>
+  <data name="AppSettingsCard.Header" xml:space="preserve">
+    <value>برنامه</value>
+  </data>
+  <data name="AppearanceComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ظاهر</value>
+  </data>
+  <data name="AppearanceSettingsCard.Header" xml:space="preserve">
+    <value>ظاهر</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>برنامه</value>
+  </data>
+  <data name="ApplicationSpecific" xml:space="preserve">
+    <value>مختص برنامه</value>
+  </data>
+  <data name="Attached" xml:space="preserve">
+    <value>در حال استفاده</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>صدا</value>
+  </data>
+  <data name="AudioVideo" xml:space="preserve">
+    <value>صدا/ویدیو</value>
+  </data>
+  <data name="AuthURL" xml:space="preserve">
+    <value>لینک احراز هویت</value>
+  </data>
+  <data name="Authentication" xml:space="preserve">
+    <value>احراز هویت</value>
+  </data>
+  <data name="AutoUpdateSettingsCard.Header" xml:space="preserve">
+    <value>به‌روزرسانی خودکار</value>
+  </data>
+  <data name="AutoUpdateToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>به‌روزرسانی خودکار</value>
+  </data>
+  <data name="AutomaticUpdateCheckPrompt" xml:space="preserve">
+    <value>به‌روزرسانی‌ها به‌طور خودکار بررسی شوند؟</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>در دسترس</value>
+  </data>
+  <data name="Backend" xml:space="preserve">
+    <value>بک‌اند</value>
+  </data>
+  <data name="BetaComboBoxItem.Content" xml:space="preserve">
+    <value>بتا</value>
+  </data>
+  <data name="BetaSettingsTextBlock.Text" xml:space="preserve">
+    <value>تنظیمات بتا</value>
+  </data>
+  <data name="Billboard" xml:space="preserve">
+    <value>بیلبورد</value>
+  </data>
+  <data name="BusDevice" xml:space="preserve">
+    <value>گذرگاه / دستگاه</value>
+  </data>
+  <data name="BusID" xml:space="preserve">
+    <value>شناسه گذرگاه</value>
+  </data>
+  <data name="CDCControl" xml:space="preserve">
+    <value>کنترل CDC</value>
+  </data>
+  <data name="CDCData" xml:space="preserve">
+    <value>داده CDC</value>
+  </data>
+  <data name="CacheSizeSettingsCard.Header" xml:space="preserve">
+    <value>اندازه حافظه پنهان</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>لغو</value>
+  </data>
+  <data name="CancelButton.Content" xml:space="preserve">
+    <value>لغو</value>
+  </data>
+  <data name="Chain" xml:space="preserve">
+    <value>زنجیره</value>
+  </data>
+  <data name="ChangelogMenuFlyoutItem.Text" xml:space="preserve">
+    <value>گزارش تغییرات</value>
+  </data>
+  <data name="CheckAutomatically" xml:space="preserve">
+    <value>بررسی خودکار</value>
+  </data>
+  <data name="CheckForUpdates" xml:space="preserve">
+    <value>بررسی به‌روزرسانی‌ها</value>
+  </data>
+  <data name="CheckForUpdatesAutomaticallySettingsCard.Header" xml:space="preserve">
+    <value>بررسی خودکار به‌روزرسانی‌ها</value>
+  </data>
+  <data name="CheckForUpdatesAutomaticallyToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>بررسی خودکار به‌روزرسانی‌ها</value>
+  </data>
+  <data name="CheckForUpdatesSettingsCard.Header" xml:space="preserve">
+    <value>بررسی به‌روزرسانی‌ها</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>در حال بررسی…</value>
+  </data>
+  <data name="ChooseAJSONOrBPFFile" xml:space="preserve">
+    <value>یک فایل JSON یا BPF انتخاب کنید.</value>
+  </data>
+  <data name="ChooseButton.Content" xml:space="preserve">
+    <value>انتخاب</value>
+  </data>
+  <data name="Cipher" xml:space="preserve">
+    <value>رمز</value>
+  </data>
+  <data name="ClassInterfaces" xml:space="preserve">
+    <value>کلاس و رابط‌ها</value>
+  </data>
+  <data name="ClearCacheSettingsCard.Header" xml:space="preserve">
+    <value>پاک‌سازی حافظه پنهان</value>
+  </data>
+  <data name="ClearMenuFlyoutItem.Text" xml:space="preserve">
+    <value>پاک کردن</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>بستن</value>
+  </data>
+  <data name="CloseAllConnections" xml:space="preserve">
+    <value>بستن همه اتصال‌ها</value>
+  </data>
+  <data name="CloseAllMenuFlyoutItem.Text" xml:space="preserve">
+    <value>بستن همه</value>
+  </data>
+  <data name="CloseButton.Content" xml:space="preserve">
+    <value>بستن</value>
+  </data>
+  <data name="CloseFindButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>بستن جستجو</value>
+  </data>
+  <data name="CloseFindButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>بستن (Esc)</value>
+  </data>
+  <data name="CloseMenuFlyoutItem.Text" xml:space="preserve">
+    <value>بستن</value>
+  </data>
+  <data name="CloseToTraySettingsCard.Header" xml:space="preserve">
+    <value>بستن در سینی سیستم</value>
+  </data>
+  <data name="CloseToTrayToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>بستن در سینی سیستم</value>
+  </data>
+  <data name="ClosedAtSettingsCard.Header" xml:space="preserve">
+    <value>زمان بسته‌شدن</value>
+  </data>
+  <data name="ClosedRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>بسته‌شده</value>
+  </data>
+  <data name="ClosedTextBlock.Text" xml:space="preserve">
+    <value>بسته‌شده</value>
+  </data>
+  <data name="Collapse" xml:space="preserve">
+    <value>جمع کردن</value>
+  </data>
+  <data name="ConfidenceHigh" xml:space="preserve">
+    <value>اطمینان بالا</value>
+  </data>
+  <data name="ConfidenceLow" xml:space="preserve">
+    <value>اطمینان پایین</value>
+  </data>
+  <data name="ConfidenceMedium" xml:space="preserve">
+    <value>اطمینان متوسط</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>پیکربندی</value>
+  </data>
+  <data name="ConfigurationMenuFlyoutItem.Text" xml:space="preserve">
+    <value>پیکربندی</value>
+  </data>
+  <data name="ConfigurationRichEditBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>پیکربندی</value>
+  </data>
+  <data name="Configurations" xml:space="preserve">
+    <value>پیکربندی‌ها</value>
+  </data>
+  <data name="ConnectButton.Content" xml:space="preserve">
+    <value>اتصال</value>
+  </data>
+  <data name="ConnectToServiceFailed" xml:space="preserve">
+    <value>اتصال به سرویس sing-box ممکن نشد.</value>
+  </data>
+  <data name="ConnectViaSSH" xml:space="preserve">
+    <value>اتصال از طریق SSH</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>در حال اتصال…</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>اتصال</value>
+  </data>
+  <data name="ConnectionFailed" xml:space="preserve">
+    <value>اتصال ناموفق بود.</value>
+  </data>
+  <data name="ConnectionFailedWithMessage" xml:space="preserve">
+    <value>اتصال ناموفق بود: {0}</value>
+  </data>
+  <data name="ConnectionID" xml:space="preserve">
+    <value>شناسه اتصال</value>
+  </data>
+  <data name="ConnectionTimedOut" xml:space="preserve">
+    <value>مهلت اتصال به پایان رسید</value>
+  </data>
+  <data name="Connections" xml:space="preserve">
+    <value>اتصال‌ها</value>
+  </data>
+  <data name="ConnectionsNavigationViewItem.Content" xml:space="preserve">
+    <value>اتصال‌ها</value>
+  </data>
+  <data name="ConnectionsTextBlock.Text" xml:space="preserve">
+    <value>اتصال‌ها</value>
+  </data>
+  <data name="ContentSecurity" xml:space="preserve">
+    <value>امنیت محتوا</value>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>ادامه</value>
+  </data>
+  <data name="ContinueInstallation" xml:space="preserve">
+    <value>ادامه نصب؟</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>کپی</value>
+  </data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>کپی</value>
+  </data>
+  <data name="CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>کپی</value>
+  </data>
+  <data name="CopyField" xml:space="preserve">
+    <value>کپی {0}</value>
+  </data>
+  <data name="CopyMenuFlyoutItem.Text" xml:space="preserve">
+    <value>کپی</value>
+  </data>
+  <data name="Core" xml:space="preserve">
+    <value>هسته</value>
+  </data>
+  <data name="CoreSettingsCard.Header" xml:space="preserve">
+    <value>هسته</value>
+  </data>
+  <data name="CouldNotOpenTheSignInURL" xml:space="preserve">
+    <value>باز کردن لینک ورود ممکن نشد.</value>
+  </data>
+  <data name="CouldNotStartTheInstaller" xml:space="preserve">
+    <value>اجرای نصب‌کننده ممکن نشد.</value>
+  </data>
+  <data name="CouldntCheckForUpdates" xml:space="preserve">
+    <value>بررسی به‌روزرسانی‌ها ممکن نشد</value>
+  </data>
+  <data name="CouldntChooseFile" xml:space="preserve">
+    <value>انتخاب فایل ممکن نشد</value>
+  </data>
+  <data name="CouldntCopy" xml:space="preserve">
+    <value>کپی ممکن نشد</value>
+  </data>
+  <data name="CouldntCreateProfile" xml:space="preserve">
+    <value>ایجاد پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntCut" xml:space="preserve">
+    <value>برش ممکن نشد</value>
+  </data>
+  <data name="CouldntDeleteProfile" xml:space="preserve">
+    <value>حذف پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntEditProfile" xml:space="preserve">
+    <value>ویرایش پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntImportConfiguration" xml:space="preserve">
+    <value>وارد کردن پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntImportProfile" xml:space="preserve">
+    <value>وارد کردن پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntInstallService" xml:space="preserve">
+    <value>نصب سرویس ممکن نشد</value>
+  </data>
+  <data name="CouldntLoadSuggestions" xml:space="preserve">
+    <value>بارگذاری پیشنهادها ممکن نشد</value>
+  </data>
+  <data name="CouldntOpenProfile" xml:space="preserve">
+    <value>باز کردن پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntOpenProfiles" xml:space="preserve">
+    <value>باز کردن پیکربندی‌ها ممکن نشد</value>
+  </data>
+  <data name="CouldntPaste" xml:space="preserve">
+    <value>چسباندن ممکن نشد</value>
+  </data>
+  <data name="CouldntReorderProfiles" xml:space="preserve">
+    <value>تغییر ترتیب پیکربندی‌ها ممکن نشد</value>
+  </data>
+  <data name="CouldntSaveConfiguration" xml:space="preserve">
+    <value>ذخیره پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntSaveFile" xml:space="preserve">
+    <value>ذخیره فایل ممکن نشد</value>
+  </data>
+  <data name="CouldntSaveProfile" xml:space="preserve">
+    <value>ذخیره پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntSelectProfile" xml:space="preserve">
+    <value>انتخاب پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntShareConfiguration" xml:space="preserve">
+    <value>اشتراک‌گذاری پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntShareProfile" xml:space="preserve">
+    <value>اشتراک‌گذاری پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntShowQRCode" xml:space="preserve">
+    <value>نمایش کد QR ممکن نشد</value>
+  </data>
+  <data name="CouldntShowQRSCode" xml:space="preserve">
+    <value>نمایش کد QRS ممکن نشد</value>
+  </data>
+  <data name="CouldntStartService" xml:space="preserve">
+    <value>شروع سرویس ممکن نشد</value>
+  </data>
+  <data name="CouldntTakeOverService" xml:space="preserve">
+    <value>در اختیار گرفتن سرویس ممکن نشد</value>
+  </data>
+  <data name="CouldntUpdateProfile" xml:space="preserve">
+    <value>به‌روزرسانی پیکربندی ممکن نشد</value>
+  </data>
+  <data name="CouldntUpdateSingBox" xml:space="preserve">
+    <value>به‌روزرسانی sing-box ممکن نشد</value>
+  </data>
+  <data name="CrashReport" xml:space="preserve">
+    <value>گزارش خرابی</value>
+  </data>
+  <data name="CrashReportDescription" xml:space="preserve">
+    <value>هنگام وقوع خرابی، گزارشی دریافت خواهید کرد.</value>
+  </data>
+  <data name="CrashTrigger" xml:space="preserve">
+    <value>ایجاد خرابی</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>ایجاد</value>
+  </data>
+  <data name="CreateManually" xml:space="preserve">
+    <value>ایجاد دستی</value>
+  </data>
+  <data name="CreateNewComboBoxItem.Content" xml:space="preserve">
+    <value>ایجاد جدید</value>
+  </data>
+  <data name="CreatedAtSettingsCard.Header" xml:space="preserve">
+    <value>زمان ایجاد</value>
+  </data>
+  <data name="CustomConfigurationSettingsCard.Header" xml:space="preserve">
+    <value>پیکربندی سفارشی</value>
+  </data>
+  <data name="CustomConfigurationToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>پیکربندی سفارشی</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>برش</value>
+  </data>
+  <data name="DERPRegion" xml:space="preserve">
+    <value>منطقه DERP</value>
+  </data>
+  <data name="DERPRelayedConnection" xml:space="preserve">
+    <value>اتصال رله‌شده DERP</value>
+  </data>
+  <data name="DarkComboBoxItem.Content" xml:space="preserve">
+    <value>تیره</value>
+  </data>
+  <data name="DarkConfigurationTextBlock.Text" xml:space="preserve">
+    <value>پیکربندی تیره</value>
+  </data>
+  <data name="DarkCustomConfiguration" xml:space="preserve">
+    <value>پیکربندی سفارشی تیره</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>تم تیره</value>
+  </data>
+  <data name="DashboardItems" xml:space="preserve">
+    <value>موارد داشبورد</value>
+  </data>
+  <data name="DashboardNavigationViewItem.Content" xml:space="preserve">
+    <value>داشبورد</value>
+  </data>
+  <data name="DataSizeSettingsCard.Header" xml:space="preserve">
+    <value>اندازه داده</value>
+  </data>
+  <data name="DateRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>تاریخ</value>
+  </data>
+  <data name="DayAgo" xml:space="preserve">
+    <value>1 روز پیش</value>
+  </data>
+  <data name="DaysAgo" xml:space="preserve">
+    <value>{0} روز پیش</value>
+  </data>
+  <data name="Debug" xml:space="preserve">
+    <value>اشکال‌زدایی</value>
+  </data>
+  <data name="DebugRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>اشکال‌زدایی</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>پیش‌فرض</value>
+  </data>
+  <data name="DefaultRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>پیش‌فرض</value>
+  </data>
+  <data name="DefinedAtInterfaceLevel" xml:space="preserve">
+    <value>در سطح رابط تعریف شده</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>حذف همه</value>
+  </data>
+  <data name="DeleteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="DeprecatedWarning" xml:space="preserve">
+    <value>هشدارهای منسوخ‌شدن</value>
+  </data>
+  <data name="Destination" xml:space="preserve">
+    <value>نشانی مقصد</value>
+  </data>
+  <data name="DestroySettingsCard.Header" xml:space="preserve">
+    <value>پاک‌سازی</value>
+  </data>
+  <data name="DestroyWorkingDirectoryPrompt" xml:space="preserve">
+    <value>قبل از پاک‌سازی پوشه کاری باید سرویس را متوقف کنید.</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>جزئیات</value>
+  </data>
+  <data name="DeviceClass" xml:space="preserve">
+    <value>کلاس دستگاه</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>دستگاه‌ها</value>
+  </data>
+  <data name="Diagnostic" xml:space="preserve">
+    <value>عیب‌یابی</value>
+  </data>
+  <data name="DirectConnection" xml:space="preserve">
+    <value>اتصال مستقیم</value>
+  </data>
+  <data name="DisableDeprecatedWarningsSettingsCard.Header" xml:space="preserve">
+    <value>غیرفعال‌کردن هشدارهای منسوخ‌شدن</value>
+  </data>
+  <data name="DisableDeprecatedWarningsToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>غیرفعال‌کردن هشدارهای منسوخ‌شدن</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>غیرفعال</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>چشم‌پوشی</value>
+  </data>
+  <data name="DiscardChanges" xml:space="preserve">
+    <value>تغییرات نادیده گرفته شوند؟</value>
+  </data>
+  <data name="Disconnect" xml:space="preserve">
+    <value>قطع اتصال</value>
+  </data>
+  <data name="DismissButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>بستن</value>
+  </data>
+  <data name="DismissButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>بستن</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>مستندات</value>
+  </data>
+  <data name="DocumentationSettingsCard.Header" xml:space="preserve">
+    <value>مستندات</value>
+  </data>
+  <data name="Domain" xml:space="preserve">
+    <value>دامنه</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>انجام شد</value>
+  </data>
+  <data name="DoneButton.Content" xml:space="preserve">
+    <value>انجام شد</value>
+  </data>
+  <data name="DontCheck" xml:space="preserve">
+    <value>بررسی نشود</value>
+  </data>
+  <data name="DontSave" xml:space="preserve">
+    <value>ذخیره نشود</value>
+  </data>
+  <data name="DownlinkSettingsCard.Header" xml:space="preserve">
+    <value>ترافیک ورودی</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>دانلود</value>
+  </data>
+  <data name="DownloadRPM" xml:space="preserve">
+    <value>RPM دانلود</value>
+  </data>
+  <data name="DownloadTextBlock.Text" xml:space="preserve">
+    <value>دانلود</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>در حال دانلود…</value>
+  </data>
+  <data name="DropAConfigurationFile" xml:space="preserve">
+    <value>یک فایل پیکربندی رها کنید.</value>
+  </data>
+  <data name="DropFilesHereToSendOrClickToSelect" xml:space="preserve">
+    <value>فایل‌ها را برای ارسال به اینجا بکشید یا برای انتخاب کلیک کنید</value>
+  </data>
+  <data name="DurationSettingsCard.Header" xml:space="preserve">
+    <value>مدت‌زمان</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>ویرایش</value>
+  </data>
+  <data name="EditButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ویرایش</value>
+  </data>
+  <data name="EditButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>ویرایش</value>
+  </data>
+  <data name="EditContent" xml:space="preserve">
+    <value>ویرایش محتوا</value>
+  </data>
+  <data name="EditCustomConfigurationSettingsCard.Header" xml:space="preserve">
+    <value>ویرایش پیکربندی سفارشی</value>
+  </data>
+  <data name="EditProfile" xml:space="preserve">
+    <value>ویرایش پیکربندی</value>
+  </data>
+  <data name="EditSSHConfiguration" xml:space="preserve">
+    <value>ویرایش پیکربندی SSH</value>
+  </data>
+  <data name="EditServer" xml:space="preserve">
+    <value>ویرایش سرور</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>خالی</value>
+  </data>
+  <data name="EmptyGroupsTextBlock.Text" xml:space="preserve">
+    <value>بدون گروه</value>
+  </data>
+  <data name="EmptyLogs" xml:space="preserve">
+    <value>بدون گزارش</value>
+  </data>
+  <data name="EmptyProfiles" xml:space="preserve">
+    <value>بدون پیکربندی</value>
+  </data>
+  <data name="EmptyProfilesTextBlock.Text" xml:space="preserve">
+    <value>بدون پیکربندی</value>
+  </data>
+  <data name="EnableMemoryLimit" xml:space="preserve">
+    <value>فعال‌سازی محدودیت حافظه</value>
+  </data>
+  <data name="EnablePowerReport" xml:space="preserve">
+    <value>فعال‌سازی گزارش مصرف انرژی</value>
+  </data>
+  <data name="EncryptWithAgeForProjectS" xml:space="preserve">
+    <value>رمزگذاری با age برای Project S</value>
+  </data>
+  <data name="EncryptedArchive" xml:space="preserve">
+    <value>بایگانی رمزگذاری‌شده</value>
+  </data>
+  <data name="Endpoint" xml:space="preserve">
+    <value>نقطه اتصال</value>
+  </data>
+  <data name="Endpoints" xml:space="preserve">
+    <value>نقاط اتصال</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>خطا</value>
+  </data>
+  <data name="ErrorRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>خطا</value>
+  </data>
+  <data name="Events" xml:space="preserve">
+    <value>رویدادها</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>خروج</value>
+  </data>
+  <data name="ExitNode" xml:space="preserve">
+    <value>گره خروجی</value>
+  </data>
+  <data name="Expand" xml:space="preserve">
+    <value>باز کردن</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>منقضی شده</value>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>انقضا</value>
+  </data>
+  <data name="ExpiresAt" xml:space="preserve">
+    <value>انقضا {0}</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>خروجی گرفتن ناموفق بود</value>
+  </data>
+  <data name="ExternalAddress" xml:space="preserve">
+    <value>آدرس خارجی</value>
+  </data>
+  <data name="FailedToLoadCoreSettings" xml:space="preserve">
+    <value>بارگذاری تنظیمات هسته ناموفق بود</value>
+  </data>
+  <data name="FailedToReadCacheSize" xml:space="preserve">
+    <value>خواندن اندازه حافظه پنهان ناموفق بود</value>
+  </data>
+  <data name="FetchMemoryReport" xml:space="preserve">
+    <value>دریافت گزارش حافظه</value>
+  </data>
+  <data name="FileComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>فایل</value>
+  </data>
+  <data name="FileIsNotValidUTF8Text" xml:space="preserve">
+    <value>فایل متن معتبر UTF-8 نیست.</value>
+  </data>
+  <data name="FilePathSettingsCard.Header" xml:space="preserve">
+    <value>مسیر فایل</value>
+  </data>
+  <data name="FileSettingsCard.Header" xml:space="preserve">
+    <value>فایل</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>فایل‌ها</value>
+  </data>
+  <data name="FindButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>یافتن</value>
+  </data>
+  <data name="FindButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>یافتن (Ctrl+F)</value>
+  </data>
+  <data name="FindNextButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>یافتن بعدی</value>
+  </data>
+  <data name="FindNextButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>یافتن بعدی (F3)</value>
+  </data>
+  <data name="FindPreviousButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>یافتن قبلی</value>
+  </data>
+  <data name="FindPreviousButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>یافتن قبلی (Shift+F3)</value>
+  </data>
+  <data name="FindTextBox.PlaceholderText" xml:space="preserve">
+    <value>یافتن</value>
+  </data>
+  <data name="FindTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>یافتن</value>
+  </data>
+  <data name="Flavor" xml:space="preserve">
+    <value>نوع پروتکل</value>
+  </data>
+  <data name="FollowTheme" xml:space="preserve">
+    <value>پیروی از تم</value>
+  </data>
+  <data name="FollowThemeSettingsCard.Header" xml:space="preserve">
+    <value>پیروی از تم</value>
+  </data>
+  <data name="FollowThemeToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>پیروی از تم</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>فونت</value>
+  </data>
+  <data name="FontConfigurationTextBlock.Text" xml:space="preserve">
+    <value>پیکربندی فونت</value>
+  </data>
+  <data name="FontSettingsCard.Header" xml:space="preserve">
+    <value>فونت</value>
+  </data>
+  <data name="ForceShowLatestVersionAsUpdateMenuFlyoutItem.Text" xml:space="preserve">
+    <value>نمایش آخرین نسخه به‌عنوان به‌روزرسانی</value>
+  </data>
+  <data name="FormatButton.Content" xml:space="preserve">
+    <value>قالب‌بندی</value>
+  </data>
+  <data name="FromOutbound" xml:space="preserve">
+    <value>از خروجی</value>
+  </data>
+  <data name="FullSpeed" xml:space="preserve">
+    <value>سرعت کامل</value>
+  </data>
+  <data name="GhosttyConfiguration" xml:space="preserve">
+    <value>پیکربندی Ghostty</value>
+  </data>
+  <data name="GhosttyConfigurationSettingsCard.Header" xml:space="preserve">
+    <value>پیکربندی Ghostty</value>
+  </data>
+  <data name="GitHubToken" xml:space="preserve">
+    <value>توکن GitHub</value>
+  </data>
+  <data name="GitHubTokenPlaceholder" xml:space="preserve">
+    <value>دریافت محدودیت نرخ بالاتر برای API گیت‌هاب</value>
+  </data>
+  <data name="GitHubTokenSettingsCard.Header" xml:space="preserve">
+    <value>توکن GitHub</value>
+  </data>
+  <data name="GoCrash" xml:space="preserve">
+    <value>خرابی Go</value>
+  </data>
+  <data name="GoCrashLog" xml:space="preserve">
+    <value>گزارش خرابی Go</value>
+  </data>
+  <data name="GoroutinesTextBlock.Text" xml:space="preserve">
+    <value>Goroutines</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>گروه‌ها</value>
+  </data>
+  <data name="GroupsNavigationViewItem.Content" xml:space="preserve">
+    <value>گروه‌ها</value>
+  </data>
+  <data name="HID" xml:space="preserve">
+    <value>HID</value>
+  </data>
+  <data name="HighSpeed" xml:space="preserve">
+    <value>سرعت بالا</value>
+  </data>
+  <data name="Hostname" xml:space="preserve">
+    <value>نام میزبان</value>
+  </data>
+  <data name="HourAgo" xml:space="preserve">
+    <value>1 ساعت پیش</value>
+  </data>
+  <data name="HoursAgo" xml:space="preserve">
+    <value>{0} ساعت پیش</value>
+  </data>
+  <data name="Hub" xml:space="preserve">
+    <value>هاب</value>
+  </data>
+  <data name="IPVersion" xml:space="preserve">
+    <value>نسخه IP</value>
+  </data>
+  <data name="Identity" xml:space="preserve">
+    <value>شناسه</value>
+  </data>
+  <data name="Idle" xml:space="preserve">
+    <value>بیکار</value>
+  </data>
+  <data name="IdleLatency" xml:space="preserve">
+    <value>تأخیر بیکاری</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>تصویر</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>وارد کردن</value>
+  </data>
+  <data name="ImportComboBoxItem.Content" xml:space="preserve">
+    <value>وارد کردن</value>
+  </data>
+  <data name="ImportFromFile" xml:space="preserve">
+    <value>وارد کردن از فایل</value>
+  </data>
+  <data name="ImportProfile" xml:space="preserve">
+    <value>وارد کردن پیکربندی</value>
+  </data>
+  <data name="ImportProfilePrompt" xml:space="preserve">
+    <value>«{0}» وارد شود؟</value>
+  </data>
+  <data name="InAMoment" xml:space="preserve">
+    <value>تا لحظاتی دیگر</value>
+  </data>
+  <data name="InTime" xml:space="preserve">
+    <value>{0} دیگر</value>
+  </data>
+  <data name="Inbound" xml:space="preserve">
+    <value>ورودی</value>
+  </data>
+  <data name="InboundTextBlock.Text" xml:space="preserve">
+    <value>ورودی</value>
+  </data>
+  <data name="InboundType" xml:space="preserve">
+    <value>نوع ورودی</value>
+  </data>
+  <data name="InfoRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>اطلاعات</value>
+  </data>
+  <data name="InsecureModeDescriptionTextBlock.Text" xml:space="preserve">
+    <value>به پیکربندی‌ها اجازه استفاده از امتیازهای نامرتبط با شبکه را بده.</value>
+  </data>
+  <data name="InsecureModeSettingsCard.Header" xml:space="preserve">
+    <value>حالت ناامن</value>
+  </data>
+  <data name="InsecureModeToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>حالت ناامن</value>
+  </data>
+  <data name="InstallService" xml:space="preserve">
+    <value>نصب سرویس</value>
+  </data>
+  <data name="InstallerVerificationFailed" xml:space="preserve">
+    <value>تأیید اعتبار نصب‌کننده دانلودشده ناموفق بود.</value>
+  </data>
+  <data name="Installing" xml:space="preserve">
+    <value>در حال نصب…</value>
+  </data>
+  <data name="IntervalMinutesNumberBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>بازه زمانی (دقیقه)</value>
+  </data>
+  <data name="IntervalMinutesSettingsCard.Header" xml:space="preserve">
+    <value>بازه زمانی (دقیقه)</value>
+  </data>
+  <data name="InvalidFileName" xml:space="preserve">
+    <value>نام فایل نامعتبر است.</value>
+  </data>
+  <data name="InvalidPattern" xml:space="preserve">
+    <value>الگوی نامعتبر</value>
+  </data>
+  <data name="JSLog" xml:space="preserve">
+    <value>گزارش JS</value>
+  </data>
+  <data name="JSONConfiguration" xml:space="preserve">
+    <value>پیکربندی JSON</value>
+  </data>
+  <data name="JustNow" xml:space="preserve">
+    <value>همین الآن</value>
+  </data>
+  <data name="KeyExpiry" xml:space="preserve">
+    <value>انقضای کلید</value>
+  </data>
+  <data name="KeyExpiryDisabled" xml:space="preserve">
+    <value>انقضای کلید غیرفعال است</value>
+  </data>
+  <data name="KillConnections" xml:space="preserve">
+    <value>قطع اتصال‌ها</value>
+  </data>
+  <data name="KillConnectionsDescription" xml:space="preserve">
+    <value>هنگام تجاوز حافظه سرویس از حد مجاز، تمام اتصال‌ها را برای آزادسازی حافظه قطع کنید.</value>
+  </data>
+  <data name="LanguageChangeNotice" xml:space="preserve">
+    <value>برای اعمال زبان جدید، sing-box را مجدداً راه‌اندازی کنید.</value>
+  </data>
+  <data name="LanguageComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>زبان</value>
+  </data>
+  <data name="LanguageSettingsCard.Header" xml:space="preserve">
+    <value>زبان</value>
+  </data>
+  <data name="LastSeen" xml:space="preserve">
+    <value>آخرین بازدید</value>
+  </data>
+  <data name="LastUpdatedSettingsCard.Header" xml:space="preserve">
+    <value>آخرین به‌روزرسانی</value>
+  </data>
+  <data name="Latency" xml:space="preserve">
+    <value>تأخیر</value>
+  </data>
+  <data name="LaunchServiceInstallerFailed" xml:space="preserve">
+    <value>اجرای نصب‌کننده سرویس ممکن نشد.</value>
+  </data>
+  <data name="Leak" xml:space="preserve">
+    <value>نشت</value>
+  </data>
+  <data name="LeakReportTitle" xml:space="preserve">
+    <value>{0} · نشت</value>
+  </data>
+  <data name="LightComboBoxItem.Content" xml:space="preserve">
+    <value>روشن</value>
+  </data>
+  <data name="LightConfigurationTextBlock.Text" xml:space="preserve">
+    <value>پیکربندی روشن</value>
+  </data>
+  <data name="LightCustomConfiguration" xml:space="preserve">
+    <value>پیکربندی سفارشی روشن</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>تم روشن</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>در حال بارگذاری…</value>
+  </data>
+  <data name="Local" xml:space="preserve">
+    <value>محلی</value>
+  </data>
+  <data name="LocalAddress" xml:space="preserve">
+    <value>آدرس محلی</value>
+  </data>
+  <data name="LocalComboBoxItem.Content" xml:space="preserve">
+    <value>محلی</value>
+  </data>
+  <data name="LocalUSBSharingDescription" xml:space="preserve">
+    <value>برای اشتراک‌گذاری یک دستگاه USB محلی از این رایانه، از دکمه + استفاده کنید.</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>گزارش</value>
+  </data>
+  <data name="LogLevelMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>سطح گزارش</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>خروج از حساب</value>
+  </data>
+  <data name="LogsNavigationViewItem.Content" xml:space="preserve">
+    <value>گزارش</value>
+  </data>
+  <data name="LowSpeed" xml:space="preserve">
+    <value>سرعت پایین</value>
+  </data>
+  <data name="ManageServers" xml:space="preserve">
+    <value>مدیریت سرورها</value>
+  </data>
+  <data name="MassStorage" xml:space="preserve">
+    <value>حافظه انبوه</value>
+  </data>
+  <data name="MatchCaseToggleMenuFlyoutItem.Text" xml:space="preserve">
+    <value>تطابق حروف بزرگ و کوچک</value>
+  </data>
+  <data name="MatchRule" xml:space="preserve">
+    <value>قانون منطبق</value>
+  </data>
+  <data name="MatchWholeWordToggleMenuFlyoutItem.Text" xml:space="preserve">
+    <value>تطابق کل واژه</value>
+  </data>
+  <data name="MaxRuntime" xml:space="preserve">
+    <value>حداکثر زمان اجرا</value>
+  </data>
+  <data name="MemoryLimit" xml:space="preserve">
+    <value>محدودیت حافظه</value>
+  </data>
+  <data name="MemoryLimitDescription" xml:space="preserve">
+    <value>یک محدودیت نرم حافظه برای سرویس تعیین کنید. سرویس تلاش می‌کند در محدوده این حافظه باقی بماند.</value>
+  </data>
+  <data name="MemoryReportDescription" xml:space="preserve">
+    <value>هنگامی که محدودیت حافظه فعال است، در صورت تجاوز حافظه سرویس از حد مجاز، گزارشی دریافت خواهید کرد. همچنین می‌توانید جمع‌آوری گزارش را به‌صورت دستی فعال کنید.</value>
+  </data>
+  <data name="MemoryTextBlock.Text" xml:space="preserve">
+    <value>حافظه</value>
+  </data>
+  <data name="Metadata" xml:space="preserve">
+    <value>فراداده</value>
+  </data>
+  <data name="MetadataTextBlock.Text" xml:space="preserve">
+    <value>فراداده</value>
+  </data>
+  <data name="MinuteAgo" xml:space="preserve">
+    <value>1 دقیقه پیش</value>
+  </data>
+  <data name="MinutesAgo" xml:space="preserve">
+    <value>{0} دقیقه پیش</value>
+  </data>
+  <data name="Miscellaneous" xml:space="preserve">
+    <value>متفرقه</value>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>حالت</value>
+  </data>
+  <data name="ModeComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>حالت</value>
+  </data>
+  <data name="ModeTextBlock.Text" xml:space="preserve">
+    <value>حالت</value>
+  </data>
+  <data name="MonthAgo" xml:space="preserve">
+    <value>1 ماه پیش</value>
+  </data>
+  <data name="MonthsAgo" xml:space="preserve">
+    <value>{0} ماه پیش</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>بیشتر</value>
+  </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>گزینه‌های بیشتر</value>
+  </data>
+  <data name="MoreOptionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>گزینه‌های بیشتر</value>
+  </data>
+  <data name="MoreOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>گزینه‌های بیشتر</value>
+  </data>
+  <data name="NATFiltering" xml:space="preserve">
+    <value>فیلتر NAT</value>
+  </data>
+  <data name="NATMapping" xml:space="preserve">
+    <value>نگاشت NAT</value>
+  </data>
+  <data name="NATTypeDetection" xml:space="preserve">
+    <value>تشخیص نوع NAT</value>
+  </data>
+  <data name="NETCrash" xml:space="preserve">
+    <value>خرابی .NET</value>
+  </data>
+  <data name="NETCrashLog" xml:space="preserve">
+    <value>گزارش خرابی .NET</value>
+  </data>
+  <data name="NameSettingsCard.Header" xml:space="preserve">
+    <value>نام</value>
+  </data>
+  <data name="NameTextBox.PlaceholderText" xml:space="preserve">
+    <value>الزامی</value>
+  </data>
+  <data name="NameTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>نام</value>
+  </data>
+  <data name="NativeCrash" xml:space="preserve">
+    <value>خرابی بومی</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>شبکه</value>
+  </data>
+  <data name="NetworkQuality" xml:space="preserve">
+    <value>کیفیت شبکه</value>
+  </data>
+  <data name="NewProfile" xml:space="preserve">
+    <value>پیکربندی جدید</value>
+  </data>
+  <data name="NewServer" xml:space="preserve">
+    <value>سرور جدید</value>
+  </data>
+  <data name="NewServerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>سرور جدید</value>
+  </data>
+  <data name="NewServerButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>سرور جدید</value>
+  </data>
+  <data name="NewTabOptionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>گزینه‌های زبانه جدید</value>
+  </data>
+  <data name="NewTabOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>گزینه‌های زبانه جدید</value>
+  </data>
+  <data name="NewWindow" xml:space="preserve">
+    <value>پنجره جدید</value>
+  </data>
+  <data name="NoActiveConnections" xml:space="preserve">
+    <value>اتصال فعالی وجود ندارد</value>
+  </data>
+  <data name="NoClosedConnections" xml:space="preserve">
+    <value>اتصال بسته‌شده‌ای وجود ندارد</value>
+  </data>
+  <data name="NoConnections" xml:space="preserve">
+    <value>اتصالی وجود ندارد</value>
+  </data>
+  <data name="NoConnectionsTextBlock.Text" xml:space="preserve">
+    <value>اتصالی وجود ندارد</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>بدون داده</value>
+  </data>
+  <data name="NoDevicesCanReceiveFiles" xml:space="preserve">
+    <value>هیچ دستگاهی نمی‌تواند فایل دریافت کند</value>
+  </data>
+  <data name="NoDevicesSharedYet" xml:space="preserve">
+    <value>هنوز دستگاهی به اشتراک گذاشته نشده است.</value>
+  </data>
+  <data name="NoLocalDevicesAvailable" xml:space="preserve">
+    <value>هیچ دستگاه محلی در دسترس نیست</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>موردی یافت نشد</value>
+  </data>
+  <data name="NoMatchingConnections" xml:space="preserve">
+    <value>اتصال منطبقی یافت نشد</value>
+  </data>
+  <data name="NoServers" xml:space="preserve">
+    <value>بدون سرور</value>
+  </data>
+  <data name="NotANewerVersion" xml:space="preserve">
+    <value>نسخه جدیدتر نیست</value>
+  </data>
+  <data name="NotConnected" xml:space="preserve">
+    <value>متصل نیست</value>
+  </data>
+  <data name="NotSupportedByServer" xml:space="preserve">
+    <value>توسط سرور پشتیبانی نمی‌شود</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>باشه</value>
+  </data>
+  <data name="OOMReport" xml:space="preserve">
+    <value>گزارش کمبود حافظه</value>
+  </data>
+  <data name="OS" xml:space="preserve">
+    <value>سیستم‌عامل</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>باز کردن</value>
+  </data>
+  <data name="OpenAtSignInSettingsCard.Header" xml:space="preserve">
+    <value>اجرا هنگام ورود به سیستم</value>
+  </data>
+  <data name="OpenAtSignInToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>اجرا هنگام ورود به سیستم</value>
+  </data>
+  <data name="OpenAuthURL" xml:space="preserve">
+    <value>باز کردن لینک احراز هویت</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>سایر</value>
+  </data>
+  <data name="Outbound" xml:space="preserve">
+    <value>خروجی</value>
+  </data>
+  <data name="OutboundTextBlock.Text" xml:space="preserve">
+    <value>خروجی</value>
+  </data>
+  <data name="OutboundType" xml:space="preserve">
+    <value>نوع خروجی</value>
+  </data>
+  <data name="PackageName" xml:space="preserve">
+    <value>نام بسته</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>چسباندن</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>مکث</value>
+  </data>
+  <data name="PeerRelay" xml:space="preserve">
+    <value>بازپخش همتا</value>
+  </data>
+  <data name="PeerRelayConnection" xml:space="preserve">
+    <value>اتصال از طریق بازپخش همتا</value>
+  </data>
+  <data name="PersonalHealthcare" xml:space="preserve">
+    <value>سلامت شخصی</value>
+  </data>
+  <data name="Physical" xml:space="preserve">
+    <value>فیزیکی</value>
+  </data>
+  <data name="Ping" xml:space="preserve">
+    <value>پینگ</value>
+  </data>
+  <data name="PowerReport" xml:space="preserve">
+    <value>گزارش مصرف انرژی</value>
+  </data>
+  <data name="PowerReportDescription" xml:space="preserve">
+    <value>برای هر اجرای سرویس یک گزارش ذخیره می‌شود.</value>
+  </data>
+  <data name="Preparing" xml:space="preserve">
+    <value>در حال آماده‌سازی</value>
+  </data>
+  <data name="Printer" xml:space="preserve">
+    <value>چاپگر</value>
+  </data>
+  <data name="ProcessID" xml:space="preserve">
+    <value>شناسه فرایند</value>
+  </data>
+  <data name="ProcessPath" xml:space="preserve">
+    <value>مسیر فرایند</value>
+  </data>
+  <data name="ProcessTextBlock.Text" xml:space="preserve">
+    <value>فرایند</value>
+  </data>
+  <data name="Product" xml:space="preserve">
+    <value>محصول</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>پیکربندی</value>
+  </data>
+  <data name="ProfileDownloadHost" xml:space="preserve">
+    <value>پیکربندی از {0} دانلود خواهد شد.</value>
+  </data>
+  <data name="ProfileEditorReplaceButton.Content" xml:space="preserve">
+    <value>جایگزینی</value>
+  </data>
+  <data name="ProfileNotFound" xml:space="preserve">
+    <value>پیکربندی پیدا نشد.</value>
+  </data>
+  <data name="ProfilePickerDialogEditButton.Content" xml:space="preserve">
+    <value>ویرایش</value>
+  </data>
+  <data name="ProfileTextBlock.Text" xml:space="preserve">
+    <value>پیکربندی</value>
+  </data>
+  <data name="Profiles" xml:space="preserve">
+    <value>پیکربندی‌ها</value>
+  </data>
+  <data name="ProfilesContentDialog.Title" xml:space="preserve">
+    <value>پیکربندی‌ها</value>
+  </data>
+  <data name="ProfilesListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>پیکربندی‌ها</value>
+  </data>
+  <data name="Protocol" xml:space="preserve">
+    <value>پروتکل</value>
+  </data>
+  <data name="QRCode" xml:space="preserve">
+    <value>کد QR</value>
+  </data>
+  <data name="QRSCode" xml:space="preserve">
+    <value>کد QRS</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>خروج</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>فقط خواندنی</value>
+  </data>
+  <data name="Reauthenticate" xml:space="preserve">
+    <value>احراز هویت مجدد</value>
+  </data>
+  <data name="Receive" xml:space="preserve">
+    <value>دریافت</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>انجام دوباره</value>
+  </data>
+  <data name="RedoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>انجام دوباره</value>
+  </data>
+  <data name="RedoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>انجام دوباره</value>
+  </data>
+  <data name="ReleasesMenuFlyoutItem.Text" xml:space="preserve">
+    <value>Releases</value>
+  </data>
+  <data name="RememberOptionsSettingsCard.Header" xml:space="preserve">
+    <value>به‌خاطر سپردن گزینه‌ها</value>
+  </data>
+  <data name="RememberOptionsToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>به‌خاطر سپردن گزینه‌ها</value>
+  </data>
+  <data name="Remote" xml:space="preserve">
+    <value>راه‌دور</value>
+  </data>
+  <data name="RemoteAddress" xml:space="preserve">
+    <value>آدرس راه‌دور</value>
+  </data>
+  <data name="RemoteComboBoxItem.Content" xml:space="preserve">
+    <value>راه‌دور</value>
+  </data>
+  <data name="RemoteConnectionFailed" xml:space="preserve">
+    <value>اتصال به {0} ناموفق بود</value>
+  </data>
+  <data name="RemoteControl" xml:space="preserve">
+    <value>کنترل از راه دور</value>
+  </data>
+  <data name="RemoteControlSettingsCard.Header" xml:space="preserve">
+    <value>کنترل از راه دور</value>
+  </data>
+  <data name="RemoteDisconnected" xml:space="preserve">
+    <value>اتصال از {0} قطع شد</value>
+  </data>
+  <data name="RemoteServerDialogDeleteButton.Content" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="RemoteServerDialogNameTextBox.PlaceholderText" xml:space="preserve">
+    <value>اختیاری</value>
+  </data>
+  <data name="RemoteServerDialogNameTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>نام</value>
+  </data>
+  <data name="RemoteServerDialogSaveButton.Content" xml:space="preserve">
+    <value>ذخیره</value>
+  </data>
+  <data name="RemoteUSBSharingDescription" xml:space="preserve">
+    <value>برای ارائه دستگاه‌ها، از مرورگری مبتنی بر Chromium همراه با sing-box dashboard یا از کلاینت گرافیکی sing-box روی macOS، Windows یا Android استفاده کنید.</value>
+  </data>
+  <data name="ReplaceAllButton.Content" xml:space="preserve">
+    <value>جایگزینی همه</value>
+  </data>
+  <data name="ReplaceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>جایگزینی</value>
+  </data>
+  <data name="ReplaceButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>جایگزینی (Ctrl+H)</value>
+  </data>
+  <data name="ReplaceWithTextBox.PlaceholderText" xml:space="preserve">
+    <value>جایگزینی با</value>
+  </data>
+  <data name="ReplaceWithTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>جایگزینی با</value>
+  </data>
+  <data name="ReportConfigurationPrivacyNotice" xml:space="preserve">
+    <value>فایل‌های پیکربندی ممکن است حاوی محتوای خصوصی باشند و نباید عمومی شوند.</value>
+  </data>
+  <data name="ReportEncryptionDescription" xml:space="preserve">
+    <value>{0} یک ابزار رمزگذاری نامتقارن مدرن و امن است. هنگام فعال‌سازی، فایل zip با کلید عمومی این پروژه رمزگذاری می‌شود تا بتوان آن را به‌صورت عمومی منتشر کرد، مثلاً در issueهای گیت‌هاب.</value>
+  </data>
+  <data name="ReportLogPrivacyNotice" xml:space="preserve">
+    <value>فایل‌های گزارش و پیکربندی ممکن است حاوی محتوای خصوصی باشند و نباید عمومی شوند.</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>گزارش‌ها</value>
+  </data>
+  <data name="RequiredTextBox.PlaceholderText" xml:space="preserve">
+    <value>الزامی</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>بازنشانی</value>
+  </data>
+  <data name="Results" xml:space="preserve">
+    <value>نتایج</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>ادامه</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>تلاش مجدد</value>
+  </data>
+  <data name="STUNTest" xml:space="preserve">
+    <value>تست STUN</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>ذخیره</value>
+  </data>
+  <data name="SaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ذخیره</value>
+  </data>
+  <data name="SaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>ذخیره (Ctrl+S)</value>
+  </data>
+  <data name="SaveDialogFailed" xml:space="preserve">
+    <value>باز کردن پنجره ذخیره ممکن نشد (0x{0:x}).</value>
+  </data>
+  <data name="SaveFile" xml:space="preserve">
+    <value>ذخیره فایل</value>
+  </data>
+  <data name="SaveJSON" xml:space="preserve">
+    <value>ذخیره JSON</value>
+  </data>
+  <data name="SaveMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>ذخیره</value>
+  </data>
+  <data name="SaveProfileChangesPrompt" xml:space="preserve">
+    <value>تغییرات «{0}» ذخیره شوند؟</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>جستجو</value>
+  </data>
+  <data name="SearchFonts" xml:space="preserve">
+    <value>جستجوی فونت‌ها</value>
+  </data>
+  <data name="SearchOptionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>گزینه‌های جستجو</value>
+  </data>
+  <data name="SearchOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>گزینه‌های جستجو</value>
+  </data>
+  <data name="SearchTextBox.PlaceholderText" xml:space="preserve">
+    <value>جستجو</value>
+  </data>
+  <data name="SearchThemes" xml:space="preserve">
+    <value>جستجوی تم‌ها</value>
+  </data>
+  <data name="SecretPasswordBox.PlaceholderText" xml:space="preserve">
+    <value>اختیاری</value>
+  </data>
+  <data name="SecretPasswordBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>رمز</value>
+  </data>
+  <data name="SecretSettingsCard.Header" xml:space="preserve">
+    <value>رمز</value>
+  </data>
+  <data name="SecurityTextBlock.Text" xml:space="preserve">
+    <value>امنیت</value>
+  </data>
+  <data name="SelectAProfileFirst" xml:space="preserve">
+    <value>ابتدا یک پیکربندی انتخاب کنید.</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>انتخاب همه</value>
+  </data>
+  <data name="SelectProfile" xml:space="preserve">
+    <value>انتخاب پیکربندی</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>ارسال</value>
+  </data>
+  <data name="SendFilesViaTaildrop" xml:space="preserve">
+    <value>ارسال فایل‌ها از طریق Taildrop</value>
+  </data>
+  <data name="Serial" xml:space="preserve">
+    <value>ترتیبی</value>
+  </data>
+  <data name="SerialNumber" xml:space="preserve">
+    <value>شماره سریال</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>سرور</value>
+  </data>
+  <data name="ServersTextBlock.Text" xml:space="preserve">
+    <value>سرورها</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>سرویس</value>
+  </data>
+  <data name="ServiceFailedToStart" xml:space="preserve">
+    <value>شروع سرویس ناموفق بود</value>
+  </data>
+  <data name="ServiceInUseByAnotherUser" xml:space="preserve">
+    <value>سرویس در حال استفاده توسط کاربر دیگری است</value>
+  </data>
+  <data name="ServiceNotInstalled" xml:space="preserve">
+    <value>سرویس نصب نشده است</value>
+  </data>
+  <data name="ServiceNotRunning" xml:space="preserve">
+    <value>سرویس sing-box در حال اجرا نیست</value>
+  </data>
+  <data name="ServiceNotRunningStatus" xml:space="preserve">
+    <value>سرویس در حال اجرا نیست</value>
+  </data>
+  <data name="ServiceNotStarted" xml:space="preserve">
+    <value>سرویس شروع نشده است</value>
+  </data>
+  <data name="ServiceRunningTitle" xml:space="preserve">
+    <value>سرویس در حال اجراست</value>
+  </data>
+  <data name="ServiceUnavailable" xml:space="preserve">
+    <value>سرویس خارج از دسترس است</value>
+  </data>
+  <data name="Services" xml:space="preserve">
+    <value>سرویس‌ها</value>
+  </data>
+  <data name="SessionEndedExit" xml:space="preserve">
+    <value>نشست پایان یافت (خروج {0}).</value>
+  </data>
+  <data name="SessionEndedExitAndSignal" xml:space="preserve">
+    <value>نشست پایان یافت (خروج {0}، سیگنال {1}).</value>
+  </data>
+  <data name="SessionEndedSignal" xml:space="preserve">
+    <value>نشست پایان یافت (سیگنال {0}).</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>تنظیمات</value>
+  </data>
+  <data name="SettingsNavigationViewItem.Content" xml:space="preserve">
+    <value>تنظیمات</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>اشتراک‌گذاری</value>
+  </data>
+  <data name="ShareButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>اشتراک‌گذاری</value>
+  </data>
+  <data name="ShareButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>اشتراک‌گذاری</value>
+  </data>
+  <data name="ShareFile" xml:space="preserve">
+    <value>اشتراک‌گذاری فایل</value>
+  </data>
+  <data name="ShareJSON" xml:space="preserve">
+    <value>اشتراک‌گذاری JSON</value>
+  </data>
+  <data name="ShareMenuFlyoutItem.Text" xml:space="preserve">
+    <value>اشتراک‌گذاری</value>
+  </data>
+  <data name="ShareUSBDevice" xml:space="preserve">
+    <value>اشتراک‌گذاری دستگاه USB</value>
+  </data>
+  <data name="SharedIn" xml:space="preserve">
+    <value>به اشتراک گذاشته شده</value>
+  </data>
+  <data name="ShortDays" xml:space="preserve">
+    <value>{0} روز</value>
+  </data>
+  <data name="ShortHours" xml:space="preserve">
+    <value>{0} ساعت</value>
+  </data>
+  <data name="ShortMinutes" xml:space="preserve">
+    <value>{0} دقیقه</value>
+  </data>
+  <data name="ShortMonths" xml:space="preserve">
+    <value>{0} ماه</value>
+  </data>
+  <data name="ShortYears" xml:space="preserve">
+    <value>{0} سال</value>
+  </data>
+  <data name="ShowAuthURLQRCode" xml:space="preserve">
+    <value>نمایش کد QR لینک احراز هویت</value>
+  </data>
+  <data name="ShowTrayIconSettingsCard.Header" xml:space="preserve">
+    <value>نمایش آیکن در سینی سیستم</value>
+  </data>
+  <data name="ShowTrayIconToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>نمایش آیکن در سینی سیستم</value>
+  </data>
+  <data name="SignInBrowserUnresponsive" xml:space="preserve">
+    <value>مرورگر ورود از پاسخ‌دهی بازماند.</value>
+  </data>
+  <data name="SignInPageBlocked" xml:space="preserve">
+    <value>باز شدن {0} در صفحه ورود مسدود شد.</value>
+  </data>
+  <data name="SignInPageHTTPError" xml:space="preserve">
+    <value>صفحه ورود خطای HTTP {0} برگرداند.</value>
+  </data>
+  <data name="SignInPageLoadFailed" xml:space="preserve">
+    <value>بارگذاری صفحه ورود ناموفق بود: {0}.</value>
+  </data>
+  <data name="SignatureMismatch" xml:space="preserve">
+    <value>عدم تطابق امضا</value>
+  </data>
+  <data name="SingBoxProfile" xml:space="preserve">
+    <value>پیکربندی sing-box</value>
+  </data>
+  <data name="SixtySeconds" xml:space="preserve">
+    <value>60 ثانیه</value>
+  </data>
+  <data name="SizeNumberBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>اندازه</value>
+  </data>
+  <data name="SizeSettingsCard.Header" xml:space="preserve">
+    <value>اندازه</value>
+  </data>
+  <data name="SliceSize" xml:space="preserve">
+    <value>اندازه قطعه</value>
+  </data>
+  <data name="SmartCard" xml:space="preserve">
+    <value>کارت هوشمند</value>
+  </data>
+  <data name="SortByMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>مرتب‌سازی</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>منبع</value>
+  </data>
+  <data name="SourceCodeSettingsCard.Header" xml:space="preserve">
+    <value>کد منبع</value>
+  </data>
+  <data name="Speed" xml:space="preserve">
+    <value>سرعت</value>
+  </data>
+  <data name="StableComboBoxItem.Content" xml:space="preserve">
+    <value>پایدار</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>شروع</value>
+  </data>
+  <data name="StartService" xml:space="preserve">
+    <value>شروع سرویس</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>در حال شروع…</value>
+  </data>
+  <data name="StartupFailed" xml:space="preserve">
+    <value>راه‌اندازی ناموفق بود</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>وضعیت</value>
+  </data>
+  <data name="StateMenuFlyoutSubItem.Text" xml:space="preserve">
+    <value>وضعیت</value>
+  </data>
+  <data name="StateSettingsCard.Header" xml:space="preserve">
+    <value>وضعیت</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>وضعیت</value>
+  </data>
+  <data name="StatusTextBlock.Text" xml:space="preserve">
+    <value>وضعیت</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>توقف</value>
+  </data>
+  <data name="StopServiceAndContinue" xml:space="preserve">
+    <value>سرویس را متوقف کن و ادامه بده</value>
+  </data>
+  <data name="StopServiceAndTakeOver" xml:space="preserve">
+    <value>توقف سرویس و در اختیار گرفتن</value>
+  </data>
+  <data name="StopSharing" xml:space="preserve">
+    <value>توقف اشتراک‌گذاری</value>
+  </data>
+  <data name="Stopping" xml:space="preserve">
+    <value>در حال توقف…</value>
+  </data>
+  <data name="Submit" xml:space="preserve">
+    <value>ارسال</value>
+  </data>
+  <data name="SuggestionsListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>پیشنهادها</value>
+  </data>
+  <data name="SystemHTTPProxy" xml:space="preserve">
+    <value>پروکسی HTTP سیستم</value>
+  </data>
+  <data name="SystemHTTPProxyTextBlock.Text" xml:space="preserve">
+    <value>پروکسی HTTP سیستم</value>
+  </data>
+  <data name="SystemHTTPProxyToggleSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>پروکسی HTTP سیستم</value>
+  </data>
+  <data name="TaildropReceiveProgress" xml:space="preserve">
+    <value>{0} · از {1}</value>
+  </data>
+  <data name="TaildropSendProgress" xml:space="preserve">
+    <value>{0} · به {1}</value>
+  </data>
+  <data name="TaildropSender" xml:space="preserve">
+    <value>از {0}</value>
+  </data>
+  <data name="TailscaleAddresses" xml:space="preserve">
+    <value>آدرس‌های Tailscale</value>
+  </data>
+  <data name="TakeOverService" xml:space="preserve">
+    <value>در اختیار گرفتن سرویس</value>
+  </data>
+  <data name="TakeOverServicePrompt" xml:space="preserve">
+    <value>سرویس کاربر دیگر متوقف خواهد شد.</value>
+  </data>
+  <data name="TerminalTypeSettingsCard.Header" xml:space="preserve">
+    <value>نوع ترمینال</value>
+  </data>
+  <data name="TerminalTypeTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>نوع ترمینال</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>متن</value>
+  </data>
+  <data name="ThemeSettingsCard.Header" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="ThirtySeconds" xml:space="preserve">
+    <value>30 ثانیه</value>
+  </data>
+  <data name="ThisDevice" xml:space="preserve">
+    <value>این دستگاه</value>
+  </data>
+  <data name="ThisPC" xml:space="preserve">
+    <value>این رایانه</value>
+  </data>
+  <data name="ThisProfileLinkIsInvalid" xml:space="preserve">
+    <value>این لینک پیکربندی نامعتبر است.</value>
+  </data>
+  <data name="ThisServerDoesNotSupportTaildrop" xml:space="preserve">
+    <value>این سرور از Taildrop پشتیبانی نمی‌کند</value>
+  </data>
+  <data name="TimeAgo" xml:space="preserve">
+    <value>{0} پیش</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>خط زمانی</value>
+  </data>
+  <data name="ToClipboardMenuFlyoutItem.Text" xml:space="preserve">
+    <value>به کلیپ‌بورد</value>
+  </data>
+  <data name="ToFileMenuFlyoutItem.Text" xml:space="preserve">
+    <value>در فایل…</value>
+  </data>
+  <data name="ToolsNavigationViewItem.Content" xml:space="preserve">
+    <value>ابزارها</value>
+  </data>
+  <data name="TotalTrafficRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>ترافیک کل</value>
+  </data>
+  <data name="TraceRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>ردیابی</value>
+  </data>
+  <data name="TrafficRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>ترافیک</value>
+  </data>
+  <data name="Transport" xml:space="preserve">
+    <value>انتقال</value>
+  </data>
+  <data name="TwentySeconds" xml:space="preserve">
+    <value>20 ثانیه</value>
+  </data>
+  <data name="TypeComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>نوع</value>
+  </data>
+  <data name="TypeSettingsCard.Header" xml:space="preserve">
+    <value>نوع</value>
+  </data>
+  <data name="URLAsQRCode" xml:space="preserve">
+    <value>URL به‌صورت کد QR</value>
+  </data>
+  <data name="URLTest" xml:space="preserve">
+    <value>تست URL</value>
+  </data>
+  <data name="URLTestAction" xml:space="preserve">
+    <value>تست URL</value>
+  </data>
+  <data name="URLTestAll" xml:space="preserve">
+    <value>تست URL همه</value>
+  </data>
+  <data name="URLTestButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تست URL</value>
+  </data>
+  <data name="URLTestButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>تست URL</value>
+  </data>
+  <data name="USBCBridge" xml:space="preserve">
+    <value>پل USB-C</value>
+  </data>
+  <data name="USBInterface" xml:space="preserve">
+    <value>رابط {0}</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>خارج از دسترس</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>واگرد</value>
+  </data>
+  <data name="UndoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>واگرد</value>
+  </data>
+  <data name="UndoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>واگرد</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>ناشناخته</value>
+  </data>
+  <data name="UnknownUpdateResult" xml:space="preserve">
+    <value>سرویس Windows نتیجه به‌روزرسانی ناشناخته‌ای برگرداند.</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>نسخه شما به‌روز است</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>به‌روزرسانی</value>
+  </data>
+  <data name="UpdateButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>به‌روزرسانی</value>
+  </data>
+  <data name="UpdateButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>به‌روزرسانی</value>
+  </data>
+  <data name="UpdateDialogUpdateButton.Content" xml:space="preserve">
+    <value>به‌روزرسانی</value>
+  </data>
+  <data name="UpdateSettingsCard.Header" xml:space="preserve">
+    <value>به‌روزرسانی</value>
+  </data>
+  <data name="UpdateTrackComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>کانال به‌روزرسانی</value>
+  </data>
+  <data name="UpdateTrackSettingsCard.Header" xml:space="preserve">
+    <value>کانال به‌روزرسانی</value>
+  </data>
+  <data name="UpdatesTextBlock.Text" xml:space="preserve">
+    <value>به‌روزرسانی‌ها</value>
+  </data>
+  <data name="UplinkSettingsCard.Header" xml:space="preserve">
+    <value>ترافیک خروجی</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>آپلود</value>
+  </data>
+  <data name="UploadRPM" xml:space="preserve">
+    <value>RPM آپلود</value>
+  </data>
+  <data name="UploadTextBlock.Text" xml:space="preserve">
+    <value>آپلود</value>
+  </data>
+  <data name="UseRegularExpressionsToggleMenuFlyoutItem.Text" xml:space="preserve">
+    <value>استفاده از عبارات باقاعده</value>
+  </data>
+  <data name="UseSystemSettingComboBoxItem.Content" xml:space="preserve">
+    <value>استفاده از تنظیمات سیستم</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>کاربر</value>
+  </data>
+  <data name="UserID" xml:space="preserve">
+    <value>شناسه کاربر</value>
+  </data>
+  <data name="UserNameDetail" xml:space="preserve">
+    <value>نام کاربر</value>
+  </data>
+  <data name="UsernameLabel" xml:space="preserve">
+    <value>نام کاربری</value>
+  </data>
+  <data name="UsernameLabelSettingsCard.Header" xml:space="preserve">
+    <value>نام کاربری</value>
+  </data>
+  <data name="UsernameLabelTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>نام کاربری</value>
+  </data>
+  <data name="VendorSpecific" xml:space="preserve">
+    <value>مختص سازنده</value>
+  </data>
+  <data name="Verifying" xml:space="preserve">
+    <value>در حال تأیید</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>نسخه</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>نسخه {0}</value>
+  </data>
+  <data name="VersionSettingsCard.Header" xml:space="preserve">
+    <value>نسخه</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>ویدیو</value>
+  </data>
+  <data name="ViewContent" xml:space="preserve">
+    <value>مشاهده محتوا</value>
+  </data>
+  <data name="ViewReleaseButton.Content" xml:space="preserve">
+    <value>مشاهده انتشار</value>
+  </data>
+  <data name="VisibleConnectionLimit" xml:space="preserve">
+    <value>نمایش {0} اتصال نخست از {1}</value>
+  </data>
+  <data name="WarningRadioMenuFlyoutItem.Text" xml:space="preserve">
+    <value>هشدار</value>
+  </data>
+  <data name="WhatIsQRS" xml:space="preserve">
+    <value>QRS چیست</value>
+  </data>
+  <data name="Wireless" xml:space="preserve">
+    <value>بی‌سیم</value>
+  </data>
+  <data name="WithConfiguration" xml:space="preserve">
+    <value>همراه با پیکربندی</value>
+  </data>
+  <data name="WithLog" xml:space="preserve">
+    <value>همراه با گزارش</value>
+  </data>
+  <data name="WorkingDirectoryTextBlock.Text" xml:space="preserve">
+    <value>پوشه کاری</value>
+  </data>
+  <data name="YearAgo" xml:space="preserve">
+    <value>1 سال پیش</value>
+  </data>
+  <data name="YearsAgo" xml:space="preserve">
+    <value>{0} سال پیش</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>بله</value>
+  </data>
+  <data name="ZIPArchive" xml:space="preserve">
+    <value>بایگانی ZIP</value>
+  </data>
+</root>

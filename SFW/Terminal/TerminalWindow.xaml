@@ -52,9 +52,8 @@
                         VerticalAlignment="Bottom"
                         Margin="0,0,0,8"
                         AllowFocusOnInteraction="False"
-                        AutomationProperties.Name="New tab options"
-                        Style="{StaticResource SubtleButtonStyle}"
-                        ToolTipService.ToolTip="New tab options">
+                        x:Uid="NewTabOptionsButton"
+                        Style="{StaticResource SubtleButtonStyle}">
                         <Button.Flyout>
                             <MenuFlyout x:Name="NewTabMenu" Opening="OnNewTabMenuOpening" Placement="BottomEdgeAlignedLeft" />
                         </Button.Flyout>
@@ -69,7 +68,7 @@
                 </Grid>
             </TabView.TabStripFooter>
         </TabView>
-        <Grid x:Name="Stage" Grid.Row="1">
+        <Grid x:Name="Stage" Grid.Row="1" FlowDirection="LeftToRight">
             <Grid.Resources>
                 <Style TargetType="ghostty:TerminalView">
                     <Setter Property="Margin" Value="8" />

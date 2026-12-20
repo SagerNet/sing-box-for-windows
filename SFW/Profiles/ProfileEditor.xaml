@@ -14,6 +14,8 @@
             <KeyboardAccelerator Invoked="OnReplaceShortcut" Key="H" Modifiers="Control" />
             <KeyboardAccelerator Invoked="OnFindNextShortcut" Key="F3" />
             <KeyboardAccelerator Invoked="OnFindPreviousShortcut" Key="F3" Modifiers="Shift" />
+            <KeyboardAccelerator Invoked="OnFindNextShortcut" Key="G" Modifiers="Control" />
+            <KeyboardAccelerator Invoked="OnFindPreviousShortcut" Key="G" Modifiers="Control,Shift" />
         </Grid.KeyboardAccelerators>
         <TitleBar x:Name="EditorTitle">
             <TitleBar.IconSource>
@@ -28,22 +30,20 @@
                             <Setter Property="Padding" Value="0" />
                         </Style>
                     </StackPanel.Resources>
-                    <Button AutomationProperties.Name="Find" Click="OnFind" ToolTipService.ToolTip="Find (Ctrl+F)">
+                    <Button x:Uid="FindButton" Click="OnFind">
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Search}" />
                     </Button>
                     <Button
                         x:Name="Save"
-                        AutomationProperties.Name="Save"
+                        x:Uid="SaveButton"
                         Click="OnSave"
-                        IsEnabled="False"
-                        ToolTipService.ToolTip="Save (Ctrl+S)">
+                        IsEnabled="False">
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Save}" />
                     </Button>
                     <Button
                         x:Name="Copy"
-                        AutomationProperties.Name="Copy"
-                        Click="OnCopy"
-                        ToolTipService.ToolTip="Copy">
+                        x:Uid="CopyButton"
+                        Click="OnCopy">
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Copy}" />
                     </Button>
                 </StackPanel>
@@ -65,6 +65,7 @@
                     <TextBlock x:Name="LineNumberMetrics" Opacity="0" />
                 </Canvas>
                 <RichEditBox
+                    FlowDirection="LeftToRight"
                     x:Name="Editor"
                     Grid.Column="1"
                     Padding="4,6,8,6"
@@ -72,7 +73,7 @@
                     BorderThickness="0"
                     CornerRadius="0"
                     AcceptsReturn="True"
-                    AutomationProperties.Name="Configuration"
+                    x:Uid="ConfigurationRichEditBox"
                     ClipboardCopyFormat="PlainText"
                     FontFamily="Consolas"
                     FontSize="14"
@@ -108,7 +109,7 @@
                         MinWidth="210"
                         MaxWidth="400"
                         MaxHeight="200"
-                        AutomationProperties.Name="Suggestions"
+                        x:Uid="SuggestionsListView"
                         IsItemClickEnabled="True"
                         IsTabStop="False"
                         ItemClick="OnItemClick">
@@ -138,7 +139,7 @@
 
             <Border
                 x:Name="FindBar"
-                Width="432"
+                Width="468"
                 Margin="0,8,16,8"
                 Padding="6"
                 HorizontalAlignment="Right"
@@ -159,19 +160,17 @@
                     <Button
                         x:Name="ToggleReplace"
                         Style="{StaticResource FindButton}"
-                        AutomationProperties.Name="Replace"
-                        Click="OnToggleReplace"
-                        ToolTipService.ToolTip="Replace (Ctrl+H)">
+                        x:Uid="ReplaceButton"
+                        Click="OnToggleReplace">
                         <FontIcon x:Name="ReplaceGlyph" FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ChevronRight}" />
                     </Button>
                     <TextBox
                         x:Name="Find"
                         Grid.Column="1"
-                        AutomationProperties.Name="Find"
+                        x:Uid="FindTextBox"
                         IsSpellCheckEnabled="False"
                         IsTextPredictionEnabled="False"
                         KeyDown="OnFindKeyDown"
-                        PlaceholderText="Find"
                         TextChanged="OnFindTextChanged" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
                         <TextBlock
@@ -179,29 +178,39 @@
                             Margin="4,0"
                             VerticalAlignment="Center"
                             Style="{StaticResource DetailStyle}"
-                            Text="No matches"
+                            MaxWidth="120"
+                            TextTrimming="CharacterEllipsis"
                             Visibility="Collapsed" />
                         <Button
+                            x:Uid="SearchOptionsButton"
+                            Style="{StaticResource FindButton}">
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <ToggleMenuFlyoutItem x:Name="MatchCase" x:Uid="MatchCaseToggleMenuFlyoutItem" Click="OnFindOptionClick" />
+                                    <ToggleMenuFlyoutItem x:Name="MatchWord" x:Uid="MatchWholeWordToggleMenuFlyoutItem" Click="OnFindOptionClick" />
+                                    <ToggleMenuFlyoutItem x:Name="UseRegex" x:Uid="UseRegularExpressionsToggleMenuFlyoutItem" Click="OnFindOptionClick" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                            <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.MoreHorizontal}" />
+                        </Button>
+                        <Button
                             x:Name="FindPrevious"
-                            AutomationProperties.Name="Find previous"
+                            x:Uid="FindPreviousButton"
                             Click="OnFindPrevious"
-                            Style="{StaticResource FindButton}"
-                            ToolTipService.ToolTip="Find previous (Shift+F3)">
+                            Style="{StaticResource FindButton}">
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ChevronUp}" />
                         </Button>
                         <Button
                             x:Name="FindNext"
-                            AutomationProperties.Name="Find next"
+                            x:Uid="FindNextButton"
                             Click="OnFindNext"
-                            Style="{StaticResource FindButton}"
-                            ToolTipService.ToolTip="Find next (F3)">
+                            Style="{StaticResource FindButton}">
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ChevronDown}" />
                         </Button>
                         <Button
-                            AutomationProperties.Name="Close find"
+                            x:Uid="CloseFindButton"
                             Click="OnCloseFind"
-                            Style="{StaticResource FindButton}"
-                            ToolTipService.ToolTip="Close (Esc)">
+                            Style="{StaticResource FindButton}">
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}" />
                         </Button>
                     </StackPanel>
@@ -216,13 +225,12 @@
                         Visibility="Collapsed">
                         <TextBox
                             x:Name="Replacement"
-                            AutomationProperties.Name="Replace with"
+                            x:Uid="ReplaceWithTextBox"
                             IsSpellCheckEnabled="False"
                             IsTextPredictionEnabled="False"
-                            KeyDown="OnReplaceKeyDown"
-                            PlaceholderText="Replace with" />
-                        <Button x:Name="ReplaceOne" Grid.Column="1" Click="OnReplace" Content="Replace" />
-                        <Button x:Name="ReplaceAll" Grid.Column="2" Click="OnReplaceAll" Content="Replace all" />
+                            KeyDown="OnReplaceKeyDown" />
+                        <Button x:Name="ReplaceOne" Grid.Column="1" Click="OnReplace" x:Uid="ProfileEditorReplaceButton" />
+                        <Button x:Name="ReplaceAll" Grid.Column="2" Click="OnReplaceAll" x:Uid="ReplaceAllButton" />
                     </Grid>
                 </Grid>
             </Border>
@@ -256,10 +264,9 @@
                         Width="28"
                         Height="28"
                         Padding="0"
-                        AutomationProperties.Name="Dismiss"
+                        x:Uid="DismissButton"
                         Click="OnDismissError"
-                        Style="{StaticResource SubtleButtonStyle}"
-                        ToolTipService.ToolTip="Dismiss">
+                        Style="{StaticResource SubtleButtonStyle}">
                         <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}" />
                     </Button>
                 </Grid>
@@ -291,21 +298,19 @@
                         </StackPanel.Resources>
                         <Button
                             x:Name="Undo"
-                            AutomationProperties.Name="Undo"
+                            x:Uid="UndoButton"
                             Click="OnUndo"
-                            IsEnabled="False"
-                            ToolTipService.ToolTip="Undo">
+                            IsEnabled="False">
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ArrowUndo}" />
                         </Button>
                         <Button
                             x:Name="Redo"
-                            AutomationProperties.Name="Redo"
+                            x:Uid="RedoButton"
                             Click="OnRedo"
-                            IsEnabled="False"
-                            ToolTipService.ToolTip="Redo">
+                            IsEnabled="False">
                             <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ArrowRedo}" />
                         </Button>
-                        <Button Click="OnFormat" Content="Format" />
+                        <Button Click="OnFormat" x:Uid="FormatButton" />
                         <Rectangle
                             Width="1"
                             Height="20"

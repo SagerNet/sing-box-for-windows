@@ -1,4 +1,5 @@
-using System.Runtime.InteropServices;
+using System.ComponentModel;
+using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -6,9 +7,7 @@ using SagerNet;
 using SFW.Services;
 using SFW.Settings;
 using SFW.Terminal;
-using Windows.Storage;
 using Windows.Storage.Pickers;
-using Windows.System;
 using WinRT.Interop;
 
 namespace SFW.Tools;
@@ -125,76 +124,6 @@ internal sealed partial class ToolsPage
         TaildropDownloadsUpdated?.Invoke();
     }
 
-    private const int SaveDialogBufferLength = 32768;
-    private const int OfnOverwritePrompt = 0x2;
-    private const int OfnNoChangeDirectory = 0x8;
-    private const int OfnPathMustExist = 0x800;
-    private const int OfnExplorer = 0x80000;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private unsafe struct OpenFileName
-    {
-        public int StructSize;
-        public nint Owner;
-        public nint Instance;
-        public char* Filter;
-        public char* CustomFilter;
-        public int MaxCustomFilter;
-        public int FilterIndex;
-        public char* File;
-        public int MaxFile;
-        public char* FileTitle;
-        public int MaxFileTitle;
-        public char* InitialDirectory;
-        public char* Title;
-        public int Flags;
-        public short FileOffset;
-        public short FileExtension;
-        public char* DefaultExtension;
-        public nint CustomData;
-        public nint Hook;
-        public char* TemplateName;
-        public nint Reserved;
-        public int ReservedFlags;
-        public int FlagsEx;
-    }
-
-    [LibraryImport("comdlg32.dll", EntryPoint = "GetSaveFileNameW")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static unsafe partial bool GetSaveFileName(OpenFileName* parameters);
-
-    [LibraryImport("comdlg32.dll")]
-    private static partial uint CommDlgExtendedError();
-
-    private unsafe string? PickTaildropSavePath(string name)
-    {
-        var buffer = new char[SaveDialogBufferLength];
-        name.AsSpan(0, Math.Min(name.Length, SaveDialogBufferLength - 1)).CopyTo(buffer);
-        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-        var initialDirectory = Directory.Exists(downloads) ? downloads : "";
-        const string filter = "All files\0*.*\0\0";
-        fixed (char* file = buffer)
-        fixed (char* filterText = filter)
-        fixed (char* directory = initialDirectory)
-        {
-            var parameters = new OpenFileName
-            {
-                StructSize = sizeof(OpenFileName),
-                Owner = WindowNative.GetWindowHandle(_window),
-                Filter = filterText,
-                FilterIndex = 1,
-                File = file,
-                MaxFile = SaveDialogBufferLength,
-                InitialDirectory = initialDirectory.Length > 0 ? directory : null,
-                Flags = OfnOverwritePrompt | OfnNoChangeDirectory | OfnPathMustExist | OfnExplorer,
-            };
-            if (GetSaveFileName(&parameters)) return new string(file);
-            var error = CommDlgExtendedError();
-            if (error != 0) throw new InvalidOperationException($"Could not open the save dialog (0x{error:x}).");
-            return null;
-        }
-    }
-
     private static void CleanDownloads()
     {
         try
@@ -224,7 +153,7 @@ internal sealed partial class ToolsPage
     private static string TemporaryFile(string name)
     {
         if (name.Length == 0 || name is "." or ".." || name != Path.GetFileName(name))
-            throw new IOException("Invalid file name.");
+            throw new IOException(L.Get("InvalidFileName"));
         var folder = Directory.CreateDirectory(Path.Combine(TransferCache, Guid.NewGuid().ToString("N")));
         return Path.Combine(folder.FullName, name);
     }
@@ -385,7 +314,7 @@ internal sealed partial class ToolsPage
 
             var deleteAllItem = new MenuFlyoutItem
             {
-                Text = "Delete all",
+                Text = L.Get("DeleteAll"),
                 Icon = AppIcons.Create(AppIcons.Delete),
                 Foreground = ToolUI.ToneBrush(StatusTone.Bad),
             };
@@ -395,15 +324,15 @@ internal sealed partial class ToolsPage
                 Placement = FlyoutPlacementMode.BottomEdgeAlignedRight,
                 Items = { deleteAllItem },
             };
-            _moreButton = ToolUI.HeaderIconButton(AppIcons.MoreHorizontal, "More", flyout: moreFlyout);
+            _moreButton = ToolUI.HeaderIconButton(AppIcons.MoreHorizontal, L.Get("More"), flyout: moreFlyout);
 
-            _sendHeading = ToolUI.SectionHeading("Send");
+            _sendHeading = ToolUI.SectionHeading(L.Get("Send"));
             _sendSection = new StackPanel { Visibility = Visibility.Collapsed, Children = { _sendHeading, _sendGroup } };
 
-            _receiveHeading = ToolUI.SectionHeading("Receive");
+            _receiveHeading = ToolUI.SectionHeading(L.Get("Receive"));
             _receiveSection = new StackPanel { Visibility = Visibility.Collapsed, Children = { _receiveHeading, _receiveGroup } };
 
-            _filesHeading = ToolUI.SectionHeading("Files");
+            _filesHeading = ToolUI.SectionHeading(L.Get("Files"));
             _filesSection = new StackPanel { Visibility = Visibility.Collapsed, Children = { _filesHeading, _filesGroup } };
 
             _root = ToolUI.PageStack();
@@ -466,7 +395,7 @@ internal sealed partial class ToolsPage
             _presentingFailed = true;
             try
             {
-                await ErrorDialog.ShowAsync(root, "Error", failed.ErrorMessage!);
+                await ErrorDialog.ShowAsync(root, L.Get("Error"), failed.ErrorMessage!);
             }
             finally
             {
@@ -512,7 +441,7 @@ internal sealed partial class ToolsPage
                         _sendRows.Add(key, row);
                         _sendGroup.Items.Add(row.Card);
                     }
-                    var subtitle = $"{FormatTransferProgress(file.SentBytes, file.Size, session.Finished)} · to {session.PeerName}";
+                    var subtitle = L.Format("TaildropSendProgress", FormatTransferProgress(file.SentBytes, file.Size, session.Finished), session.PeerName);
                     row.Update(file.Name, subtitle, file.SentBytes, file.Size, session.Finished);
                 }
             }
@@ -546,8 +475,8 @@ internal sealed partial class ToolsPage
                     _receiveRows.Add(key, row);
                     _receiveGroup.Items.Add(row.Card);
                 }
-                var sender = file.SenderName.Length > 0 ? $" · from {file.SenderName}" : "";
-                row.Update(file.Name, $"{FormatTransferProgress(file.ReceivedBytes, file.Size, false)}{sender}",
+                var progress = FormatTransferProgress(file.ReceivedBytes, file.Size, false);
+                row.Update(file.Name, file.SenderName.Length > 0 ? L.Format("TaildropReceiveProgress", progress, file.SenderName) : progress,
                     file.ReceivedBytes, file.Size, finished: false);
             }
             foreach (var key in _receiveRows.Keys.Where(k => !active.Contains(k)).ToArray())
@@ -576,7 +505,7 @@ internal sealed partial class ToolsPage
                     _filesGroup.Items.Add(row.Card);
                 }
                 var parts = new List<string> { Libbox.FormatBytes(file.Size) };
-                if (file.SenderName.Length > 0) parts.Add($"from {file.SenderName}");
+                if (file.SenderName.Length > 0) parts.Add(L.Format("TaildropSender", file.SenderName));
                 if (file.ModifiedAt > 0) parts.Add(ToolUI.FormatRelativeTime(file.ModifiedAt));
                 row.Update(file.Name, string.Join(" · ", parts));
                 UpdateDownloadState(file.Name, row);
@@ -614,7 +543,7 @@ internal sealed partial class ToolsPage
             {
                 try
                 {
-                    if (_page.PickTaildropSavePath(name) is not { } target || _page._client != client ||
+                    if (SaveFileDialog.PickPath(_page._window, name) is not { } target || _page._client != client ||
                         _page.FindTaildropDownload(EndpointTag, fileName) != null) return;
                     destination = target;
                 }
@@ -639,8 +568,6 @@ internal sealed partial class ToolsPage
         private async Task DeleteFileAsync(string name)
         {
             if (_page._client is not { } client) return;
-            if (!await _page.ConfirmDestructiveAsync("Delete", $"Delete this received file?\n\n{name}", "Delete") ||
-                client != _page._client) return;
             try { await Task.Run(() => client.DeleteTaildropFile(EndpointTag, name)); }
             catch (Exception error) { if (client == _page._client) _page.ShowError(error.Message); }
         }
@@ -710,7 +637,7 @@ internal sealed partial class ToolsPage
 
         public TransferRow(Action onCancel)
         {
-            _cancel = ToolUI.InlineIconButton(AppIcons.Dismiss, "Cancel", onClick: onCancel, destructive: true);
+            _cancel = ToolUI.InlineIconButton(AppIcons.Dismiss, L.Get("Cancel"), onClick: onCancel, destructive: true);
             _cancelIcon = (FontIcon)_cancel.Content;
             var header = new Grid
             {
@@ -751,7 +678,7 @@ internal sealed partial class ToolsPage
                 _progress.Value = Math.Clamp(transferred, 0, Math.Max(total, 1));
             }
             _cancelIcon.Foreground = finished ? ToolUI.Brush("TextFillColorSecondaryBrush") : ToolUI.ToneBrush(StatusTone.Bad);
-            ToolTipService.SetToolTip(_cancel, finished ? "Close" : "Cancel");
+            ToolTipService.SetToolTip(_cancel, finished ? L.Get("Close") : L.Get("Cancel"));
         }
     }
 
@@ -764,13 +691,13 @@ internal sealed partial class ToolsPage
 
         public ReceivedFileRow(Action onOpen, Action onSave, Action onShare, Action onDelete)
         {
-            var saveItem = new MenuFlyoutItem { Text = "Save", Icon = AppIcons.Create(AppIcons.Save) };
+            var saveItem = new MenuFlyoutItem { Text = L.Get("Save"), Icon = AppIcons.Create(AppIcons.Save) };
             saveItem.Click += (_, _) => onSave();
-            var shareItem = new MenuFlyoutItem { Text = "Share", Icon = AppIcons.Create(AppIcons.Share) };
+            var shareItem = new MenuFlyoutItem { Text = L.Get("Share"), Icon = AppIcons.Create(AppIcons.Share) };
             shareItem.Click += (_, _) => onShare();
             var deleteItem = new MenuFlyoutItem
             {
-                Text = "Delete",
+                Text = L.Get("Delete"),
                 Icon = AppIcons.Create(AppIcons.Delete),
                 Foreground = ToolUI.ToneBrush(StatusTone.Bad),
             };
@@ -780,7 +707,7 @@ internal sealed partial class ToolsPage
                 Placement = FlyoutPlacementMode.BottomEdgeAlignedRight,
                 Items = { saveItem, shareItem, deleteItem },
             };
-            _moreButton = ToolUI.InlineIconButton(AppIcons.MoreHorizontal, "More", flyout: menu);
+            _moreButton = ToolUI.InlineIconButton(AppIcons.MoreHorizontal, L.Get("More"), flyout: menu);
 
             Card = new SettingsCard
             {
@@ -867,16 +794,8 @@ internal sealed partial class ToolsPage
         {
             if (errorMessage.Length == 0)
             {
-                try
-                {
-                    if (new FileInfo(_target.Partial).Length != _target.Size)
-                        throw new IOException("Incomplete Taildrop download.");
-                    File.Move(_target.Partial, _target.Path, overwrite: true);
-                }
-                catch (Exception error)
-                {
-                    errorMessage = error.Message;
-                }
+                try { File.Move(_target.Partial, _target.Path, overwrite: true); }
+                catch (Exception error) { errorMessage = error.Message; }
             }
             _page.RemoveTaildropDownload(this);
             if (errorMessage.Length > 0)
@@ -904,10 +823,14 @@ internal sealed partial class ToolsPage
                     await FileShareDialog.ShowAsync(_page._window, _target.Path);
                     return;
                 }
-                var file = await StorageFile.GetFileFromPathAsync(_target.Path);
-                if (!await Launcher.LaunchFileAsync(file, new LauncherOptions { TreatAsUntrusted = true }))
-                    _page.ShowError($"Windows couldn’t open {file.Name}.");
+                using var process = Process.Start(new ProcessStartInfo(_target.Path)
+                {
+                    UseShellExecute = true,
+                    ErrorDialog = true,
+                    ErrorDialogParentHandle = WindowNative.GetWindowHandle(_page._window),
+                });
             }
+            catch (Win32Exception error) when (error.NativeErrorCode == 1223) { }
             catch (Exception error)
             {
                 ShowDownloadError(error.Message);
