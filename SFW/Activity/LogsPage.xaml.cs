@@ -328,14 +328,14 @@ public sealed partial class LogsPage : UserControl
         }
 
         if (wasEmpty || _rendered == 0) UpdateEmptyState();
-        if (scroll && _rendered > 0)
-        {
-            DispatcherQueue.TryPost(() =>
-            {
-                if (!_paused && IsLoaded && _rendered > 0)
-                    Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
-            });
-        }
+        Scroller.LayoutUpdated -= ScrollToEnd;
+        if (scroll && _rendered > 0) Scroller.LayoutUpdated += ScrollToEnd;
+    }
+
+    private void ScrollToEnd(object? sender, object args)
+    {
+        Scroller.LayoutUpdated -= ScrollToEnd;
+        if (!_paused && IsLoaded) Scroller.ChangeView(null, Scroller.ScrollableHeight, null, true);
     }
 
     private void UpdateEmptyState()
