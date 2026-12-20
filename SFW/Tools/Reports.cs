@@ -23,8 +23,11 @@ internal sealed partial class ToolsPage
 
     private sealed record Report(int Kind, ReportEntry Entry, DirectoryInfo? Directory = null)
     {
-        public string FormattedDate => DateTimeOffset.FromUnixTimeMilliseconds(Entry.RecordedAt).LocalDateTime.ToString("G");
-        public string ShortDate => DateTimeOffset.FromUnixTimeMilliseconds(Entry.RecordedAt).LocalDateTime.ToString("g");
+        public string Title(string format)
+        {
+            var date = DateTimeOffset.FromUnixTimeMilliseconds(Entry.RecordedAt).LocalDateTime.ToString(format);
+            return Entry.Subtype == "leak" ? $"{date} · Leak" : date;
+        }
 
         public ReportFile[] Read()
         {
@@ -98,6 +101,7 @@ internal sealed partial class ToolsPage
         "go.log" => kind == Libbox.ReportCrash ? "Go crash log" : "Log",
         "managed.log" => ".NET crash log",
         "native.log" => "Crash report",
+        "leak.txt" => "Leak",
         "js.log" => "JS log",
         "timeline.jsonl" => "Timeline",
         "events.jsonl" => "Events",
@@ -113,7 +117,7 @@ internal sealed partial class ToolsPage
             {
                 var timestamp = ApplicationReports.RecordedAt(path);
                 var isRead = File.Exists(Path.Combine(path.FullName, ".read"));
-                reports.Add(new Report(kind, new ReportEntry(path.Name, timestamp, isRead), path));
+                reports.Add(new Report(kind, new ReportEntry(path.Name, timestamp, isRead, ""), path));
             }
         }
         string? serviceError = null;
@@ -306,7 +310,7 @@ internal sealed partial class ToolsPage
                 };
                 var label = new TextBlock
                 {
-                    Text = current.FormattedDate,
+                    Text = current.Title("G"),
                     FontWeight = current.Entry.IsRead ? FontWeights.Normal : FontWeights.SemiBold,
                     TextWrapping = TextWrapping.Wrap,
                     VerticalAlignment = VerticalAlignment.Center,
@@ -329,7 +333,7 @@ internal sealed partial class ToolsPage
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     Content = row,
                 };
-                AutomationProperties.SetName(card, current.FormattedDate);
+                AutomationProperties.SetName(card, label.Text);
                 card.Click += (_, _) => _page.Push(new ReportDetailPage(_page, current, () => _ = ReloadAsync()));
                 _reportsGroup.Items.Add(card);
             }
@@ -479,7 +483,7 @@ internal sealed partial class ToolsPage
 
         public override UIElement View => _root;
 
-        public ReportDetailPage(ToolsPage page, Report report, Action onChanged) : base(report.ShortDate)
+        public ReportDetailPage(ToolsPage page, Report report, Action onChanged) : base(report.Title("g"))
         {
             _page = page;
             _report = report;
