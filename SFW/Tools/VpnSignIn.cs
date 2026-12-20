@@ -64,6 +64,7 @@ internal sealed partial class SignInWindow : Window
     public VPNAuthTarget Target { get; }
     public bool IsDismissed => _closed;
     private bool Finished => _closed || _result.Task.IsCompleted;
+    private string CookieScope => _request.Cookies.FinalURL.Length == 0 ? _request.URL : "";
 
     public SignInWindow(VPNEndpointStatus endpoint, ElementTheme theme)
     {
@@ -115,7 +116,7 @@ internal sealed partial class SignInWindow : Window
             {
                 var cookies = core.CookieManager;
                 var requested = _request.Cookies.Names.Concat(_request.Cookies.EarlyNames).ToHashSet(StringComparer.Ordinal);
-                foreach (var cookie in await cookies.GetCookiesAsync(""))
+                foreach (var cookie in await cookies.GetCookiesAsync(CookieScope))
                 {
                     if (requested.Contains(cookie.Name)) cookies.DeleteCookie(cookie);
                 }
@@ -188,11 +189,14 @@ internal sealed partial class SignInWindow : Window
                     Fail(L.Format("SignInPageLoadFailed", e.WebErrorStatus));
                 return;
             }
-            if (_request.HasCookies && core.Source == _request.Cookies.FinalURL)
+            if (!_request.HasCookies) return;
+            var finalURL = _request.Cookies.FinalURL;
+            if (finalURL.Length > 0)
             {
+                if (core.Source != finalURL) return;
                 _finalPages.Add(host);
-                _ = CheckCookiesAsync();
             }
+            _ = CheckCookiesAsync();
         };
         core.NewWindowRequested += NewWindowRequested;
         core.WindowCloseRequested += (_, _) => host.Close();
@@ -298,7 +302,7 @@ internal sealed partial class SignInWindow : Window
         try
         {
             var request = _request.Cookies;
-            var cookies = await store.GetCookiesAsync("");
+            IEnumerable<CoreWebView2Cookie> cookies = await store.GetCookiesAsync(CookieScope);
             if (Finished) return;
             var early = cookies.FirstOrDefault(c => request.EarlyNames.Contains(c.Name) && c.Value.Length > 0);
             if (early != null)
@@ -306,16 +310,19 @@ internal sealed partial class SignInWindow : Window
                 _result.TrySetResult(new VPNBrowserResult("", [new VPNBrowserCookie(early.Name, early.Value)], []));
                 return;
             }
-            if (_finalPages.Count == 0) return;
-            var preferred = await store.GetCookiesAsync(request.FinalURL);
-            if (Finished || _finalPages.Count == 0) return;
+            if (request.FinalURL.Length > 0)
+            {
+                if (_finalPages.Count == 0) return;
+                var preferred = await store.GetCookiesAsync(request.FinalURL);
+                if (Finished || _finalPages.Count == 0) return;
+                cookies = preferred.Concat(cookies);
+            }
             var accepted = request.Names
-                .Select(name => preferred.FirstOrDefault(c => c.Name == name && c.Value.Length > 0)
-                    ?? cookies.FirstOrDefault(c => c.Name == name && c.Value.Length > 0))
+                .Select(name => cookies.FirstOrDefault(c => c.Name == name && c.Value.Length > 0))
                 .OfType<CoreWebView2Cookie>()
                 .Select(c => new VPNBrowserCookie(c.Name, c.Value))
                 .ToArray();
-            if (accepted.Length > 0)
+            if (accepted.Length == request.Names.Length)
                 _result.TrySetResult(new VPNBrowserResult(request.FinalURL, accepted, []));
         }
         catch (Exception error) { _result.TrySetException(error); }
