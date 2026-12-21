@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -31,12 +32,11 @@ internal sealed partial class ConfigText(RichEditBox editor)
     }
 
     private readonly AccessibilitySettings _accessibility = new();
-    private readonly List<Edit> _undo = [];
-    private readonly List<Edit> _redo = [];
+    private ImmutableStack<Edit> _undo = ImmutableStack<Edit>.Empty;
+    private ImmutableStack<Edit> _redo = ImmutableStack<Edit>.Empty;
     private RichEditTextDocument Document => editor.TextDocument;
     private string _committed = "";
     private bool _typing;
-    private bool _absorb;
     private bool _painting;
     private string _previous = "";
     private ElementTheme _theme;
@@ -59,23 +59,16 @@ internal sealed partial class ConfigText(RichEditBox editor)
                 else Document.SetText(TextSetOptions.FormatRtf, Format(text, 0, text.Length));
             }
             _committed = _previous = Text;
-            _undo.Clear();
-            _redo.Clear();
+            _undo = _redo = ImmutableStack<Edit>.Empty;
             _typing = false;
-            _absorb = false;
         }
     }
 
-    public string SelectedText
-    {
-        get => Document.Selection.Text;
-        set => Document.Selection.Text = value.ReplaceLineEndings("\r");
-    }
-
+    public string SelectedText => Document.Selection.Text;
     public int SelectionStart => Document.Selection.StartPosition;
     public int SelectionLength => Document.Selection.EndPosition - SelectionStart;
-    public bool CanUndo => _undo.Count > 0;
-    public bool CanRedo => _redo.Count > 0;
+    public bool CanUndo => !_undo.IsEmpty;
+    public bool CanRedo => !_redo.IsEmpty;
     public bool Painting => _painting;
 
     public void Select(int start, int length)
@@ -94,10 +87,10 @@ internal sealed partial class ConfigText(RichEditBox editor)
         return rect;
     }
 
-    public void Commit(string text)
+    public Action? Commit(string text, int typedAt = -1, int selectionLength = 0)
     {
         var previous = _committed;
-        if (text == previous) return;
+        if (text == previous) return null;
         var start = text.AsSpan().CommonPrefixLength(previous);
         var end = text.Length;
         var previousEnd = previous.Length;
@@ -107,37 +100,68 @@ internal sealed partial class ConfigText(RichEditBox editor)
             previousEnd--;
         }
         var edit = new Edit(start, previous[start..previousEnd], text[start..end]);
-        var absorb = _absorb;
-        _absorb = false;
-        if (absorb && _typing && edit is { Inserted.Length: 0, Removed.Length: 1 } && _undo[^1] is var run &&
-            run.Inserted[^1] == edit.Removed[0] && run.Start + run.Inserted.Length - edit.Start is 0 or 1)
-        {
-            if (run.Inserted.Length == 1) _undo.RemoveAt(_undo.Count - 1);
-            else _undo[^1] = run with { Inserted = run.Inserted[..^1] };
-            _typing = false;
-            _committed = text;
-            return;
-        }
+        var undo = _undo;
+        var redo = _redo;
         var typed = edit is { Removed.Length: 0, Inserted.Length: 1 } && !char.IsWhiteSpace(edit.Inserted[0]);
-        if (typed && _typing && _undo[^1] is var last && last.Start + last.Inserted.Length == start)
-            _undo[^1] = last with { Inserted = last.Inserted + edit.Inserted };
-        else _undo.Add(edit);
+        if (typed && _typing && undo.Peek() is var last && last.Start + last.Inserted.Length == start)
+            _undo = undo.Pop().Push(last with { Inserted = last.Inserted + edit.Inserted });
+        else _undo = undo.Push(edit);
         _typing = typed;
-        _redo.Clear();
+        _redo = ImmutableStack<Edit>.Empty;
         _committed = text;
+
+        if (typedAt < 0 || typedAt > previous.Length || typedAt >= text.Length) return null;
+        var replaced = Math.Min(selectionLength, previous.Length - typedAt);
+        if (text.Length != previous.Length - replaced + 1) return null;
+        return ApplyAssist;
+
+        void ApplyAssist()
+        {
+            if (SelectionLength != 0 || SelectionStart != typedAt + 1 || _committed != text ||
+                !text.AsSpan(0, typedAt).SequenceEqual(previous.AsSpan(0, typedAt)) ||
+                !text.AsSpan(typedAt + 1).SequenceEqual(previous.AsSpan(typedAt + replaced))) return;
+            var before = replaced == 0 ? previous : previous.Remove(typedAt, replaced);
+            var input = text[typedAt];
+            if (ConfigCompletion.Assist(before, typedAt, input.ToString()) is not { } assist) return;
+
+            _undo = undo;
+            _redo = redo;
+            _committed = previous;
+            RecordReplacement(assist.Start, assist.Length + replaced, assist.Text);
+            if (assist.Start == typedAt && assist.Text.StartsWith(input))
+                Document.GetRange(typedAt + 1, typedAt + 1).SetText(TextSetOptions.None, assist.Text[1..]);
+            else
+                Document.GetRange(assist.Start, typedAt + 1).SetText(TextSetOptions.None, assist.Text);
+            Select(assist.Caret, 0);
+        }
     }
 
-    // The last typed character stepped over an existing one; drop it from history instead of recording its removal.
-    public void AbsorbTyped() => _absorb = true;
+    private void RecordReplacement(int start, int length, string text)
+    {
+        _typing = false;
+        if (_committed.AsSpan(start, length).SequenceEqual(text)) return;
+        _undo = _undo.Push(new Edit(start, _committed.Substring(start, length), text));
+        _redo = ImmutableStack<Edit>.Empty;
+        _committed = string.Concat(_committed.AsSpan(0, start), text, _committed.AsSpan(start + length));
+    }
+
+    public void Replace(int start, int length, string text, int caret)
+    {
+        text = text.ReplaceLineEndings("\r");
+        RecordReplacement(start, length, text);
+        if (length > 0 || text.Length > 0)
+            Document.GetRange(start, start + length).SetText(TextSetOptions.None, text);
+        Select(caret, 0);
+    }
 
     public void MoveHistory(bool redo)
     {
         Commit(Text);
-        var source = redo ? _redo : _undo;
-        if (source.Count == 0) return;
-        var edit = source[^1];
-        source.RemoveAt(source.Count - 1);
-        (redo ? _undo : _redo).Add(edit);
+        ref var source = ref (redo ? ref _redo : ref _undo);
+        ref var target = ref (redo ? ref _undo : ref _redo);
+        if (source.IsEmpty) return;
+        source = source.Pop(out var edit);
+        target = target.Push(edit);
         _typing = false;
         var (current, replacement) = redo ? (edit.Removed, edit.Inserted) : (edit.Inserted, edit.Removed);
         _committed = string.Concat(_committed.AsSpan(0, edit.Start), replacement, _committed.AsSpan(edit.Start + current.Length));

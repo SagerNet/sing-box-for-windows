@@ -449,10 +449,7 @@ public sealed partial class ProfileEditor : Window
         if (_document.Painting || _closed || _composing) return;
         var content = _document.Text;
         if (content == _lastText) return;
-        var previous = _lastText;
-        var typedAt = _typedAt;
-        var replaced = typedAt >= 0 && typedAt <= previous.Length
-            ? Math.Clamp(_typedLength, 0, previous.Length - typedAt) : 0;
+        var assist = _document.Commit(content, _typedAt, _typedLength);
         _typedAt = -1;
         _lastText = content;
         _validation?.Cancel();
@@ -460,7 +457,6 @@ public sealed partial class ProfileEditor : Window
         IndexLines(content);
         DispatcherQueue.TryPost(UpdateLines);
         Save.IsEnabled = !_profile.IsRemote && content != _original && !_saving;
-        _document.Commit(content);
         Undo.IsEnabled = _document.CanUndo;
         Redo.IsEnabled = _document.CanRedo;
         UpdateTitle();
@@ -470,23 +466,12 @@ public sealed partial class ProfileEditor : Window
         var source = _validation = new CancellationTokenSource();
         if (!_applyingCompletion)
         {
-            if (typedAt >= 0 && typedAt < content.Length && content.Length == previous.Length - replaced + 1)
+            if (assist != null)
             {
+                // RichEditBox raises TextChanged before the selection settles.
                 DispatcherQueue.TryPost(() =>
                 {
-                    if (_closed || _composing || source.IsCancellationRequested || _document.SelectionLength != 0 ||
-                        _document.SelectionStart != typedAt + 1 || _lastText != content ||
-                        !content.AsSpan(0, typedAt).SequenceEqual(previous.AsSpan(0, typedAt)) ||
-                        !content.AsSpan(typedAt + 1).SequenceEqual(previous.AsSpan(typedAt + replaced))) return;
-                    var before = replaced == 0 ? previous : previous.Remove(typedAt, replaced);
-                    var typed = content[typedAt];
-                    var edit = ConfigCompletion.Assist(before, typedAt, typed.ToString());
-                    if (edit == null) return;
-                    // RichEdit already inserted the keystroke. Keep it when only a closer is needed.
-                    if (edit.Text.Length == 0) _document.AbsorbTyped();
-                    ApplyEdit(edit.Start == typedAt && edit.Text.StartsWith(typed)
-                        ? edit with { Start = typedAt + 1, Text = edit.Text[1..] }
-                        : edit with { Length = edit.Length + 1 });
+                    if (!_closed && !_composing && !source.IsCancellationRequested) assist();
                 });
             }
             _ = CompleteAsync(false, source.Token);
@@ -659,9 +644,8 @@ public sealed partial class ProfileEditor : Window
                     if (ReferenceEquals(result, text)) ShowSearchStatus(L.Get("NoMatches"));
                     else
                     {
-                        _document.SelectAll();
-                        _document.SelectedText = result;
-                        _document.Select(0, 0);
+                        _typedAt = -1;
+                        _document.Replace(0, text.Length, result, 0);
                         Editor.Focus(FocusState.Programmatic);
                     }
                     return;
@@ -856,13 +840,8 @@ public sealed partial class ProfileEditor : Window
     private void ApplyEdit(CompletionEdit edit)
     {
         _typedAt = -1;
-        if (edit.Length > 0 || edit.Text.Length > 0)
-        {
-            _document.Select(edit.Start, edit.Length);
-            _document.SelectedText = edit.Text;
-        }
+        _document.Replace(edit.Start, edit.Length, edit.Text, edit.Caret);
         Editor.Focus(FocusState.Programmatic);
-        _document.Select(edit.Caret, 0);
     }
 
     private void InsertSymbol(string symbol)
@@ -883,9 +862,9 @@ public sealed partial class ProfileEditor : Window
     {
         var start = _document.SelectionStart;
         value = value.ReplaceLineEndings("\r");
-        _document.SelectedText = value;
+        _typedAt = -1;
+        _document.Replace(start, _document.SelectionLength, value, start + value.Length);
         Editor.Focus(FocusState.Programmatic);
-        _document.Select(start + value.Length, 0);
     }
 
     private void OnUndo(object sender, RoutedEventArgs args)
@@ -924,9 +903,8 @@ public sealed partial class ProfileEditor : Window
             if (input != formatted)
             {
                 var position = _document.SelectionStart;
-                _document.SelectAll();
-                _document.SelectedText = formatted;
-                _document.Select(Math.Min(position, formatted.Length), 0);
+                _typedAt = -1;
+                _document.Replace(0, input.Length, formatted, Math.Min(position, formatted.Length));
             }
             SetValidationError(null);
             Editor.Focus(FocusState.Programmatic);
