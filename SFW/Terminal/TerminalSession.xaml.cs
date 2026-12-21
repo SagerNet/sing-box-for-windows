@@ -24,6 +24,7 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
     private readonly HashSet<string> _messages = [];
     private readonly DispatcherQueue _queue;
     private readonly CancellationTokenSource _shutdown = new();
+    private readonly CancellationToken _shutdownToken;
     private readonly record struct Command(byte[]? Input, int Columns = 0, int Rows = 0, int Width = 0, int Height = 0);
     private readonly Channel<Command> _commands = Channel.CreateUnbounded<Command>(new UnboundedChannelOptions { SingleReader = true });
     private readonly Preferences _preferences;
@@ -39,6 +40,7 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
 
     internal TerminalSession(SshTarget target, Preferences preferences)
     {
+        _shutdownToken = _shutdown.Token;
         Target = target;
         Title = target.Title;
         _preferences = preferences;
@@ -161,12 +163,12 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
                 HeightPixels: Terminal.HeightPixels,
                 HostKeys: Target.Peer.SSHHostKeys,
                 ForwardAgent: false);
-            var token = _shutdown.Token;
+            var token = _shutdownToken;
             await Task.Run(async () =>
             {
                 using var client = Target.CreateClient();
-                using var cancellation = token.Register(client.Disconnect);
                 using var session = client.StartTailscaleSSHSession(options, this)!;
+                using var cancellation = token.Register(session.Close);
                 try
                 {
                     await foreach (var command in _commands.Reader.ReadAllAsync(token))
@@ -175,7 +177,11 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
                         else session.SendResize(command.Columns, command.Rows, command.Width, command.Height);
                     }
                 }
-                finally { session.Close(); }
+                finally
+                {
+                    session.Close();
+                    client.Disconnect();
+                }
             }, token);
         }
         catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { }
@@ -201,7 +207,13 @@ public sealed partial class TerminalSession : UserControl, ITailscaleSSHHandler,
         UpdateTitle();
     });
 
-    public void OnOutput(byte[] data) => Terminal.Write(data);
+    public void OnOutput(byte[] data)
+    {
+        var write = Terminal.WriteAsync(data, _shutdownToken);
+        if (write.IsCompletedSuccessfully) return;
+        try { write.AsTask().GetAwaiter().GetResult(); }
+        catch (OperationCanceledException) when (_shutdownToken.IsCancellationRequested) { }
+    }
 
     public Task<bool> ConfirmUnsafePasteAsync(TerminalView view) => Task.FromResult(true);
 
