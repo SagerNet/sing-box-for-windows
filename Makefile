@@ -10,11 +10,15 @@ SOURCE := build/SFW-win-$(ARCH)
 
 libbox: drivers
 	$(MAKE) -C "$(SING_BOX)" lib_windows OUT="$(CURDIR)/build" VERSION="$(VERSION)"
-	@set -e; for arch in amd64 arm64; do \
+	@set -e; \
+	wintun=$$(go -C "$(SING_BOX)" list -f '{{.Module.Dir}}' github.com/sagernet/sing-tun); \
+	for arch in amd64 arm64; do \
 		case $$arch in amd64) rid=win-x64;; arm64) rid=win-arm64;; esac; \
 		dir=$$(go -C "$(SING_BOX)" list -tags with_purego -f '{{.Dir}}' github.com/sagernet/cronet-go/lib/windows_$$arch); \
 		cp -f "$$dir/libcronet.dll" build/native/$$rid/; \
 		cp -f "$$dir/LICENSE" build/native/$$rid/licenses/cronet.txt; \
+		cp -f "$$wintun/internal/wintun/$$arch/wintun.dll" build/native/$$rid/; \
+		cp -f "$$wintun/internal/wintun/LICENSE.txt" build/native/$$rid/licenses/wintun.txt; \
 	done
 
 drivers:
