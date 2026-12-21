@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -173,10 +174,16 @@ internal sealed partial class ToolsPage
         public bool Completed { get; set; }
     }
 
-    private sealed class SendTransfer : ToolSession, ITaildropSendHandler
+    private sealed class SendTransfer : ITaildropSendHandler, IDisposable
     {
         private readonly ToolsPage _page;
         private readonly RemoteServer? _server;
+        private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
+        private readonly CancellationTokenSource _cancel = new();
+        private readonly SemaphoreSlim _readerAccess = new(1);
+        private string[] _paths = [];
+        private FileStream? _input;
+
         public Guid Id { get; } = Guid.NewGuid();
         public string ServerKey { get; }
         public string EndpointTag { get; }
@@ -196,82 +203,97 @@ internal sealed partial class ToolsPage
 
         public async Task StartUploadAsync(string stableID, string[] paths)
         {
-            var tag = EndpointTag;
+            var token = _cancel.Token;
+            string? failure = null;
             try
             {
                 var outgoing = await Task.Run(() => paths.Select(path =>
                 {
+                    token.ThrowIfCancellationRequested();
                     var info = new FileInfo(path);
                     return new TaildropOutgoingFile(info.Name, info.Length);
-                }).ToArray());
-                if (IsClosed) return;
+                }).ToArray(), token);
+                if (token.IsCancellationRequested) return;
+                _paths = paths;
                 foreach (var entry in outgoing) Files.Add(new SendFileState(entry.Name, entry.Size));
                 _page.TaildropSendsUpdated?.Invoke();
 
-                var options = new TaildropSendOptions(tag, stableID, outgoing);
-                var client = await Task.Run(() => NewTransferClient(_server));
-                var released = 0;
-                void ReleaseClient()
+                var options = new TaildropSendOptions(EndpointTag, stableID, outgoing);
+                using var client = NewTransferClient(_server);
+                try
                 {
-                    if (Interlocked.Exchange(ref released, 1) == 0) client.Dispose();
+                    await client.SendTaildropFilesAsync(options, this, token).ConfigureAwait(false);
                 }
-                var send = await StartAsync(() => client.SendTaildropFiles(options, this)!, s =>
+                finally
                 {
-                    s.Close();
-                    ReleaseClient();
-                });
-                if (send == null)
-                {
-                    ReleaseClient();
-                    return;
-                }
-                await Task.Run(() =>
-                {
-                    var buffer = new byte[Libbox.TaildropChunkSize];
-                    foreach (var path in paths)
+                    await _readerAccess.WaitAsync().ConfigureAwait(false);
+                    try
                     {
-                        using var stream = File.OpenRead(path);
-                        int length;
-                        while ((length = stream.Read(buffer)) != 0)
-                            send.WriteChunk(length == buffer.Length ? buffer : buffer[..length]);
-                        send.FinishFile();
+                        _input?.Dispose();
+                        _input = null;
+                        _paths = [];
                     }
-                });
+                    finally
+                    {
+                        _readerAccess.Release();
+                        client.Disconnect();
+                    }
+                }
             }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (Exception error)
             {
-                OnError(error.Message);
+                failure = error.Message;
+            }
+            _dispatcher.TryPost(() =>
+            {
+                if (token.IsCancellationRequested) return;
+                Finished = true;
+                ErrorMessage = failure;
+                _page.SyncRootEndpoints();
+                _page.TaildropSendsUpdated?.Invoke();
+            });
+        }
+
+        public async Task<byte[]> ReadChunkAsync(int fileIndex, int maxBytes, CancellationToken cancellationToken)
+        {
+            await _readerAccess.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                _input ??= new FileStream(_paths[fileIndex], FileMode.Open, FileAccess.Read, FileShare.Read,
+                    4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                var buffer = new byte[maxBytes];
+                var count = await _input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                if (count == 0)
+                {
+                    _input.Dispose();
+                    _input = null;
+                }
+                return count == maxBytes ? buffer : buffer[..count];
+            }
+            finally
+            {
+                _readerAccess.Release();
             }
         }
 
-        public void OnProgress(int fileIndex, long sentBytes) => Post(() =>
-        {
-            if (fileIndex >= 0 && fileIndex < Files.Count)
-            {
-                Files[fileIndex].SentBytes = sentBytes;
-                _page.TaildropSendsUpdated?.Invoke();
-            }
-        });
+        public void OnProgress(int fileIndex, long sentBytes) => UpdateFile(fileIndex, sentBytes, false);
 
-        public void OnFileCompleted(int fileIndex, long sentBytes) => Post(() =>
-        {
-            if (fileIndex >= 0 && fileIndex < Files.Count)
-            {
-                Files[fileIndex].SentBytes = sentBytes;
-                Files[fileIndex].Completed = true;
-                _page.TaildropSendsUpdated?.Invoke();
-            }
-        });
+        public void OnFileCompleted(int fileIndex, long sentBytes) => UpdateFile(fileIndex, sentBytes, true);
 
-        public override void OnError(string message) => OnFinish(message);
-
-        public void OnFinish(string errorMessage) => Post(() =>
+        private void UpdateFile(int fileIndex, long sentBytes, bool completed) => _dispatcher.TryPost(() =>
         {
-            Finished = true;
-            if (errorMessage.Length > 0) ErrorMessage = errorMessage;
-            _page.SyncRootEndpoints();
+            if (_cancel.IsCancellationRequested || Finished || fileIndex < 0 || fileIndex >= Files.Count) return;
+            Files[fileIndex].SentBytes = sentBytes;
+            Files[fileIndex].Completed = completed;
             _page.TaildropSendsUpdated?.Invoke();
         });
+
+        public void Dispose()
+        {
+            _cancel.Cancel();
+            _cancel.Dispose();
+        }
     }
 
     private sealed class TaildropInboxPage : ToolSubView
