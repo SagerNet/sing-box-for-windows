@@ -120,7 +120,7 @@ internal sealed partial class ToolsPage
                 _body.Children.Add(new TextBlock
                 {
                     Text = L.Get("ServiceNotRunning"),
-                    Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+                    Style = AppTheme.Style("NeutralTextStyle"),
                     TextWrapping = TextWrapping.Wrap,
                 });
                 return;
@@ -142,7 +142,7 @@ internal sealed partial class ToolsPage
                 _body.Children.Add(new TextBlock
                 {
                     Text = L.Get("ThisServerDoesNotSupportTaildrop"),
-                    Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+                    Style = AppTheme.Style("NeutralTextStyle"),
                     TextWrapping = TextWrapping.Wrap,
                 });
                 return;
@@ -165,7 +165,7 @@ internal sealed partial class ToolsPage
                 _body.Children.Add(new TextBlock
                 {
                     Text = L.Get("NoDevicesCanReceiveFiles"),
-                    Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+                    Style = AppTheme.Style("NeutralTextStyle"),
                     TextWrapping = TextWrapping.Wrap,
                 });
                 return;

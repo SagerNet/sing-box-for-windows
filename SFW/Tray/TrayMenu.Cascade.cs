@@ -114,6 +114,8 @@ internal sealed partial class TrayMenu
         var popup = level.Popup;
         var root = (FrameworkElement)_host!.Content;
         presenter.RequestedTheme = root.RequestedTheme;
+        // SystemBackdrop reads the theme from the popup, not from its child.
+        popup.RequestedTheme = root.RequestedTheme;
         presenter.MaxHeight = _work.Height;
         var available = _work.Width;
         if (_levels.Count > 0)

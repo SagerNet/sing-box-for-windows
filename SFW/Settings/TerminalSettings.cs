@@ -306,16 +306,16 @@ public sealed partial class SettingsPage
         if (!args.DataView.Contains(StandardDataFormats.StorageItems)) return;
         args.AcceptedOperation = DataPackageOperation.Copy;
         if (args.DragUIOverride != null) args.DragUIOverride.Caption = L.Get("Import");
-        GhosttyCustomDropBorder.BorderBrush = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        GhosttyCustomDropBorder.Style = AppTheme.Style("ActiveDropBorderStyle");
         args.Handled = true;
     }
 
     private void OnGhosttyCustomDragLeave(object sender, DragEventArgs args) =>
-        GhosttyCustomDropBorder.BorderBrush = new SolidColorBrush(Colors.Transparent);
+        GhosttyCustomDropBorder.Style = null;
 
     private async void OnGhosttyCustomDrop(object sender, DragEventArgs args)
     {
-        GhosttyCustomDropBorder.BorderBrush = new SolidColorBrush(Colors.Transparent);
+        GhosttyCustomDropBorder.Style = null;
         if (!args.DataView.Contains(StandardDataFormats.StorageItems)) return;
         args.Handled = true;
         var deferral = args.GetDeferral();

@@ -1,7 +1,6 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using SagerNet;
 using SFW.Activity;
 using SFW.Dashboard;
@@ -13,10 +12,11 @@ using SFW.Tools;
 using SFW.Tray;
 using SFW.Updates;
 using System.ComponentModel;
+using Windows.UI.ViewManagement;
 
 namespace SFW;
 
-public sealed record PageBreadcrumb(string Title, string StatusText = "", Brush? StatusBrush = null) : INotifyPropertyChanged
+public sealed record PageBreadcrumb(string Title, string StatusText = "", Style? StatusDotStyle = null) : INotifyPropertyChanged
 {
     private const double OverflowButtonAndChevronWidth = 72;
 
@@ -50,6 +50,7 @@ public sealed partial class MainWindow : Window
     private readonly SettingsPage _settings;
     private readonly TrayIcon _tray;
     private readonly WindowPlacement _placement;
+    private readonly UISettings _uiSettings = new();
     private readonly HashSet<TerminalWindow> _terminals = [];
     private readonly Queue<string> _imports = [];
     private readonly List<Action> _pendingUntilLoaded = [];
@@ -70,6 +71,7 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"));
         _placement = new WindowPlacement(this, _preferences);
         Root.ActualThemeChanged += (_, _) => UpdateCaptionButtonColors();
+        _uiSettings.ColorValuesChanged += (_, _) => DispatcherQueue.TryPost(ApplyTheme);
         ApplyTheme();
         _profiles = new ProfileStore(_preferences);
         _runtime = new RuntimeController(_profiles, _preferences);
@@ -166,11 +168,13 @@ public sealed partial class MainWindow : Window
 
     private void ApplyTheme()
     {
+        var background = _uiSettings.GetColorValue(UIColorType.Background);
+        // WinUI 2.7 passes the theme on to flyouts and tooltips only when RequestedTheme is not Default.
         Root.RequestedTheme = _preferences.Read("theme") switch
         {
             "light" => ElementTheme.Light,
             "dark" => ElementTheme.Dark,
-            _ => ElementTheme.Default,
+            _ => 2 * background.R + 5 * background.G + background.B > 8 * 128 ? ElementTheme.Light : ElementTheme.Dark,
         };
         UpdateCaptionButtonColors();
         RefreshTerminals();

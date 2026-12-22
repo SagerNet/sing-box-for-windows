@@ -307,7 +307,6 @@
             <Border x:Name="GhosttyCustomDropBorder"
                     AllowDrop="True"
                     BorderThickness="2"
-                    BorderBrush="Transparent"
                     CornerRadius="6">
                 <TextBox x:Name="GhosttyCustomEditor"
                          AcceptsReturn="True"

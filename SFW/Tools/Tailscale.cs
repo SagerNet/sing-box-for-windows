@@ -45,7 +45,7 @@ internal sealed partial class ToolsPage
         private readonly Ellipse _stateDot = ToolUI.StatusDot(StatusTone.Neutral);
         private readonly TextBlock _stateText = new()
         {
-            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style("NeutralTextStyle"),
             VerticalAlignment = VerticalAlignment.Center,
         };
         private readonly TextBlock _selfName = ToolUI.ValueText();
@@ -154,7 +154,7 @@ internal sealed partial class ToolsPage
             }
             Title = _page._tailscaleEndpoints.Length > 1 && _tag.Length > 0 ? $"Tailscale: {_tag}" : "Tailscale";
             var running = endpoint.BackendState == "Running";
-            _stateDot.Fill = ToolUI.ToneBrush(TailscaleStateTone(endpoint.BackendState));
+            _stateDot.Style = AppTheme.Style($"{TailscaleStateTone(endpoint.BackendState)}DotStyle");
             _stateText.Text = endpoint.StateText;
 
             if (running && endpoint.HasLocalPeer)
@@ -390,7 +390,7 @@ internal sealed partial class ToolsPage
             _isLocal = isLocal;
             _canSend = canSend;
             _canSsh = !isLocal && peer.Online && peer.SSHHostKeys.Length > 0 && peer.TailscaleIPs.Length > 0;
-            _dot.Fill = ToolUI.ToneBrush(peer.Online ? StatusTone.Good : StatusTone.Neutral);
+            _dot.Style = AppTheme.Style(peer.Online ? "GoodDotStyle" : "NeutralDotStyle");
             var displayName = SshTarget.PeerName(peer);
             _name.Text = displayName;
             AutomationProperties.SetName(Card, displayName);
@@ -558,7 +558,7 @@ internal sealed partial class ToolsPage
                     Padding = new Thickness(0, 14, 0, 14),
                     Children =
                     {
-                        AppIcons.Create(AppIcons.ArrowUpload, 18, ToolUI.Brush("TextFillColorSecondaryBrush")),
+                        AppIcons.Create(AppIcons.ArrowUpload, 18, AppTheme.Style("NeutralIconStyle")),
                         new TextBlock
                         {
                             Text = L.Get("DropFilesHereToSendOrClickToSelect"),
@@ -630,7 +630,7 @@ internal sealed partial class ToolsPage
             Breadcrumb = _isSelf
                 ? new(name)
                 : new(name, peer.Online ? L.Get("Connected") : L.Get("NotConnected"),
-                    ToolUI.ToneBrush(peer.Online ? StatusTone.Good : StatusTone.Neutral));
+                    AppTheme.Style(peer.Online ? "GoodDotStyle" : "NeutralDotStyle"));
 
             UpdateNetworkSection(ep);
             UpdateAddressesSection(peer);
@@ -741,7 +741,7 @@ internal sealed partial class ToolsPage
             _detailsGroup.Items.Clear();
 
             if (peer.Expired)
-                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("KeyExpiry"), L.Get("Expired"), valueBrush: ToolUI.ToneBrush(StatusTone.Bad)));
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("KeyExpiry"), L.Get("Expired"), tone: StatusTone.Bad));
             else if (peer.KeyExpiry > 0)
                 _detailsGroup.Items.Add(ToolUI.KeyValueCard(L.Get("KeyExpiry"), ToolUI.FormatRelativeTime(peer.KeyExpiry)));
             else
@@ -808,7 +808,7 @@ internal sealed partial class ToolsPage
         private readonly TextBlock _routeValue = new()
         {
             FontFamily = new FontFamily("Cascadia Mono, Consolas"),
-            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style("NeutralTextStyle"),
             TextAlignment = TextAlignment.Right,
             TextWrapping = TextWrapping.Wrap,
             IsTextSelectionEnabled = true,
@@ -817,7 +817,7 @@ internal sealed partial class ToolsPage
         private readonly TextBlock _message = new()
         {
             Text = L.Get("NoData"),
-            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style("NeutralTextStyle"),
             TextWrapping = TextWrapping.Wrap,
         };
         private readonly SettingsCard _summaryCard;
@@ -880,7 +880,7 @@ internal sealed partial class ToolsPage
             _summaryCard.Visibility = Visibility.Collapsed;
             _routeCard.Visibility = Visibility.Collapsed;
             _message.Text = L.Get("Connecting");
-            _message.Foreground = ToolUI.Brush("TextFillColorSecondaryBrush");
+            _message.Style = AppTheme.Style("NeutralTextStyle");
             _messageCard.IsBusy = true;
             _messageCard.Visibility = Visibility.Visible;
         }
@@ -901,7 +901,7 @@ internal sealed partial class ToolsPage
             if (!string.IsNullOrEmpty(result.Error))
             {
                 _message.Text = result.Error;
-                _message.Foreground = ToolUI.ToneBrush(StatusTone.Bad);
+                _message.Style = AppTheme.Style("BadTextStyle");
                 _messageCard.Visibility = Visibility.Visible;
                 return;
             }
@@ -912,11 +912,10 @@ internal sealed partial class ToolsPage
                 : result.PeerRelay.Length > 0
                     ? (L.Get("PeerRelayConnection"), StatusTone.Accent, AppIcons.ArrowRouting, L.Get("PeerRelay"), result.PeerRelay)
                     : (L.Get("DERPRelayedConnection"), StatusTone.Caution, AppIcons.ArrowRouting, L.Get("DERPRegion"), result.DERPRegionCode);
-            var color = ToolUI.ToneBrush(tone);
             _icon.Glyph = glyph;
-            _icon.Foreground = color;
+            _icon.Style = AppTheme.Style($"{tone}IconStyle");
             _connection.Text = label;
-            _connection.Foreground = color;
+            _connection.Style = AppTheme.Style($"{tone}TextStyle");
             _latency.Text = $"{(int)result.LatencyMs} ms";
             _summaryCard.Visibility = Visibility.Visible;
             _routeTitle.Text = routeTitle;
@@ -927,7 +926,7 @@ internal sealed partial class ToolsPage
             if (_latencyHistory.Count > 30) _latencyHistory.RemoveAt(0);
             if (_latencyHistory.Count > 1)
             {
-                _sparkline.Update(_latencyHistory, ToolUI.ToneBrush(result.IsDirect ? StatusTone.Good : StatusTone.Accent));
+                _sparkline.Update(_latencyHistory, AppTheme.Style(result.IsDirect ? "GoodLineStyle" : "AccentLineStyle"));
                 _sparklineCard.Visibility = Visibility.Visible;
             }
         }
@@ -996,10 +995,10 @@ internal sealed partial class ToolsPage
             Text = text,
             FontSize = 11,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style("NeutralTextStyle"),
         };
 
-        public void Update(List<double> samples, Brush stroke)
+        public void Update(List<double> samples, Style? lineStyle)
         {
             _samples = [.. samples];
             _maxMs = Math.Max((int)Math.Ceiling(_samples.Max() * 1.2), 1);
@@ -1007,7 +1006,7 @@ internal sealed partial class ToolsPage
             _tickTop.Text = $"{max}ms";
             _tickHigh.Text = $"{max * 2 / 3}ms";
             _tickLow.Text = $"{max / 3}ms";
-            _polyline.Stroke = stroke;
+            _polyline.Style = lineStyle;
             LayoutPoints(_canvas.ActualWidth);
         }
 
@@ -1074,7 +1073,7 @@ internal sealed partial class ToolsPage
                 IsClickEnabled = true,
                 Header = L.Get("Disabled"),
                 Content = activeId.Length == 0
-                    ? AppIcons.Create(AppIcons.Checkmark, 14, ToolUI.ToneBrush(StatusTone.Accent))
+                    ? AppIcons.Create(AppIcons.Checkmark, 14, AppTheme.Style("AccentIconStyle"))
                     : null,
             };
             disabledCard.Click += (_, _) => Select("");
@@ -1117,7 +1116,7 @@ internal sealed partial class ToolsPage
                 rowBody.Children.Add(textStack);
                 if (isSelected)
                 {
-                    var check = AppIcons.Create(AppIcons.Checkmark, 14, ToolUI.ToneBrush(StatusTone.Accent));
+                    var check = AppIcons.Create(AppIcons.Checkmark, 14, AppTheme.Style("AccentIconStyle"));
                     check.VerticalAlignment = VerticalAlignment.Center;
                     Grid.SetColumn(check, 2);
                     rowBody.Children.Add(check);

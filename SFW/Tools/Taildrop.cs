@@ -338,7 +338,7 @@ internal sealed partial class ToolsPage
             {
                 Text = L.Get("DeleteAll"),
                 Icon = AppIcons.Create(AppIcons.Delete),
-                Foreground = ToolUI.ToneBrush(StatusTone.Bad),
+                Style = AppTheme.Style("DestructiveMenuItemStyle"),
             };
             deleteAllItem.Click += async (_, _) => await DeleteAllAsync();
             var moreFlyout = new MenuFlyout
@@ -699,7 +699,7 @@ internal sealed partial class ToolsPage
                 _progress.Maximum = Math.Max(total, 1);
                 _progress.Value = Math.Clamp(transferred, 0, Math.Max(total, 1));
             }
-            _cancelIcon.Foreground = finished ? ToolUI.Brush("TextFillColorSecondaryBrush") : ToolUI.ToneBrush(StatusTone.Bad);
+            _cancelIcon.Style = AppTheme.Style(finished ? "NeutralIconStyle" : "BadIconStyle");
             ToolTipService.SetToolTip(_cancel, finished ? L.Get("Close") : L.Get("Cancel"));
         }
     }
@@ -721,7 +721,7 @@ internal sealed partial class ToolsPage
             {
                 Text = L.Get("Delete"),
                 Icon = AppIcons.Create(AppIcons.Delete),
-                Foreground = ToolUI.ToneBrush(StatusTone.Bad),
+                Style = AppTheme.Style("DestructiveMenuItemStyle"),
             };
             deleteItem.Click += (_, _) => onDelete();
             var menu = new MenuFlyout

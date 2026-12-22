@@ -476,7 +476,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
             new TextBlock
             {
                 Text = text,
-                Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+                Style = AppTheme.Style("NeutralTextStyle"),
                 VerticalAlignment = VerticalAlignment.Center,
             },
         },

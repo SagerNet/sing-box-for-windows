@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
@@ -21,7 +22,7 @@ internal sealed partial class ToolsPage
             if (!_signIn.IsDismissed) _signIn.Activate();
             return null;
         }
-        var window = new SignInWindow(endpoint, ActualTheme);
+        var window = new SignInWindow(endpoint, (FrameworkElement)_window.Content);
         _signIn = window;
         try
         {
@@ -49,7 +50,7 @@ internal sealed partial class SignInWindow : Window
 
     private readonly VPNBrowserRequest _request;
     private readonly (string Directory, string Name) _profile;
-    private readonly ElementTheme _theme;
+    private readonly FrameworkElement _owner;
     private readonly WebView2 _browser = new();
     private readonly TaskCompletionSource<VPNBrowserResult?> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly List<Window> _popups = [];
@@ -66,25 +67,39 @@ internal sealed partial class SignInWindow : Window
     private bool Finished => _closed || _result.Task.IsCompleted;
     private string CookieScope => _request.Cookies.FinalURL.Length == 0 ? _request.URL : "";
 
-    public SignInWindow(VPNEndpointStatus endpoint, ElementTheme theme)
+    public SignInWindow(VPNEndpointStatus endpoint, FrameworkElement owner)
     {
         Target = endpoint.AuthChallenge.Target;
         _request = endpoint.AuthChallenge.Browser;
         _profile = BrowserProfile(Target.EndpointType, _request.StorageID);
-        _theme = theme;
+        _owner = owner;
         Title = Target.EndpointTag.Length == 0 ? endpoint.ProtocolName : $"{endpoint.ProtocolName} · {Target.EndpointTag}";
         AppWindow.SetIcon(IconPath);
         AppWindow.Resize(DefaultSize);
-        Content = new Grid { RequestedTheme = theme, Children = { _browser } };
+        Content = new Grid { Children = { _browser } };
+        ApplyTheme(this);
+        _owner.ActualThemeChanged += OnThemeChanged;
         _browser.Loaded += Initialize;
         Closed += (_, _) =>
         {
             _closed = true;
+            _owner.ActualThemeChanged -= OnThemeChanged;
             _result.TrySetResult(null);
             _cookieTimer?.Stop();
             foreach (var popup in _popups.ToArray()) popup.Close();
             _browser.Close();
         };
+    }
+
+    private void OnThemeChanged(FrameworkElement sender, object args)
+    {
+        foreach (var window in _popups.Prepend(this)) ApplyTheme(window);
+    }
+
+    private void ApplyTheme(Window window)
+    {
+        ((FrameworkElement)window.Content).RequestedTheme = _owner.ActualTheme;
+        window.AppWindow.TitleBar.PreferredTheme = _owner.ActualTheme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
     }
 
     public async Task<VPNBrowserResult?> RunAsync()
@@ -249,8 +264,9 @@ internal sealed partial class SignInWindow : Window
         var popup = new Window
         {
             Title = Title,
-            Content = new Grid { RequestedTheme = _theme, Children = { browser } },
+            Content = new Grid { Children = { browser } },
         };
+        ApplyTheme(popup);
         popup.AppWindow.SetIcon(IconPath);
         var scale = Content.XamlRoot?.RasterizationScale ?? 1;
         popup.AppWindow.Resize(features.HasSize

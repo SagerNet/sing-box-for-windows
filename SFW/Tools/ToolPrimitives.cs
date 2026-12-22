@@ -1,4 +1,3 @@
-using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -10,15 +9,6 @@ using Windows.ApplicationModel.DataTransfer;
 using Ellipse = Microsoft.UI.Xaml.Shapes.Ellipse;
 
 namespace SFW.Tools;
-
-internal enum StatusTone
-{
-    Neutral,
-    Good,
-    Caution,
-    Bad,
-    Accent,
-}
 
 internal abstract class ToolSubView : IDisposable
 {
@@ -65,18 +55,6 @@ internal abstract class ToolSubView : IDisposable
 
 internal static class ToolUI
 {
-    internal static Brush Brush(string key) =>
-        (Brush)Application.Current.Resources[key];
-
-    internal static Brush ToneBrush(StatusTone tone) => Brush(tone switch
-    {
-        StatusTone.Good => "SystemFillColorSuccessBrush",
-        StatusTone.Caution => "SystemFillColorCautionBrush",
-        StatusTone.Bad => "SystemFillColorCriticalBrush",
-        StatusTone.Accent => "AccentFillColorDefaultBrush",
-        _ => "ControlStrongFillColorDefaultBrush",
-    });
-
     internal static ScrollViewer PageScroll(FrameworkElement content) => new()
     {
         Content = content,
@@ -114,37 +92,24 @@ internal static class ToolUI
     {
         Width = size,
         Height = size,
-        Fill = ToneBrush(tone),
+        Style = AppTheme.Style($"{tone}DotStyle"),
         VerticalAlignment = VerticalAlignment.Center,
     };
 
-    internal static Border BadgePill(string text, StatusTone tone)
+    internal static Border BadgePill(string text, StatusTone tone) => new()
     {
-        var background = tone switch
+        CornerRadius = new CornerRadius(10),
+        Padding = new Thickness(6, 1, 6, 2),
+        Style = AppTheme.Style($"{tone}BadgeStyle"),
+        VerticalAlignment = VerticalAlignment.Center,
+        Child = new TextBlock
         {
-            StatusTone.Neutral => Brush("ControlFillColorSecondaryBrush"),
-            _ => ToneBrush(tone),
-        };
-        var foreground = tone switch
-        {
-            StatusTone.Neutral => Brush("TextFillColorSecondaryBrush"),
-            _ => new SolidColorBrush(Colors.White),
-        };
-        return new Border
-        {
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(6, 1, 6, 2),
-            Background = background,
-            VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock
-            {
-                Text = text,
-                FontSize = 11,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = foreground,
-            },
-        };
-    }
+            Text = text,
+            FontSize = 11,
+            FontWeight = FontWeights.SemiBold,
+            Style = AppTheme.Style(tone == StatusTone.Neutral ? "NeutralTextStyle" : "BadgeTextStyle"),
+        },
+    };
 
     internal static ToggleSwitch CreateToggle(string? automationName = null)
     {
@@ -161,7 +126,7 @@ internal static class ToolUI
             Width = 32,
             Height = 32,
             Padding = new Thickness(0),
-            Content = AppIcons.Create(glyph, 16, destructive ? ToneBrush(StatusTone.Bad) : null),
+            Content = AppIcons.Create(glyph, 16, destructive ? AppTheme.Style("BadIconStyle") : null),
             Flyout = flyout,
         };
         AutomationProperties.SetName(button, tooltip);
@@ -175,8 +140,7 @@ internal static class ToolUI
         var button = new Button
         {
             Style = AppTheme.Style("SettingsIconButtonStyle"),
-            Content = AppIcons.Create(glyph, 14,
-                destructive ? ToneBrush(StatusTone.Bad) : Brush("TextFillColorSecondaryBrush")),
+            Content = AppIcons.Create(glyph, 14, AppTheme.Style(destructive ? "BadIconStyle" : "NeutralIconStyle")),
             Flyout = flyout,
         };
         AutomationProperties.SetName(button, tooltip);
@@ -187,7 +151,7 @@ internal static class ToolUI
 
     internal static Button CopyButton(string value, string automationName)
     {
-        var copyIcon = AppIcons.Create(AppIcons.Copy, 14, Brush("AccentTextFillColorPrimaryBrush"));
+        var copyIcon = AppIcons.Create(AppIcons.Copy, 14, AppTheme.Style("AccentTextIconStyle"));
         var button = new Button
         {
             Style = AppTheme.Style("SettingsIconButtonStyle"),
@@ -201,12 +165,12 @@ internal static class ToolUI
             CopyText(value);
             var current = ++generation;
             copyIcon.Glyph = AppIcons.Checkmark;
-            copyIcon.Foreground = Brush("TextFillColorSecondaryBrush");
+            copyIcon.Style = AppTheme.Style("NeutralIconStyle");
             await Task.Delay(2000);
             if (current == generation)
             {
                 copyIcon.Glyph = AppIcons.Copy;
-                copyIcon.Foreground = Brush("AccentTextFillColorPrimaryBrush");
+                copyIcon.Style = AppTheme.Style("AccentTextIconStyle");
             }
         };
         return button;
@@ -251,7 +215,7 @@ internal static class ToolUI
         Content = new TextBlock
         {
             Text = text,
-            Foreground = Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style("NeutralTextStyle"),
             TextWrapping = TextWrapping.Wrap,
         },
     };
@@ -260,13 +224,13 @@ internal static class ToolUI
         string label,
         string value,
         bool mono = false,
-        Brush? valueBrush = null,
+        StatusTone tone = StatusTone.Neutral,
         UIElement? customValue = null,
         string? glyph = null)
     {
         if (customValue != null || glyph != null)
         {
-            object content = customValue ?? CreateValueTextBlock(value, mono, valueBrush);
+            object content = customValue ?? CreateValueTextBlock(value, mono, tone);
             return new SettingsCard
             {
                 Header = label,
@@ -292,7 +256,7 @@ internal static class ToolUI
                 },
             },
         };
-        var valueBlock = CreateValueTextBlock(value, mono, valueBrush);
+        var valueBlock = CreateValueTextBlock(value, mono, tone);
         Grid.SetColumn(valueBlock, 1);
         grid.Children.Add(valueBlock);
         return new SettingsCard
@@ -302,12 +266,12 @@ internal static class ToolUI
         };
     }
 
-    private static TextBlock CreateValueTextBlock(string value, bool mono, Brush? valueBrush)
+    private static TextBlock CreateValueTextBlock(string value, bool mono, StatusTone tone)
     {
         var block = new TextBlock
         {
             Text = value,
-            Foreground = valueBrush ?? Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style($"{tone}TextStyle"),
             TextAlignment = TextAlignment.Right,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,

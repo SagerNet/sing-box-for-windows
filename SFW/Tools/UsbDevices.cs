@@ -345,7 +345,7 @@ internal sealed partial class ToolsPage
                     new TextBlock
                     {
                         Text = stateLabel,
-                        Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+                        Style = AppTheme.Style("NeutralTextStyle"),
                     },
                 },
             };

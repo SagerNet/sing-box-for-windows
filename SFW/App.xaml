@@ -137,6 +137,110 @@
                 <Setter Property="TextWrapping" Value="Wrap"/>
             </Style>
 
+            <Style x:Key="NeutralTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </Style>
+
+            <Style x:Key="GoodTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}"/>
+            </Style>
+
+            <Style x:Key="CautionTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}"/>
+            </Style>
+
+            <Style x:Key="BadTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
+            </Style>
+
+            <Style x:Key="AccentTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="NeutralIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </Style>
+
+            <Style x:Key="GoodIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}"/>
+            </Style>
+
+            <Style x:Key="CautionIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}"/>
+            </Style>
+
+            <Style x:Key="BadIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
+            </Style>
+
+            <Style x:Key="AccentIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="NeutralDotStyle" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource ControlStrongFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="GoodDotStyle" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource SystemFillColorSuccessBrush}"/>
+            </Style>
+
+            <Style x:Key="CautionDotStyle" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource SystemFillColorCautionBrush}"/>
+            </Style>
+
+            <Style x:Key="BadDotStyle" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
+            </Style>
+
+            <Style x:Key="AccentDotStyle" TargetType="Ellipse">
+                <Setter Property="Fill" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="NeutralBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}"/>
+            </Style>
+
+            <Style x:Key="GoodBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource SystemFillColorSuccessBrush}"/>
+            </Style>
+
+            <Style x:Key="CautionBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBrush}"/>
+            </Style>
+
+            <Style x:Key="BadBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
+            </Style>
+
+            <Style x:Key="AccentBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="BadgeTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource InfoBadgeForeground}"/>
+            </Style>
+
+            <Style x:Key="AccentTextIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+            </Style>
+
+            <Style x:Key="GoodLineStyle" TargetType="Polyline">
+                <Setter Property="Stroke" Value="{ThemeResource SystemFillColorSuccessBrush}"/>
+            </Style>
+
+            <Style x:Key="AccentLineStyle" TargetType="Polyline">
+                <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="ActiveDropBorderStyle" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="DestructiveMenuItemStyle" TargetType="MenuFlyoutItem" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
+            </Style>
+
             <Style x:Key="DestructiveButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
                 <Setter Property="Template">

@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using SagerNet;
 using Windows.System;
 
@@ -93,7 +92,7 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
         using var check = new CancellationTokenSource();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(check.Token);
         _pending = check;
-        SetStatus(L.Get("Checking"), "TextFillColorSecondaryBrush", probing: true);
+        SetStatus(L.Get("Checking"), StatusTone.Neutral, probing: true);
         try
         {
             if (!immediate) await Task.Delay(300, check.Token);
@@ -105,14 +104,14 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
                 try { client.GetStartedAt(); }
                 finally { client.Disconnect(); }
             }, timeout.Token);
-            if (!check.IsCancellationRequested) SetStatus(L.Get("Available"), "SystemFillColorSuccessBrush");
+            if (!check.IsCancellationRequested) SetStatus(L.Get("Available"), StatusTone.Good);
         }
         catch (Exception error)
         {
             if (!check.IsCancellationRequested)
             {
                 SetStatus(timeout.IsCancellationRequested ? L.Get("ConnectionTimedOut") : error.Message,
-                    "SystemFillColorCriticalBrush");
+                    StatusTone.Bad);
             }
         }
         finally
@@ -121,18 +120,15 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
         }
     }
 
-    private void SetStatus(string text, string brushKey, bool probing = false)
+    private void SetStatus(string text, StatusTone tone, bool probing = false)
     {
         StatusRow.Visibility = Visibility.Visible;
         ProbeRing.IsActive = probing;
         ProbeRing.Visibility = probing ? Visibility.Visible : Visibility.Collapsed;
         StatusDot.Visibility = probing ? Visibility.Collapsed : Visibility.Visible;
         StatusText.Text = text;
-        if (Application.Current.Resources.TryGetValue(brushKey, out var resource) && resource is Brush brush)
-        {
-            StatusText.Foreground = brush;
-            StatusDot.Fill = brush;
-        }
+        StatusText.Style = AppTheme.Style($"{tone}TextStyle");
+        StatusDot.Style = AppTheme.Style($"{tone}DotStyle");
     }
 
     public void Dispose()

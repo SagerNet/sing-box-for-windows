@@ -86,7 +86,7 @@ public static class AppIcons
     public const string WindowConsole = "\uEE6F";
     public const string WindowSettings = "\uEE7D";
 
-    internal static FontIcon Create(string glyph, double size = 16, Brush? foreground = null)
+    internal static FontIcon Create(string glyph, double size = 16, Style? style = null)
     {
         var icon = new FontIcon
         {
@@ -94,7 +94,7 @@ public static class AppIcons
             FontSize = size,
             Glyph = glyph,
         };
-        if (foreground != null) icon.Foreground = foreground;
+        if (style != null) icon.Style = style;
         return icon;
     }
 }

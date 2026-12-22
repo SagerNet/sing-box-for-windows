@@ -23,14 +23,14 @@ internal sealed partial class ToolsPage
         private readonly TextBlock _value = new()
         {
             Text = "-",
-            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style("NeutralTextStyle"),
             VerticalAlignment = VerticalAlignment.Center,
             IsTextSelectionEnabled = true,
             TextWrapping = TextWrapping.Wrap,
         };
         private readonly TextBlock _confidence = new()
         {
-            Style = AppTheme.Style("CaptionTextBlockStyle"),
+            FontSize = 12,
             VerticalAlignment = VerticalAlignment.Center,
             Visibility = Visibility.Collapsed,
         };
@@ -51,17 +51,17 @@ internal sealed partial class ToolsPage
             Card = ToolUI.KeyValueCard(title, "", customValue: right, glyph: glyph);
         }
 
-        public void Set(string? text, bool active, Brush? brush = null, (string Label, StatusTone Tone)? confidence = null)
+        public void Set(string? text, bool active, StatusTone tone = StatusTone.Neutral, (string Label, StatusTone Tone)? confidence = null)
         {
             _spinner.IsActive = active;
             _spinner.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             _value.Text = string.IsNullOrEmpty(text) ? (active ? "" : "-") : text;
             _value.Visibility = _value.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            _value.Foreground = brush ?? ToolUI.Brush("TextFillColorSecondaryBrush");
+            _value.Style = AppTheme.Style($"{tone}TextStyle");
             if (confidence is { } c)
             {
                 _confidence.Text = c.Label;
-                _confidence.Foreground = ToolUI.ToneBrush(c.Tone);
+                _confidence.Style = AppTheme.Style($"{c.Tone}TextStyle");
                 _confidence.Visibility = Visibility.Visible;
             }
             else
@@ -445,20 +445,20 @@ internal sealed partial class ToolsPage
             SetIdleAction();
         }
 
-        private static Brush? NatMappingBrush(int value) => value switch
+        private static StatusTone NatMappingTone(int value) => value switch
         {
-            Libbox.NATMappingEndpointIndependent => ToolUI.ToneBrush(StatusTone.Good),
-            Libbox.NATMappingAddressDependent => ToolUI.ToneBrush(StatusTone.Caution),
-            Libbox.NATMappingAddressAndPortDependent => ToolUI.ToneBrush(StatusTone.Bad),
-            _ => null,
+            Libbox.NATMappingEndpointIndependent => StatusTone.Good,
+            Libbox.NATMappingAddressDependent => StatusTone.Caution,
+            Libbox.NATMappingAddressAndPortDependent => StatusTone.Bad,
+            _ => StatusTone.Neutral,
         };
 
-        private static Brush? NatFilteringBrush(int value) => value switch
+        private static StatusTone NatFilteringTone(int value) => value switch
         {
-            Libbox.NATFilteringEndpointIndependent => ToolUI.ToneBrush(StatusTone.Good),
-            Libbox.NATFilteringAddressDependent => ToolUI.ToneBrush(StatusTone.Caution),
-            Libbox.NATFilteringAddressAndPortDependent => ToolUI.ToneBrush(StatusTone.Bad),
-            _ => null,
+            Libbox.NATFilteringEndpointIndependent => StatusTone.Good,
+            Libbox.NATFilteringAddressDependent => StatusTone.Caution,
+            Libbox.NATFilteringAddressAndPortDependent => StatusTone.Bad,
+            _ => StatusTone.Neutral,
         };
 
         private void ShowProgress(STUNTestProgress p)
@@ -469,9 +469,9 @@ internal sealed partial class ToolsPage
             _addrRow.Set(p.ExternalAddr.Length > 0 ? p.ExternalAddr : null, running && p.Phase == Libbox.STUNPhaseBinding);
             _latencyRow.Set(p.LatencyMs > 0 ? $"{p.LatencyMs} ms" : null, running && p.Phase == Libbox.STUNPhaseBinding);
             _mappingRow.Set(p.NATMapping > 0 ? Libbox.FormatNATMapping(p.NATMapping) : null,
-                running && p.Phase == Libbox.STUNPhaseNATMapping, NatMappingBrush(p.NATMapping));
+                running && p.Phase == Libbox.STUNPhaseNATMapping, NatMappingTone(p.NATMapping));
             _filteringRow.Set(p.NATFiltering > 0 ? Libbox.FormatNATFiltering(p.NATFiltering) : null,
-                running && p.Phase == Libbox.STUNPhaseNATFiltering, NatFilteringBrush(p.NATFiltering));
+                running && p.Phase == Libbox.STUNPhaseNATFiltering, NatFilteringTone(p.NATFiltering));
         }
 
         private void ShowFinal(STUNTestResult r)
@@ -490,8 +490,8 @@ internal sealed partial class ToolsPage
                 _mappingRow.Card.Visibility = Visibility.Visible;
                 _filteringRow.Card.Visibility = Visibility.Visible;
                 _unsupportedCard.Visibility = Visibility.Collapsed;
-                _mappingRow.Set(r.NATMapping > 0 ? Libbox.FormatNATMapping(r.NATMapping) : null, false, NatMappingBrush(r.NATMapping));
-                _filteringRow.Set(r.NATFiltering > 0 ? Libbox.FormatNATFiltering(r.NATFiltering) : null, false, NatFilteringBrush(r.NATFiltering));
+                _mappingRow.Set(r.NATMapping > 0 ? Libbox.FormatNATMapping(r.NATMapping) : null, false, NatMappingTone(r.NATMapping));
+                _filteringRow.Set(r.NATFiltering > 0 ? Libbox.FormatNATFiltering(r.NATFiltering) : null, false, NatFilteringTone(r.NATFiltering));
             }
             FinishRun();
         }
@@ -579,7 +579,7 @@ internal sealed partial class ToolsPage
                 IsClickEnabled = true,
                 Header = L.Get("Default"),
                 Content = _selected.Length == 0
-                    ? AppIcons.Create(AppIcons.Checkmark, 14, ToolUI.ToneBrush(StatusTone.Accent))
+                    ? AppIcons.Create(AppIcons.Checkmark, 14, AppTheme.Style("AccentIconStyle"))
                     : null,
             };
             defaultCard.Click += (_, _) => Choose("");
@@ -609,14 +609,14 @@ internal sealed partial class ToolsPage
                     right.Children.Add(new TextBlock
                     {
                         Text = $"{item.URLTestDelay} ms",
-                        Foreground = ToolUI.ToneBrush(tone),
-                        Style = AppTheme.Style("CaptionTextBlockStyle"),
+                        FontSize = 12,
+                        Style = AppTheme.Style($"{tone}TextStyle"),
                         VerticalAlignment = VerticalAlignment.Center,
                     });
                 }
                 if (item.Tag == _selected)
                 {
-                    var check = AppIcons.Create(AppIcons.Checkmark, 14, ToolUI.ToneBrush(StatusTone.Accent));
+                    var check = AppIcons.Create(AppIcons.Checkmark, 14, AppTheme.Style("AccentIconStyle"));
                     check.VerticalAlignment = VerticalAlignment.Center;
                     right.Children.Add(check);
                 }

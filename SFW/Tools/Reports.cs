@@ -13,7 +13,6 @@ using SFW.Services;
 using SFW.Settings;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
-using Ellipse = Microsoft.UI.Xaml.Shapes.Ellipse;
 
 namespace SFW.Tools;
 
@@ -236,7 +235,7 @@ internal sealed partial class ToolsPage
                 {
                     Text = L.Get("DeleteAll"),
                     Icon = AppIcons.Create(AppIcons.Delete),
-                    Foreground = ToolUI.ToneBrush(StatusTone.Bad),
+                    Style = AppTheme.Style("DestructiveMenuItemStyle"),
                 };
                 deleteAll.Click += async (_, _) => await DeleteAllAsync();
                 _moreMenu.Items.Add(deleteAll);
@@ -286,14 +285,8 @@ internal sealed partial class ToolsPage
             foreach (var report in _reports)
             {
                 var current = report;
-                var dot = new Ellipse
-                {
-                    Width = 8,
-                    Height = 8,
-                    Fill = ToolUI.ToneBrush(StatusTone.Accent),
-                    Visibility = current.Entry.IsRead ? Visibility.Collapsed : Visibility.Visible,
-                    VerticalAlignment = VerticalAlignment.Center,
-                };
+                var dot = ToolUI.StatusDot(StatusTone.Accent);
+                dot.Visibility = current.Entry.IsRead ? Visibility.Collapsed : Visibility.Visible;
                 var label = new TextBlock
                 {
                     Text = current.Title("G"),
@@ -457,7 +450,7 @@ internal sealed partial class ToolsPage
         private readonly TextBlock _empty = new()
         {
             Text = L.Get("Empty"),
-            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+            Style = AppTheme.Style("NeutralTextStyle"),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Visibility = Visibility.Collapsed,
@@ -574,7 +567,7 @@ internal sealed partial class ToolsPage
                         new TextBlock
                         {
                             Text = L.Get("Empty"),
-                            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
+                            Style = AppTheme.Style("NeutralTextStyle"),
                             HorizontalAlignment = HorizontalAlignment.Center,
                             VerticalAlignment = VerticalAlignment.Center,
                         },

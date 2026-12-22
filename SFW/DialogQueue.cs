@@ -87,7 +87,7 @@ public static class DialogQueue
         XamlRoot? xamlRoot,
         Action<ContentDialogResult>? closed = null)
     {
-        if (xamlRoot is null)
+        if (xamlRoot?.Content is not FrameworkElement root)
         {
             (dialog as IDisposable)?.Dispose();
             closed?.Invoke(ContentDialogResult.None);
@@ -97,6 +97,7 @@ public static class DialogQueue
         var entry = new DialogEntry(dialog, xamlRoot);
         Entries.AddOrUpdate(dialog, entry);
         dialog.XamlRoot = xamlRoot;
+        dialog.RequestedTheme = root.ActualTheme;
         if (AppTheme.Style("DefaultContentDialogStyle") is { } defaultStyle && dialog.Style is null)
         {
             dialog.Style = defaultStyle;
@@ -108,6 +109,8 @@ public static class DialogQueue
         }
 
         using var accentFix = new PrimaryAccentFix(dialog);
+
+        void OnThemeChanged(FrameworkElement sender, object args) => dialog.RequestedTheme = sender.ActualTheme;
 
         void OnOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
         {
@@ -143,6 +146,7 @@ public static class DialogQueue
             }
         }
 
+        root.ActualThemeChanged += OnThemeChanged;
         dialog.Opened += OnOpened;
         dialog.Closing += OnClosing;
         dialog.Closed += OnClosed;
@@ -284,6 +288,7 @@ public static class DialogQueue
         }
         finally
         {
+            root.ActualThemeChanged -= OnThemeChanged;
             dialog.Opened -= OnOpened;
             dialog.Closing -= OnClosing;
             dialog.Closed -= OnClosed;

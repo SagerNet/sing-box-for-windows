@@ -51,7 +51,7 @@
                 <TextBlock x:Name="StatusText"
                            Grid.Column="1"
                            VerticalAlignment="Center"
-                           Style="{StaticResource CaptionTextBlockStyle}"
+                           FontSize="{StaticResource CaptionTextBlockFontSize}"
                            TextWrapping="Wrap" />
             </Grid>
         </StackPanel>

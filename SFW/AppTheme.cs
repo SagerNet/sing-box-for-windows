@@ -8,6 +8,15 @@ using Windows.UI.ViewManagement;
 
 namespace SFW;
 
+internal enum StatusTone
+{
+    Neutral,
+    Good,
+    Caution,
+    Bad,
+    Accent,
+}
+
 internal static class AppTheme
 {
     public static void SetTitleBar(Window window, TitleBar bar)
