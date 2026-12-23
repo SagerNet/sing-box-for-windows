@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SFW' or '$(MSBuildProjectName)' == 'Service'">
-    <Version>1.15.0-beta.1</Version>
+    <Version>1.15.0-beta.6</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>SagerNet</Company>
     <Product>sing-box</Product>
